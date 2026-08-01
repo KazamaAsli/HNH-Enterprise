@@ -296,25 +296,31 @@
                                 ?>
                                 <?php if ($this->session->userdata('outlet_id')) { ?>
                                 <!-- User Account: style can be found in dropdown.less -->
+                                <!-- [HNH PHASE 1: DISABLED] POS quick action -->
                                 <li  data-access=""  style="display: <?php echo escape_output($display_for_f_court_header)?>" class="dropdown user user-menu">
                                     <a href="<?php echo base_url(); ?>POSChecker/posAndWaiterMiddleman" class="new-btn admin-quick-action" aria-label="<?php echo lang('pos'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="<?php echo lang('pos'); ?>">
                                         <i data-feather="shopping-cart" aria-hidden="true"></i>
                                         <span class="quick-action-label"><?php echo lang('pos'); ?></span>
                                     </a>
                                 </li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] Add Purchase quick action -->
                                 <li data-access="add-106"  style="display: <?php echo escape_output($display_for_f_court_header)?>" class="dropdown user user-menu menu_assign_class">
                                     <a href="<?php echo base_url(); ?>Purchase/addEditPurchase" class="new-btn admin-quick-action" aria-label="<?php echo lang('add_purchase'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="<?php echo lang('add_purchase'); ?>">
                                         <i data-feather="arrow-down-circle" aria-hidden="true"></i>
                                         <span class="quick-action-label"><?php echo lang('add_purchase'); ?></span>
                                     </a>
                                 </li>
+                                <!-- [/HNH PHASE 1] -->
                                 <?php if ($this->session->userdata('role') == "Admin") { ?>
+                                <!-- [HNH PHASE 1: DISABLED] Today's Summary quick action -->
                                 <li style="display: <?php echo escape_output($display_for_f_court_header)?>" class="dropdown user user-menu">
                                     <a href="javascript:void(0)" onclick="todaysSummary();" class="new-btn admin-quick-action" aria-label="<?php echo lang('todays_summary'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="<?php echo lang('todays_summary'); ?>">
                                         <i data-feather="pie-chart" aria-hidden="true"></i>
                                         <span class="quick-action-label"><?php echo lang('todays_summary'); ?></span>
                                     </a>
                                 </li>
+                                <!-- [/HNH PHASE 1] -->
                                 <?php
                                         }
                                         $url = $this->uri->segment(2);
@@ -330,12 +336,14 @@
                                 if($designation!="Waiter"):
                                 ?>
 
+                                    <!-- [HNH PHASE 1: DISABLED] Register Details quick action -->
                                     <li data-access="pos_21-73"  style="display: <?php echo escape_output($display_for_f_court_header)?>" class="dropdown user user-menu menu_assign_class">
                                         <a target="_blank" rel="noopener" href="<?php echo base_url()?>Register/registerDetails" class="new-btn admin-quick-action" aria-label="<?php echo lang('register_details'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="<?php echo lang('register_details'); ?>">
                                             <i data-feather="book" aria-hidden="true"></i>
                                             <span class="quick-action-label"><?php echo lang('register_details'); ?></span>
                                         </a>
                                     </li>
+                                    <!-- [/HNH PHASE 1] -->
                                 <?php
                                     endif;
                                  } ?>
@@ -490,6 +498,18 @@
                                 <span> <?php echo lang('dashboard'); ?></span>
                             </a>
                         </li>
+                        <li data-access="view-372" class="menu_assign_class menu__cidirp_5 common_use" data-menu__cid="irp_5">
+                            <a style="display: ;" href="<?php echo base_url()?>Company/index">
+                                <i data-feather="briefcase"></i>
+                                <span> <?php echo lang('company'); ?></span>
+                            </a>
+                        </li>
+                        <li data-access="view-375" class="menu_assign_class menu__cidirp_5 common_use" data-menu__cid="irp_5">
+                            <a style="display: ;" href="<?php echo base_url()?>Products_services/index">
+                                <i data-feather="package"></i>
+                                <span> <?php echo lang('products_services'); ?></span>
+                            </a>
+                        </li>
 
                         <?php
                         if(str_rot13($language_manifesto)=="eriutoeri"):?>
@@ -513,6 +533,7 @@
                             </a>
                         </li>
                         <?php endif;?>
+                        <!-- [HNH PHASE 1: DISABLED] POS/Kitchen/Waiter Panel -->
                         <li class="treeview menu__cidirp_4 common_use">
                             <a href="javascript:void(0)">
                                 <i data-feather="command"></i>
@@ -529,6 +550,7 @@
                                         <?php echo lang('Waiter'); ?></a></li>
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
 
                         <li class="treeview menu__cidirp_32 check_main_menu common_use">
                             <a href="javascript:void(0)">
@@ -563,15 +585,18 @@
                                 endif;
                                 ?>
                                 
+                                <!-- [HNH PHASE 1: DISABLED] Printer (POS) -->
                                 <li data-access="add-35" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>printer/addEditPrinter">
                                                 <?php echo lang('Add'); ?> <?php echo lang('Printer'); ?></a></li>
                                         <li data-access="update-35" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>printer/printers">
                                                 <?php echo lang('List'); ?> <?php echo lang('Printer'); ?></a></li>
-                                         
+                                         <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] Counter (POS) -->
                                 <li data-access="add-353" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>counter/addEditCounter">
                                         <?php echo lang('Add'); ?> <?php echo lang('counter'); ?></a></li>
                                         <li data-access="view-353" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>counter/counters">
                                         <?php echo lang('List'); ?> <?php echo lang('counter'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
                                 <li data-access="update_tax-52" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>setting/tax">
                                         <?php echo lang('Tax_Setting'); ?></a></li>
                                 <li data-access="add-55" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>MultipleCurrency/addEditMultipleCurrency">
@@ -601,6 +626,7 @@
                                         </a>
                                     </li>
                                 <?php endif; ?>
+                                <!-- [HNH PHASE 1: DISABLED] Denomination / DeliveryPartner / Area / Table (restaurant) -->
                                 <li data-access="add-265" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>Denomination/addEditDenomination">
                                         <?php echo lang('Add'); ?> <?php echo lang('denomination'); ?></a></li>
                                 <li data-access="view-265" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>Denomination/denominations">
@@ -619,6 +645,7 @@
                                 <?php echo lang('List'); ?> <?php echo lang('table'); ?></a></li>
                                 <li data-access="view-280" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url()?>table/tableLayoutSetting">
                                 <?php echo lang('table_layout_setting'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
  
                                 <!-- End Sub Menu -->
                             </ul>
@@ -637,6 +664,7 @@
                             </ul>
                         </li>
                         
+                        <!-- [HNH PHASE 1: DISABLED] QR Order / Self Order -->
                         <li class="treeview menu__cidirp_2222 common_use">
                             <a href="javascript:void(0)">
                                 <i data-feather="tool"></i>
@@ -654,8 +682,10 @@
                                 
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
                         
                         
+                        <!-- [HNH PHASE 1: DISABLED] QR Order / Online Order -->
                         <li class="treeview menu__cidirp_222 common_use">
                             <a href="javascript:void(0)">
                                 <i data-feather="globe"></i>
@@ -694,8 +724,10 @@
                           
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
                        
 
+                        <!-- [HNH PHASE 1: DISABLED] Reservation (restaurant) -->
                         <li class="treeview menu__cidirp_2227 common_use">
                             <a href="javascript:void(0)">
                                 <i data-feather="bookmark"></i>
@@ -715,6 +747,7 @@
                             <?php endif?>
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
                         <?php if(isServiceAccess('','','sGmsJaFJE')): ?>
                         <li data-access="view-291" class="menu_assign_class menu__cidirp_18 setting_report1" data-menu__cid="irp_18">
                             <a  href="<?php echo base_url()?>Plugin/plugins">
@@ -725,6 +758,7 @@
                         <?php endif?>
 
 
+                        <!-- [HNH PHASE 1: DISABLED] Item_Stock (restaurant master/inventory) -->
                         <li class="menu-header small border_bottom_none item_stock">
                             <span class="menu-header-text"><?php echo lang('Item_Stock');?></span>
                             <i data-feather="more-vertical"></i>
@@ -781,7 +815,9 @@
                                         <?php echo lang('List'); ?> <?php echo lang('inventory_adjustment'); ?></a></li>
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
 
+                        <!-- [HNH PHASE 1: DISABLED] Sale_Customer (POS sales) -->
                         <li class="menu-header small border_bottom_none sale_customer">
                             <span class="menu-header-text"><?php echo lang('Sale_Customer');?></span>
                             <i data-feather="more-vertical"></i>
@@ -822,11 +858,13 @@
                                         <?php echo lang('List'); ?> <?php echo lang('customer_due_receive'); ?></a></li>
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
                         
                         <li class="menu-header small border_bottom_none purchase_expense">
                             <span class="menu-header-text"><?php echo lang('Purchase_Expense');?></span>
                             <i data-feather="more-vertical"></i>
                         </li>
+                        <!-- [HNH PHASE 1: DISABLED] Purchase / Supplier (POS purchase) -->
                         <li class="treeview menu__cidirp_6 purchase_expense">
                             <a href="javascript:void(0)">
                                 <i data-feather="arrow-down-circle"></i>
@@ -855,6 +893,7 @@
                                         <?php echo lang('List'); ?> <?php echo lang('supplier_due_payment'); ?></a></li>
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
                         <li class="treeview menu__cidirp_11 purchase_expense">
                             <a href="javascript:void(0)">
                                 <i data-feather="arrow-left-circle"></i>
@@ -872,6 +911,7 @@
                             </ul>
                         </li>
 
+                        <!-- [HNH PHASE 1: DISABLED] Transfer / Damage (restaurant) -->
                         <li class="menu-header small border_bottom_none transfer_damage">
                             <span class="menu-header-text"><?php echo lang('Transfer_Damage');?></span>
                             <i data-feather="more-vertical"></i>
@@ -902,6 +942,7 @@
                                         <?php echo lang('List'); ?> <?php echo lang('waste'); ?></a></li>
                             </ul>
                         </li>
+                        <!-- [/HNH PHASE 1] -->
 
                         <li class="menu-header small border_bottom_none account_attendance">
                             <span class="menu-header-text"><?php echo lang('Account_Attendance');?></span>
@@ -949,41 +990,73 @@
 
                             </a>
                             <ul class="treeview-menu">
+                                <!-- [HNH PHASE 1: DISABLED] registerReport (POS) -->
                                 <li data-access="view-159" class="menu_assign_class" data-menu__cid="irp_15">
                                     <a class="child-menu" href="<?php echo base_url()?>Report/registerReport">
                                         <?php echo lang('register_report'); ?>
                                     </a>
                                 </li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] zReport (POS) -->
                                 <li data-access="view-314" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/zReport"><?php echo lang('z_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] kitchenPerformanceReport (restaurant) -->
                                 <li data-access="view-314" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/kitchenPerformanceReport"><?php echo lang('kitchenPerformanceReport'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] productAnalysisReport (restaurant) -->
                                 <li data-access="view-332" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/productAnalysisReport"> <?php echo lang('productAnalysisReport'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] dailySummaryReport (POS) -->
                                 <li data-access="view-161" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/dailySummaryReport"><?php echo lang('daily_summary_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] foodMenuSales (restaurant) -->
                                 <li data-access="view-163" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/foodMenuSales"><?php echo lang('food_sale_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] saleReportByDate (POS) -->
                                 <li data-access="view-165" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/saleReportByDate"><?php echo lang('daily_sale_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] detailedSaleReport (POS) -->
                                 <li data-access="view-167" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/detailedSaleReport"><?php echo lang('detailed_sale_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] serviceDeliveryChargeReport (restaurant) -->
                                 <li data-access="view-370" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/serviceDeliveryChargeReport"><?php echo lang('serviceDeliveryChargeReport'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] consumptionReport (restaurant) -->
                                 <li data-access="view-169" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/consumptionReport"><?php echo lang('consumption_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] inventoryReport (restaurant) -->
                                 <li data-access="view-171" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/inventoryReport"><?php echo lang('inventory_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] low_inventory_report (restaurant) -->
                                 <li data-access="view-173" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/getInventoryAlertList"><?php echo lang('low_inventory_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
+                                <!-- [HNH PHASE 1: DISABLED] profitLossReport (POS) -->
                                 <li data-access="view-175" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/profitLossReport"><?php echo lang('profit_loss_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
                                 <li data-access="view-179" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/attendanceReport"><?php echo lang('attendance_report'); ?></a></li>
+                                <!-- [HNH PHASE 1: DISABLED] supplier reports (POS purchase) -->
                                 <li data-access="view-181" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/supplierLedgerReport"><?php echo lang('supplier_ledger_report'); ?></a></li>
                                 <li data-access="view-183" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/supplierDueReport"><?php echo lang('supplier_due_report'); ?></a></li>
                                 <li data-access="view-185" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/customerDueReport"><?php echo lang('customer_due_report'); ?></a></li>
                                 <li data-access="view-187" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/customerLedgerReport"><?php echo lang('customer_ledger_report'); ?></a></li>
                                 <li data-access="view-189" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/purchaseReportByDate"><?php echo lang('purchase_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
                                 <li data-access="view-191" class="menu_assign_class" data-menu__cid="irp_15"><a href="<?php echo base_url()?>Report/expenseReport"><?php echo lang('expense_report'); ?></a></li>
+                                <!-- [HNH PHASE 1: DISABLED] wasteReport / vatReport / tips / loyalty (restaurant) -->
                                 <li data-access="view-193" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/wasteReport"><?php echo lang('waste_report'); ?></a></li>
                                 <li data-access="view-195" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/vatReport"><?php echo lang('vat_report'); ?></a></li>
                                 <li data-access="view-197" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/foodMenuSaleByCategories"><?php echo lang('foodMenuSaleByCategories'); ?></a></li>
                                 <li data-access="view-199" class="menu_assign_class" data-menu__cid="irp_15"><a href="<?php echo base_url()?>Report/tipsReport"><?php echo lang('tips_report'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
                                 <li data-access="view-201" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/auditLogReport"><?php echo lang('auditLogReport'); ?></a></li>
+                                <!-- [HNH PHASE 1: DISABLED] loyalty / transfer / production (restaurant) -->
                                 <li data-access="view-205" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/availableLoyaltyPointReport"><?php echo lang('loyalty_point_report'); ?></a></li>
                                 <li data-access="view-203" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/usageLoyaltyPointReport"><?php echo lang('usage_loyalty_point_report'); ?></a></li>
                                 <?php if(str_rot13($data_c[0]) == "eriutoeri"):?>
                                 <li data-access="view-307" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/transferReport"><?php echo lang('transferReport'); ?></a></li>
                                 <?php endif;?>
                                 <li data-access="view-337" class="menu_assign_class" data-menu__cid="irp_15"><a class="child-menu" href="<?php echo base_url()?>Report/productionReport"><?php echo lang('productionReport'); ?></a></li>
+                                <!-- [/HNH PHASE 1] -->
                             </ul>
                         </li>
 

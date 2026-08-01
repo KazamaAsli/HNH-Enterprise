@@ -25,6 +25,8 @@ class Dashboard extends Cl_Controller {
         $this->load->model('Dashboard_model');
         $this->load->model('Inventory_model');
         $this->load->model('Report_model');
+        $this->load->model('Company_model');
+        $this->load->model('Products_services_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
         
@@ -74,45 +76,46 @@ class Dashboard extends Cl_Controller {
         }
         //end check access function
 
-        $first_day_this_month  = isset($_POST['start_date_dashboard']) && $_POST['start_date_dashboard']?$_POST['start_date_dashboard']:date('Y-m-01');
-        $last_day_this_month  = isset($_POST['end_date_dashboard']) && $_POST['end_date_dashboard']?$_POST['end_date_dashboard']:date('Y-m-t');
+        // ============================================================
+        // HNH ENTERPRISE CORE DASHBOARD (Phase 2.0 — Company Core)
+        // No POS / restaurant data is loaded here.
+        // ============================================================
+        $company_id = $this->session->userdata('company_id');
+        $company_info = getCompanyInfo();
 
-        $outlet_id  = isset($_POST['outlet_id']) && $_POST['outlet_id']?$_POST['outlet_id']:'';
-        if(!$outlet_id){
-            $outlet_id = $this->session->userdata('outlet_id');
+        // Company Profile (HNH Enterprise table, fallback to tbl_companies)
+        $data['company_info'] = $company_info;
+        $data['company_profile'] = $this->Company_model->getCompanyProfileRow($company_id);
+
+        // Total Users (active, company-scoped)
+        $total_users = $this->Dashboard_model->countData('tbl_users');
+        $data['total_users'] = ($total_users && isset($total_users->data_count)) ? $total_users->data_count : 0;
+
+        // Total Roles (active, company-scoped)
+        $total_roles = $this->Dashboard_model->countData('tbl_roles');
+        $data['total_roles'] = ($total_roles && isset($total_roles->data_count)) ? $total_roles->data_count : 0;
+
+        // Products & Services counts
+        $data['product_count'] = $this->Products_services_model->countByType($company_id, 'PRODUCT');
+        $data['service_count'] = $this->Products_services_model->countByType($company_id, 'SERVICE');
+
+        // System Status
+        $app_version = $this->session->userdata('system_version_number');
+        if (!$app_version) {
+            $version_file = FCPATH . 'version';
+            $app_version = (is_file($version_file)) ? trim(file_get_contents($version_file)) : '1.0.0';
         }
+        $data['system_status'] = array(
+            'app_version'  => $app_version,
+            'php_version'  => PHP_VERSION,
+            'ci_version'   => CI_VERSION,
+            'db_driver'    => $this->db->platform(),
+            'timezone'     => date_default_timezone_get(),
+            'server_time'  => date('Y-m-d H:i:s'),
+            'app_mode'     => (defined('APPLICATION_MODE') ? APPLICATION_MODE : 'live'),
+        );
 
-        $data['outlet_id'] =  $outlet_id;
-        $data['food_menu_count'] =  $this->Dashboard_model->getAllFoodMenus($outlet_id);
-        $data['ingredient_count'] = sizeof($this->Dashboard_model->getInventory($outlet_id));
-        $data['customer_count'] = $this->Dashboard_model->countData('tbl_customers');
-        $data['employee_count'] = $this->Dashboard_model->countData('tbl_users');
-
-        $data['start_date_dashboard'] = $first_day_this_month;
-        $data['end_date_dashboard'] = $last_day_this_month;
-
-        $data['low_stock_ingredients'] = $this->Inventory_model->getInventoryAlertList($outlet_id);
-        $data['top_ten_food_menu'] = $this->Dashboard_model->top_ten_food_menu($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['top_ten_customer'] = $this->Dashboard_model->top_ten_customer($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['customer_receivable'] = $this->Dashboard_model->customer_receivable($outlet_id);
-        $data['supplier_payable'] = $this->Dashboard_model->supplier_payable($outlet_id);
-
-        $data['dinein_count'] = $this->Dashboard_model->dinein_count($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['take_away_count'] = $this->Dashboard_model->take_away_count($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['delivery_count'] = $this->Dashboard_model->delivery_count($first_day_this_month, $last_day_this_month,$outlet_id);
-
-        $data['purchase_sum'] = $this->Dashboard_model->purchase_sum($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['sale_sum'] = $this->Dashboard_model->sale_sum($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['waste_sum'] = $this->Dashboard_model->waste_sum($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['expense_sum'] = $this->Dashboard_model->expense_sum($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['customer_due_receive_sum'] = $this->Dashboard_model->customer_due_receive_sum($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['supplier_due_payment_sum'] = $this->Dashboard_model->supplier_due_payment_sum($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['outlets'] = $this->Common_model->getAllOutlestByAssign();
-        $data['sale_by_payments'] = $this->Dashboard_model->sale_by_payments($first_day_this_month, $last_day_this_month,$outlet_id);
-        $data['sale_by_paymentsTotal'] = $this->Dashboard_model->sale_by_paymentsTotal($first_day_this_month, $last_day_this_month,$outlet_id);
-
-
-        $data['main_content'] = $this->load->view('dashboard/dashboard', $data, TRUE);
+        $data['main_content'] = $this->load->view('dashboard/enterprise_dashboard', $data, TRUE);
         $this->load->view('userHome', $data);
     }
      /**

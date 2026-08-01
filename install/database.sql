@@ -516,7 +516,15 @@ INSERT INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `p
 (368, 'reservationSetting', '', 'reservationSetting', 0, 3, 'Live'),
 (369, '', 'all_setting_reservation_order', 'all_setting_reservation_order', 368, NULL, 'Live'),
 (370, 'serviceDeliveryChargeReport', '', 'serviceDeliveryChargeReport', 0, 8, 'Live'),
-(371, '', 'view', 'view', 370, NULL, 'Live');
+(371, '', 'view', 'view', 370, NULL, 'Live'),
+(372, 'company', '', 'company', 0, 11, 'Live'),
+(373, '', 'view', 'view', 372, NULL, 'Live'),
+(374, '', 'update', 'update', 372, NULL, 'Live'),
+(375, 'products_services', '', 'products_services', 0, 11, 'Live'),
+(376, '', 'view', 'view', 375, NULL, 'Live'),
+(377, '', 'add', 'add', 375, NULL, 'Live'),
+(378, '', 'update', 'update', 375, NULL, 'Live'),
+(379, '', 'delete', 'delete', 375, NULL, 'Live');
 
 -- --------------------------------------------------------
 
@@ -4386,3 +4394,54 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- --------------------------------------------------------
+-- Table structure for table `tbl_company_profiles`
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `tbl_company_profiles`;
+CREATE TABLE `tbl_company_profiles` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `company_id` int(11) DEFAULT NULL,
+  `company_name` varchar(200) DEFAULT NULL,
+  `logo` text DEFAULT NULL,
+  `favicon` text DEFAULT NULL,
+  `email` varchar(120) DEFAULT NULL,
+  `phone` varchar(50) DEFAULT NULL,
+  `website` varchar(200) DEFAULT NULL,
+  `address` text DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `tax_number` varchar(100) DEFAULT NULL,
+  `added_date` timestamp NULL DEFAULT current_timestamp(),
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Dumping data for table `tbl_company_profiles`
+-- --------------------------------------------------------
+INSERT INTO `tbl_company_profiles` (`id`, `company_id`, `company_name`, `logo`, `favicon`, `email`, `phone`, `website`, `address`, `description`, `tax_number`, `added_date`, `del_status`) VALUES
+(1, 1, 'HNH Enterprise', NULL, NULL, 'info@hnh-enterprise.com', NULL, 'hnh-enterprise.com', NULL, 'The Operating System of HNH Enterprise', NULL, '2026-08-01 00:00:00', 'Live');
+
+-- --------------------------------------------------------
+-- Table structure for table `tbl_products_services`
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `tbl_products_services`;
+CREATE TABLE `tbl_products_services` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `company_id` int(11) DEFAULT NULL,
+  `name` varchar(200) DEFAULT NULL,
+  `type` varchar(20) DEFAULT 'PRODUCT',
+  `description` text DEFAULT NULL,
+  `status` varchar(20) DEFAULT 'Active',
+  `added_date` timestamp NULL DEFAULT current_timestamp(),
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Dumping data for table `tbl_products_services`
+-- --------------------------------------------------------
+INSERT INTO `tbl_products_services` (`id`, `company_id`, `name`, `type`, `description`, `status`, `added_date`, `del_status`) VALUES
+(1, 1, 'SeePOS', 'PRODUCT', 'Produk utama HNH Enterprise', 'Active', '2026-08-01 00:00:00', 'Live'),
+(2, 1, 'Maintenance', 'SERVICE', 'Layanan perawatan sistem', 'Active', '2026-08-01 00:00:00', 'Live'),
+(3, 1, 'Pemeliharaan Jaringan', 'SERVICE', 'Pemeliharaan infrastruktur jaringan', 'Active', '2026-08-01 00:00:00', 'Live');
