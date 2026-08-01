@@ -432,7 +432,7 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
                                class="form-control <?php echo form_error('email_address') ? 'is-invalid' : ''; ?>"
                                id="email_address"
                                name="email_address"
-                               value="<?php echo APPLICATION_MODE=='demo' ? 'admin@hnhlombok.my.id' : set_value('email_address'); ?>"
+                               value="<?php echo APPLICATION_MODE=='demo' ? 'admin@hnhenterprise.local' : set_value('email_address'); ?>"
                                placeholder="<?php echo lang('email_address'); ?>"
                                required>
                         <?php if(form_error('email_address')): ?>
@@ -446,7 +446,7 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
                                class="form-control <?php echo form_error('password') ? 'is-invalid' : ''; ?>"
                                id="password"
                                name="password"
-                               value="<?php echo APPLICATION_MODE=='demo' ? '123456' : set_value('password'); ?>"
+                               value="<?php echo APPLICATION_MODE=='demo' ? 'HNH@2026!' : set_value('password'); ?>"
                                placeholder="••••••••"
                                required>
                         <?php if(form_error('password')): ?>
@@ -479,11 +479,7 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
 
                 <?php if(APPLICATION_MODE == 'demo'): ?>
                 <div class="demo-wrap">
-                    <a class="set_data btn_demo" data-email="admin@hnhlombok.my.id" data-password="123456" data-pin="1234" href="#">Admin</a>
-                    <a class="set_data btn_demo" data-email="cashier@hnhlombok.my.id" data-password="123456" data-pin="1111" href="#">Cashier</a>
-                    <a class="set_data btn_demo" data-email="manager@hnhlombok.my.id" data-password="123456" data-pin="2222" href="#">Manager</a>
-                    <a class="set_data btn_demo" data-email="waiter1@hnhlombok.my.id" data-password="123456" data-pin="3333" href="#">Waiter</a>
-                    <a class="set_data btn_demo" data-email="chef@hnhlombok.my.id" data-password="123456" data-pin="4444" href="#">Chef</a>
+                    <a class="set_data btn_demo" data-email="admin@hnhenterprise.local" data-password="HNH@2026!" href="#">Administrator</a>
                 </div>
                 <?php
                 $language_manifesto = isset($company->language_manifesto) ? $company->language_manifesto : '';

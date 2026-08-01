@@ -2,3 +2,17 @@
 application/config/integrations.env
 application/config/integrations.env.tmp.*
 application/config/.integrations.tmp.*.env
+
+# --- HNH Enterprise baseline additions ---
+node_modules/
+/application/logs/*
+.env.local
+.env.production
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+*.log
+cache/
+tmp/
+temp/

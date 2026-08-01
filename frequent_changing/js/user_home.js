@@ -43,11 +43,6 @@ jQuery(document).ready(function ($) {
     });
 
 
-    $(document).on('click', '.menu_assign_class', function (e) {
-        let this_menu_id = $(this).attr("data-menu__cid");
-        localStorage['active_menu'] = this_menu_id;
-    });
-
     $(document).on('click', '.treeview', function (e) {
         if ($(this).hasClass("menu-open")) {
             $(this).find('ul').addClass('active_menu_child');
@@ -56,12 +51,32 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    //set active menu for admin panel
-    let active_menu_id = localStorage['active_menu'];
-    if (active_menu_id) { 
-        $(".menu__cid" + active_menu_id).addClass('active');
-        $(".menu__cid" + active_menu_id).find('ul').addClass('active_menu_child');
-    }  
+    //set active menu for admin panel (URL-driven: exactly ONE top-level menu is active)
+    let currentMenuPath = (window.location.pathname || '').replace(/\.html$/, '').replace(/\/+$/, '');
+    // clear any stale active state first
+    $(".admin-sidebar .sidebar-menu > li").removeClass('active');
+    // 1) highlight the top-level menu whose direct link matches the current page
+    $(".admin-sidebar .sidebar-menu > li").each(function () {
+        let $menuLink = $(this).children('a').first();
+        if ($menuLink.length && $menuLink.attr('href')) {
+            let menuHrefPath = ($menuLink[0].pathname || '').replace(/\.html$/, '').replace(/\/+$/, '');
+            if (menuHrefPath === currentMenuPath) {
+                $(this).addClass('active');
+            }
+        }
+    });
+    // 2) treeview parent (e.g. CRM): highlight + open when one of its submenu links matches
+    $(".admin-sidebar .sidebar-menu li.treeview").each(function () {
+        let $parent = $(this);
+        $parent.find('a[href]').each(function () {
+            let hrefPath = (this.pathname || '').replace(/\.html$/, '').replace(/\/+$/, '');
+            if (hrefPath === currentMenuPath) {
+                $parent.addClass('active').addClass('menu-open');
+                $(this).closest('li').addClass('treeMenuActive');
+                return false;
+            }
+        });
+    });
 
 
     $(document).on('keyup', '.integerchk', function (e) {
