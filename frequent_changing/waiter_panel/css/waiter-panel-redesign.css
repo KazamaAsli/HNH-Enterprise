@@ -1,0 +1,685 @@
+/*
+ * Waiter operations inbox redesign
+ * Scoped so it can safely coexist with the legacy waiter assets.
+ */
+
+body.waiter-panel-redesign {
+  --waiter-bg: #f2f6fb;
+  --waiter-surface: #ffffff;
+  --waiter-text: #0f172a;
+  --waiter-muted: #64748b;
+  --waiter-border: #dfe7f0;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(var(--app-primary-rgb, 30, 58, 95), 0.1), transparent 30rem),
+    var(--waiter-bg);
+  color: var(--waiter-text);
+  font-family: "Public Sans", "Segoe UI", sans-serif;
+}
+
+.waiter-panel-redesign .waiter-shell {
+  min-height: 100dvh;
+  padding: 0;
+  background: transparent;
+}
+
+.waiter-panel-redesign .waiter-command-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  min-height: 96px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px clamp(16px, 3vw, 36px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(circle at 88% -40%, rgba(255, 255, 255, 0.2), transparent 35%),
+    linear-gradient(135deg, var(--app-primary-strong, #142a45), var(--app-primary, #1e3a5f));
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.17);
+  color: #ffffff;
+}
+
+.waiter-panel-redesign .waiter-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+}
+
+.waiter-panel-redesign .waiter-identity-icon {
+  display: inline-flex;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.11);
+  font-size: 20px;
+}
+
+.waiter-panel-redesign .waiter-identity-copy {
+  min-width: 0;
+}
+
+.waiter-panel-redesign .waiter-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.waiter-panel-redesign .waiter-command-header .main_header {
+  overflow: hidden;
+  margin: 0;
+  color: #ffffff;
+  font-family: "Public Sans", "Segoe UI", sans-serif;
+  font-size: clamp(19px, 2.2vw, 27px);
+  font-weight: 820;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.waiter-panel-redesign .waiter-user {
+  display: block;
+  overflow: hidden;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.waiter-panel-redesign .waiter-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+}
+
+.waiter-panel-redesign .waiter-actions .btn {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.waiter-panel-redesign .waiter-actions .btn:hover {
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  transform: translateY(-1px);
+}
+
+.waiter-panel-redesign .waiter-actions .btn i {
+  margin: 0;
+  font-size: 14px;
+}
+
+.waiter-panel-redesign #notification_button {
+  position: relative;
+}
+
+.waiter-panel-redesign #notification_button.has-notifications {
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.waiter-panel-redesign #notification_button.is-alerting {
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12);
+}
+
+.waiter-panel-redesign #notification_counter {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--app-primary, #1e3a5f);
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.waiter-panel-redesign #language {
+  width: auto;
+  min-width: 132px;
+  height: 44px;
+  margin: 0 !important;
+  float: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.waiter-panel-redesign .waiter-workspace {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 34px) 0 40px;
+}
+
+.waiter-panel-redesign .waiter-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.waiter-panel-redesign .waiter-overview-copy h2 {
+  margin: 0;
+  color: var(--waiter-text);
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 830;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.waiter-panel-redesign .waiter-overview .waiter-eyebrow {
+  margin-bottom: 7px;
+  color: var(--app-primary, #1e3a5f);
+}
+
+.waiter-panel-redesign .waiter-overview-copy p {
+  margin: 7px 0 0;
+  color: var(--waiter-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.waiter-panel-redesign .waiter-overview-metrics {
+  display: flex;
+  gap: 9px;
+}
+
+.waiter-panel-redesign .waiter-metric {
+  display: grid;
+  min-width: 145px;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--waiter-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.055);
+}
+
+.waiter-panel-redesign .waiter-metric-icon {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--app-primary-soft, #e9eff6);
+  color: var(--app-primary, #1e3a5f);
+}
+
+.waiter-panel-redesign .waiter-metric-copy strong,
+.waiter-panel-redesign .waiter-metric-copy span {
+  display: block;
+}
+
+.waiter-panel-redesign .waiter-metric-copy strong {
+  color: var(--waiter-text);
+  font-size: 16px;
+  font-weight: 850;
+  line-height: 1.1;
+}
+
+.waiter-panel-redesign .waiter-metric-copy span {
+  margin-top: 3px;
+  color: var(--waiter-muted);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.waiter-panel-redesign .waiter-inbox {
+  overflow: hidden;
+  border: 1px solid var(--waiter-border);
+  border-radius: 20px;
+  background: var(--waiter-surface);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+}
+
+.waiter-panel-redesign .waiter-inbox-header {
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--waiter-border);
+  background:
+    linear-gradient(90deg, rgba(var(--app-primary-rgb, 30, 58, 95), 0.055), transparent 46%),
+    #ffffff;
+}
+
+.waiter-panel-redesign .waiter-inbox-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.waiter-panel-redesign .waiter-inbox-title-icon {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--app-primary-soft, #e9eff6);
+  color: var(--app-primary, #1e3a5f);
+  font-size: 16px;
+}
+
+.waiter-panel-redesign .waiter-inbox-title h3 {
+  margin: 0;
+  color: var(--waiter-text);
+  font-size: 16px;
+  font-weight: 820;
+  line-height: 1.25;
+}
+
+.waiter-panel-redesign .waiter-inbox-title p {
+  margin: 3px 0 0;
+  color: var(--waiter-muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.waiter-panel-redesign .waiter-select-all {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border: 1px solid var(--waiter-border);
+  border-radius: 11px;
+  background: #f8fafc;
+}
+
+.waiter-panel-redesign .waiter-select-all label {
+  margin: 0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.waiter-panel-redesign input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--app-primary, #1e3a5f);
+  cursor: pointer;
+}
+
+.waiter-panel-redesign #notification_list_holder {
+  min-height: 260px;
+  max-height: calc(100dvh - 350px);
+  padding: 8px 16px;
+  overflow: auto !important;
+}
+
+.waiter-panel-redesign .single_row_notification {
+  display: grid;
+  min-height: 72px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 4px;
+  border-top: 0;
+  border-bottom: 1px solid #edf2f7;
+  transition: background-color 160ms ease;
+}
+
+.waiter-panel-redesign .single_row_notification:hover {
+  background: #f8fafc;
+}
+
+.waiter-panel-redesign .single_row_notification:last-child {
+  border-bottom: 0;
+}
+
+.waiter-panel-redesign .single_notification_check_box,
+.waiter-panel-redesign .single_notification,
+.waiter-panel-redesign .single_serve_button {
+  position: static;
+  width: auto;
+  height: auto;
+  float: none;
+}
+
+.waiter-panel-redesign .single_notification_check_box {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.waiter-panel-redesign .waiter-checkbox-target {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.waiter-panel-redesign .waiter-checkbox-target:hover {
+  background: var(--app-primary-soft, #e9eff6);
+}
+
+.waiter-panel-redesign .single_notification {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.waiter-panel-redesign .single_serve_button {
+  text-align: right;
+}
+
+.waiter-panel-redesign .single_serve_b {
+  display: inline-flex;
+  min-width: 96px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+  padding: 8px 13px !important;
+  border: 0;
+  border-radius: 10px !important;
+  background: var(--app-primary, #1e3a5f) !important;
+  color: var(--app-on-primary, #ffffff) !important;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 8px 18px rgba(var(--app-primary-rgb, 30, 58, 95), 0.16);
+}
+
+.waiter-panel-redesign .single_serve_b:hover {
+  background: var(--app-primary-strong, #142a45) !important;
+  transform: translateY(-1px);
+}
+
+.waiter-panel-redesign .waiter-empty-state {
+  display: flex;
+  min-height: 250px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 32px;
+  color: var(--waiter-muted);
+  text-align: center;
+}
+
+.waiter-panel-redesign .waiter-empty-state i {
+  display: inline-flex;
+  width: 58px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--app-primary-soft, #e9eff6);
+  color: var(--app-primary, #1e3a5f);
+  font-size: 22px;
+}
+
+.waiter-panel-redesign .waiter-empty-state strong {
+  color: var(--waiter-text);
+  font-size: 15px;
+  font-weight: 820;
+}
+
+.waiter-panel-redesign .waiter-empty-state span {
+  max-width: 370px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.waiter-panel-redesign .waiter-inbox-footer {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--waiter-border);
+  background: #f8fafc;
+}
+
+.waiter-panel-redesign .waiter-inbox-footer p {
+  margin: 0;
+  color: var(--waiter-muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.waiter-panel-redesign #notification_remove_all {
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff !important;
+  color: #b91c1c !important;
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.waiter-panel-redesign #notification_remove_all:hover {
+  background: #fef2f2 !important;
+}
+
+.waiter-panel-redesign #help_modal {
+  z-index: 1050;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.58);
+}
+
+.waiter-panel-redesign #modal_help_content {
+  width: min(520px, calc(100vw - 32px));
+  margin: 8vh auto 0;
+  padding: 24px;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.24);
+}
+
+.waiter-panel-redesign #help_modal .main_header {
+  margin: 0 0 14px;
+  padding: 0;
+  color: var(--waiter-text);
+  font-family: "Public Sans", "Segoe UI", sans-serif;
+  font-size: 21px;
+  font-weight: 820;
+}
+
+.waiter-panel-redesign #help_modal .help_content {
+  padding: 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.waiter-panel-redesign .cross_button_to_close {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  top: 12px;
+  right: 12px;
+  border-radius: 11px;
+  color: #64748b;
+}
+
+.waiter-panel-redesign button:focus-visible,
+.waiter-panel-redesign a:focus-visible,
+.waiter-panel-redesign input:focus-visible,
+.waiter-panel-redesign select:focus-visible,
+.waiter-panel-redesign [tabindex]:focus-visible {
+  outline: 3px solid rgba(var(--app-primary-rgb, 30, 58, 95), 0.34) !important;
+  outline-offset: 2px;
+}
+
+@media (max-width: 991.98px) {
+  .waiter-panel-redesign .waiter-command-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .waiter-panel-redesign .waiter-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .waiter-panel-redesign .waiter-overview {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .waiter-panel-redesign .waiter-overview-metrics {
+    width: 100%;
+  }
+
+  .waiter-panel-redesign .waiter-metric {
+    flex: 1;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .waiter-panel-redesign .waiter-command-header {
+    position: relative;
+    padding: 13px;
+  }
+
+  .waiter-panel-redesign .waiter-identity-icon {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+    border-radius: 13px;
+  }
+
+  .waiter-panel-redesign .waiter-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .waiter-panel-redesign .waiter-actions .btn {
+    width: 100%;
+  }
+
+  .waiter-panel-redesign .waiter-workspace {
+    width: calc(100% - 22px);
+    padding-top: 16px;
+  }
+
+  .waiter-panel-redesign .waiter-overview-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .waiter-panel-redesign .waiter-metric {
+    min-width: 0;
+  }
+
+  .waiter-panel-redesign .waiter-inbox {
+    border-radius: 16px;
+  }
+
+  .waiter-panel-redesign .waiter-inbox-header {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  .waiter-panel-redesign .waiter-select-all {
+    justify-content: flex-start;
+  }
+
+  .waiter-panel-redesign #notification_list_holder {
+    max-height: none;
+    padding: 6px 12px;
+  }
+
+  .waiter-panel-redesign .single_row_notification {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .waiter-panel-redesign .single_serve_button {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .waiter-panel-redesign .single_serve_b {
+    width: 100%;
+  }
+
+  .waiter-panel-redesign .waiter-inbox-footer {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 12px 14px;
+  }
+
+  .waiter-panel-redesign #notification_remove_all {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiter-panel-redesign *,
+  .waiter-panel-redesign *::before,
+  .waiter-panel-redesign *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

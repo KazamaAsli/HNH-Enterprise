@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem \"C:\\\\laragon\\\\www\\\\CODECAYON\\\\application\\\\views\\\\dashboard\" | ForEach-Object { Get-Content \"C:\\\\laragon\\\\www\\\\CODECAYON\\\\application\\\\views\\\\dashboard\\\\$\\($_.Name\\)\" -TotalCount 20 })",
+      "PowerShell(php C:\\\\laragon\\\\www\\\\CODECAYON\\\\generate_icons.php)",
+      "PowerShell(\\(Get-Content \"C:\\\\laragon\\\\www\\\\CODECAYON\\\\application\\\\config\\\\routes.php\" | Measure-Object -Line\\).Lines)",
+      "mcp__plugin_ecc_chrome-devtools__navigate_page",
+      "mcp__plugin_ecc_chrome-devtools__take_screenshot",
+      "mcp__plugin_ecc_chrome-devtools__click",
+      "mcp__plugin_ecc_chrome-devtools__list_pages"
+    ]
+  }
+}

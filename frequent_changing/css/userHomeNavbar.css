@@ -1,0 +1,519 @@
+/*
+ * User Home navbar redesign
+ * Scoped to .admin-navbar-redesign to avoid changing public frontend headers.
+ */
+
+.admin-navbar-redesign {
+  --admin-nav-bg: #f6f7fb;
+  --admin-nav-surface: #ffffff;
+  --admin-nav-surface-muted: #f8f8fc;
+  --admin-nav-text: #202331;
+  --admin-nav-muted: #73778a;
+  --admin-nav-border: rgba(32, 35, 49, 0.1);
+  --admin-nav-shadow: 0 12px 35px rgba(38, 42, 67, 0.08);
+  --admin-nav-radius: 18px;
+}
+
+.admin-navbar-redesign .admin-command-header {
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 16px 0;
+  background: var(--admin-nav-bg);
+  transition: width 300ms ease, margin 300ms ease, padding 300ms ease;
+}
+
+.admin-navbar-redesign .admin-command-bar {
+  position: relative;
+  min-height: 72px;
+  padding: 10px 14px !important;
+  border: 1px solid var(--admin-nav-border) !important;
+  border-radius: var(--admin-nav-radius);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--admin-nav-shadow);
+}
+
+.admin-navbar-redesign .admin-navbar-shell,
+.admin-navbar-redesign .admin-navbar-content {
+  min-width: 0;
+}
+
+.admin-navbar-redesign .admin-navbar-content {
+  flex-wrap: nowrap !important;
+  gap: 18px;
+}
+
+.admin-navbar-redesign .admin-navbar-primary {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.admin-navbar-redesign .admin-navbar-account {
+  flex: 0 0 auto;
+}
+
+.admin-navbar-redesign .menu-trigger-box {
+  gap: 8px;
+}
+
+.admin-navbar-redesign .admin-nav-icon-button {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--admin-nav-border);
+  border-radius: 13px;
+  background: var(--admin-nav-surface-muted);
+  color: var(--admin-nav-text);
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, transform 180ms ease;
+}
+
+.admin-navbar-redesign .admin-nav-icon-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+.admin-navbar-redesign .admin-nav-icon-button:hover {
+  border-color: var(--admin-nav-accent);
+  background: var(--admin-nav-accent-soft);
+  color: var(--admin-nav-accent);
+  transform: translateY(-1px);
+}
+
+.admin-navbar-redesign .admin-quick-actions {
+  display: flex !important;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.admin-navbar-redesign .admin-quick-actions > li {
+  display: block !important;
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+
+.admin-navbar-redesign .admin-quick-action {
+  display: inline-flex !important;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+  white-space: nowrap;
+}
+
+.admin-navbar-redesign .admin-quick-action svg,
+.admin-navbar-redesign .admin-quick-action > i {
+  width: 18px !important;
+  min-width: 18px;
+  height: 18px;
+  font-size: 17px;
+}
+
+.admin-navbar-redesign .admin-quick-action:hover,
+.admin-navbar-redesign .admin-quick-action:focus-visible {
+  border-color: rgba(var(--app-primary-rgb, 30, 58, 95), 0.28) !important;
+  box-shadow: 0 8px 20px rgba(var(--app-primary-rgb, 30, 58, 95), 0.12) !important;
+  transform: translateY(-1px);
+}
+
+.admin-navbar-redesign .quick-action-label {
+  display: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-navbar-redesign .admin-navbar-account .menu-list {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px !important;
+  border: 1px solid var(--admin-nav-border);
+  border-radius: 15px;
+  background: var(--admin-nav-surface-muted);
+}
+
+.admin-navbar-redesign .admin-navbar-account .menu-list > li {
+  margin: 0;
+}
+
+.admin-navbar-redesign .admin-navbar-account .menu-list > li:first-child {
+  width: auto !important;
+}
+
+.admin-navbar-redesign .admin-language-button {
+  min-width: 112px;
+  min-height: 42px;
+  justify-content: center;
+  padding: 9px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  color: var(--admin-nav-text) !important;
+  box-shadow: none !important;
+}
+
+.admin-navbar-redesign .admin-language-button::after {
+  display: none;
+}
+
+.admin-navbar-redesign .admin-language-button:hover,
+.admin-navbar-redesign .lang-dropdown:focus-within .admin-language-button {
+  border-color: var(--admin-nav-border) !important;
+  background: #fff !important;
+}
+
+.admin-navbar-redesign .admin-chevron {
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: 2px;
+  color: var(--admin-nav-muted);
+  transition: transform 180ms ease;
+}
+
+.admin-navbar-redesign .lang-dropdown:hover .admin-chevron,
+.admin-navbar-redesign .lang-dropdown:focus-within .admin-chevron,
+.admin-navbar-redesign .user-info-box:hover .admin-chevron,
+.admin-navbar-redesign .user-info-box:focus-within .admin-chevron {
+  transform: rotate(180deg);
+}
+
+.admin-navbar-redesign .user-info-box {
+  position: relative;
+  min-width: 0;
+  padding: 3px 5px 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.admin-navbar-redesign .user-info-box:hover,
+.admin-navbar-redesign .user-info-box:focus,
+.admin-navbar-redesign .user-info-box:focus-within {
+  border-color: var(--admin-nav-border);
+  background: #fff;
+}
+
+.admin-navbar-redesign .user-profile {
+  min-height: 42px;
+  gap: 9px;
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .user-profile .user-info {
+  max-width: 150px;
+  text-align: left;
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .user-profile .user-info p {
+  overflow: hidden;
+  color: var(--admin-nav-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .user-profile .user-info span {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--admin-nav-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .user-profile img.user-avatar {
+  width: 38px;
+  height: 38px;
+  margin-left: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--admin-nav-accent-soft);
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown .lang-dropdown-menu,
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .c-dropdown-menu {
+  top: calc(100% + 13px);
+  min-width: 210px;
+  padding: 7px !important;
+  border: 1px solid var(--admin-nav-border);
+  border-radius: 14px;
+  background: var(--admin-nav-surface);
+  box-shadow: 0 18px 48px rgba(38, 42, 67, 0.16);
+  transform: translateY(10px);
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .c-dropdown-menu {
+  top: calc(100% + 10px);
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown:hover .lang-dropdown-menu,
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown:focus-within .lang-dropdown-menu,
+.admin-navbar-redesign .user-info-box:hover .c-dropdown-menu,
+.admin-navbar-redesign .user-info-box:focus-within .c-dropdown-menu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown .lang-dropdown-menu li {
+  padding: 0 !important;
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown .lang-dropdown-menu li a,
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .c-dropdown-menu li a {
+  display: flex !important;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px !important;
+  border-radius: 9px;
+  color: var(--admin-nav-text);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown .lang-dropdown-menu li a:hover,
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown .lang-dropdown-menu li a:focus-visible,
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .c-dropdown-menu li a:hover,
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .c-dropdown-menu li a:focus-visible {
+  background: var(--admin-nav-accent-soft);
+  color: var(--admin-nav-accent);
+}
+
+.admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .c-dropdown-menu li a svg {
+  width: 16px;
+  height: 16px;
+}
+
+.admin-navbar-redesign .admin-command-bar button:focus-visible,
+.admin-navbar-redesign .admin-command-bar a:focus-visible,
+.admin-navbar-redesign .user-info-box:focus-visible {
+  outline: 3px solid var(--admin-nav-accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1536px) {
+  .admin-navbar-redesign .quick-action-label {
+    display: inline-block;
+    max-width: 116px;
+  }
+
+  .admin-navbar-redesign .admin-quick-action {
+    width: auto;
+    max-width: 166px;
+  }
+}
+
+@media (max-width: 1199.98px) and (min-width: 1025px) {
+  .admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .user-profile .user-info {
+    display: none;
+  }
+}
+
+/*
+ * Keep the header box outside the fixed sidebar. Using a real layout offset
+ * avoids the old empty padding layer covering the sidebar brand area.
+ */
+@media (min-width: 768px) {
+  .admin-navbar-redesign .admin-command-header {
+    width: calc(100% - 270px);
+    margin-left: 270px;
+  }
+
+  .admin-navbar-redesign.sidebar-collapse .admin-command-header {
+    width: calc(100% - 70px);
+    margin-left: 70px;
+  }
+
+  .admin-navbar-redesign .admin-command-header.sidebar2_active {
+    margin-right: 270px;
+    margin-left: 0;
+  }
+
+  .admin-navbar-redesign.sidebar-collapse .admin-command-header.sidebar2_active {
+    margin-right: 70px;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .admin-navbar-redesign .admin-command-header,
+  .admin-navbar-redesign.sidebar-collapse .admin-command-header {
+    padding: 10px 12px 0 !important;
+  }
+
+  .admin-navbar-redesign .admin-command-bar {
+    min-height: 68px;
+    padding: 8px 10px !important;
+    border-radius: 16px;
+  }
+
+  .admin-navbar-redesign .admin-navbar-content {
+    gap: 10px;
+  }
+
+  .admin-navbar-redesign .admin-navbar-primary {
+    position: static !important;
+  }
+
+  .admin-navbar-redesign .admin-quick-actions {
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    left: 10px !important;
+    z-index: 1040 !important;
+    display: grid !important;
+    width: min(360px, calc(100vw - 24px));
+    max-height: min(68vh, 480px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid var(--admin-nav-border) !important;
+    border-radius: 16px !important;
+    background: var(--admin-nav-surface) !important;
+    box-shadow: 0 22px 56px rgba(38, 42, 67, 0.18) !important;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .admin-navbar-redesign .admin-quick-actions.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .admin-navbar-redesign .admin-quick-actions > li {
+    width: 100%;
+  }
+
+  .admin-navbar-redesign .admin-quick-action {
+    width: 100%;
+    min-height: 48px;
+    justify-content: flex-start;
+    padding: 0 13px !important;
+  }
+
+  .admin-navbar-redesign .quick-action-label {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .admin-navbar-redesign .admin-command-header,
+  .admin-navbar-redesign.sidebar-collapse .admin-command-header {
+    padding: 8px 8px 0 !important;
+  }
+
+  .admin-navbar-redesign .admin-command-bar {
+    min-height: 62px;
+    padding: 6px 7px !important;
+    border-radius: 14px;
+  }
+
+  .admin-navbar-redesign .admin-nav-icon-button {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+
+  .admin-navbar-redesign .admin-navbar-account .menu-list {
+    min-height: 44px;
+    gap: 3px;
+    padding: 2px !important;
+    border-radius: 12px;
+  }
+
+  .admin-navbar-redesign .admin-language-button {
+    min-width: 42px;
+    width: 42px;
+    min-height: 40px;
+    padding: 0 !important;
+  }
+
+  .admin-navbar-redesign .admin-language-button > span,
+  .admin-navbar-redesign .admin-language-button .admin-chevron,
+  .admin-navbar-redesign .user-profile .admin-chevron {
+    display: none;
+  }
+
+  .admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .user-profile .user-info {
+    display: none;
+  }
+
+  .admin-navbar-redesign .user-info-box {
+    padding: 2px 4px;
+  }
+
+  .admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .user-profile img.user-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-navbar-redesign .admin-quick-actions {
+    top: calc(100% + 8px) !important;
+    left: 6px !important;
+    width: calc(100vw - 16px);
+    grid-template-columns: 1fr;
+  }
+
+  .admin-navbar-redesign .main-header .navbar .navbar-custom-menu .lang-dropdown .lang-dropdown-menu,
+  .admin-navbar-redesign .main-header .navbar .navbar-custom-menu:last-child .c-dropdown-menu {
+    right: -5px;
+    min-width: 200px;
+  }
+}
+
+.admin-navbar-redesign .wrapper.arabic-lang .admin-navbar-content,
+.admin-navbar-redesign .admin-command-header.sidebar2_active .admin-navbar-content {
+  flex-direction: row-reverse;
+}
+
+.admin-navbar-redesign .wrapper.arabic-lang .admin-quick-actions,
+.admin-navbar-redesign .admin-command-header.sidebar2_active .admin-quick-actions {
+  direction: rtl;
+}
+
+.admin-navbar-redesign .wrapper.arabic-lang .user-profile,
+.admin-navbar-redesign .admin-command-header.sidebar2_active .user-profile {
+  flex-direction: row-reverse;
+}
+
+@media (max-width: 1024px) {
+  .admin-navbar-redesign .wrapper.arabic-lang .admin-quick-actions,
+  .admin-navbar-redesign .admin-command-header.sidebar2_active .admin-quick-actions {
+    right: 10px !important;
+    left: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-navbar-redesign .admin-command-bar *,
+  .admin-navbar-redesign .admin-command-bar *::before,
+  .admin-navbar-redesign .admin-command-bar *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

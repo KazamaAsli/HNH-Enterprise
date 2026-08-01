@@ -1,0 +1,41 @@
+.content-header.list-create-action-host {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.content-header.list-create-action-host > .row {
+    flex: 1 1 480px;
+    width: auto;
+    min-width: 0;
+}
+
+.content-header .list-create-action {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.content-header .list-create-action__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    white-space: nowrap;
+}
+
+.content-header .list-create-action__button svg {
+    width: 18px;
+    height: 18px;
+}
+
+@media (max-width: 575.98px) {
+    .content-header.list-create-action-host > .row,
+    .content-header .list-create-action,
+    .content-header .list-create-action__button {
+        width: 100%;
+    }
+}

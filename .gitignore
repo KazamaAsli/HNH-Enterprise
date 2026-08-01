@@ -1,0 +1,4 @@
+.env
+application/config/integrations.env
+application/config/integrations.env.tmp.*
+application/config/.integrations.tmp.*.env

@@ -1,0 +1,334 @@
+/* === SPLIT LOGIN — Clean Reset === */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100%;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    background: #f0f4ff;
+}
+
+/* ── Override Bootstrap container/card yang merusak layout ── */
+body > .container,
+body > .row {
+    all: unset;
+    display: contents;
+}
+
+/* ── Wrapper utama ── */
+.login-split {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* ────────────────────────────────
+   LEFT PANEL — Branding
+──────────────────────────────── */
+.login-left {
+    flex: 1 1 50%;
+    background: linear-gradient(145deg, #312e81, #4f46e5, var(--app-primary, #1E3A5F));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 56px;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+}
+
+.login-left::before {
+    content: '';
+    position: absolute;
+    width: 480px; height: 480px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    top: -160px; left: -160px;
+    pointer-events: none;
+}
+.login-left::after {
+    content: '';
+    position: absolute;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    bottom: -80px; right: -80px;
+    pointer-events: none;
+}
+
+.left-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    margin-bottom: 32px;
+    filter: brightness(0) invert(1);
+}
+
+.left-resto-name {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.15;
+    margin-bottom: 14px;
+}
+
+.left-tagline {
+    font-size: 15px;
+    opacity: 0.72;
+    line-height: 1.7;
+    max-width: 360px;
+    margin-bottom: 44px;
+}
+
+.left-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.left-features li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    opacity: 0.88;
+}
+
+.left-features li::before {
+    content: '';
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.75);
+    flex-shrink: 0;
+}
+
+/* ────────────────────────────────
+   RIGHT PANEL — Form
+──────────────────────────────── */
+.login-right {
+    width: 50%;
+    flex-shrink: 0;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 52px;
+    box-shadow: -6px 0 40px rgba(0,0,0,0.07);
+}
+
+.right-heading {
+    font-size: 26px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.right-subheading {
+    font-size: 13px;
+    color: #9ca3af;
+    margin-bottom: 32px;
+}
+
+/* ── Tab toggle ── */
+.login-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+}
+.login-tab {
+    flex: 1;
+    text-align: center;
+    padding: 9px 0;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1.5px solid #e5e7eb;
+    color: #6b7280;
+    text-decoration: none !important;
+    transition: .2s ease;
+    background: #f9fafb;
+    cursor: pointer;
+    display: block;
+}
+.login-tab:hover { border-color: var(--app-primary, #1E3A5F); color: var(--app-primary, #1E3A5F); }
+.login-tab.active,
+.login-tab.active_login_btn {
+    background: var(--app-primary, #1E3A5F);
+    color: #fff;
+    border-color: var(--app-primary, #1E3A5F);
+}
+.login-tab.active:hover,
+.login-tab.active_login_btn:hover { background: var(--app-primary-strong, #142A45); color: #fff; }
+
+/* ── Alert messages ── */
+.login-alert-error {
+    padding: 10px 14px;
+    background: #fef2f2;
+    border-left: 3px solid #ef4444;
+    border-radius: 8px;
+    color: #ef4444;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+.login-alert-success {
+    padding: 10px 14px;
+    background: #f0fdf4;
+    border-left: 3px solid #16a34a;
+    border-radius: 8px;
+    color: #16a34a;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+/* ── Inputs ── */
+.login-field {
+    position: relative;
+    margin-bottom: 18px;
+}
+.login-field input {
+    width: 100%;
+    height: 48px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0 16px;
+    font-size: 14px;
+    color: #111827;
+    background: #f9fafb;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+.login-field input:focus {
+    border-color: var(--app-primary, #1E3A5F);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(var(--app-primary-rgb, 30, 58, 95),0.09);
+}
+.login-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 6px;
+}
+.login-field-error {
+    font-size: 11px;
+    color: #ef4444;
+    margin-top: 4px;
+}
+
+/* PIN container */
+.login-pin-wrap {
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: center;
+}
+/* Center pinlogin widget */
+#loginpin {
+    display: flex;
+    justify-content: center;
+}
+
+/* ── Button ── */
+.login-btn {
+    width: 100%;
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #4f46e5, var(--app-primary, #1E3A5F));
+    color: #fff;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: .2s ease;
+    box-shadow: 0 4px 14px rgba(var(--app-primary-rgb, 30, 58, 95),0.3);
+    margin-top: 4px;
+}
+.login-btn:hover {
+    background: linear-gradient(90deg, #4338ca, var(--app-primary-strong, #142A45));
+    box-shadow: 0 6px 20px rgba(var(--app-primary-rgb, 30, 58, 95),0.4);
+    transform: translateY(-1px);
+    color: #fff;
+}
+
+/* ── Forgot ── */
+.login-forgot {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: #9ca3af;
+}
+.login-forgot a {
+    color: var(--app-primary, #1E3A5F);
+    font-weight: 600;
+    text-decoration: none;
+}
+.login-forgot a:hover { color: #4f46e5; }
+
+/* ── Signup link ── */
+.login-signup {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 10px;
+}
+.login-signup a {
+    color: var(--app-primary, #1E3A5F);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ── Version ── */
+.login-version {
+    text-align: right;
+    font-size: 11px;
+    color: #d1d5db;
+    margin-top: 20px;
+}
+
+/* ── Demo buttons ── */
+.demo-wrap {
+    margin-top: 16px;
+    text-align: center;
+}
+.btn_demo {
+    display: inline-block;
+    background: var(--app-primary-soft, #E9EFF6);
+    border: 0;
+    margin: 2px;
+    padding: 5px 12px;
+    color: var(--app-primary, #1E3A5F);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+.btn_demo:hover { background: var(--app-primary, #1E3A5F); color: #fff; }
+
+.custom_shadow {
+    box-shadow: 0 1px 20px 1px rgba(170,170,170,0.8) !important;
+    position: fixed;
+    z-index: 999;
+    inset-block-end: 5%;
+    inset-inline-end: 79px;
+    padding: 11px;
+    font-weight: bold;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .login-split { flex-direction: column; }
+    .login-left {
+        padding: 40px 28px;
+        text-align: center;
+        align-items: center;
+    }
+    .left-tagline { max-width: 100%; }
+    .left-features { display: none; }
+    .login-right {
+        width: 100%;
+        padding: 40px 28px;
+        box-shadow: none;
+    }
+}
