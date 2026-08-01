@@ -860,7 +860,7 @@ foreach ($notifications as $single_notification){
             <div class="header_part_right">
                 <ul class="btn__menu btn__menu_left <?php echo escape_output($is_self_order_class) ?>">
                     <li>
-                        <div class="pos_outlet_info irestora_font_div_pos"><?php echo escape_output($this->session->userdata('outlet_name'))?></div>
+                        <div class="pos_outlet_info hnh_font_div_pos"><?php echo escape_output($this->session->userdata('outlet_name'))?></div>
                     </li>
                 </ul>
                 <ul class="btn__menu">

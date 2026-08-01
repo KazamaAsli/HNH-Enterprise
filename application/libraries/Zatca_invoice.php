@@ -7,7 +7,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * Handles ZATCA Phase-2 E-Invoice generation, signing, and submission
  * Optimized for performance - accepts data directly without DB queries
  * 
- * @package    iRestora PLUS
+ * @package    HNH Enterprise
  * @subpackage Libraries
  * @category   ZATCA Integration
  * @author     Door Soft

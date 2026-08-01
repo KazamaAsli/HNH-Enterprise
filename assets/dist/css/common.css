@@ -778,17 +778,17 @@
 }
 
 @font-face {
-  font-family: irestora_font;
+  font-family: hnh_font;
   src: url(custom/righteous_regular.ttf);
 }
 
-.irestora_font_div{
-  font-family: irestora_font;
+.hnh_font_div{
+  font-family: hnh_font;
   font-size: xx-large;
   color:#5466b5;
 }
-.irestora_font_div_pos{
-  font-family: irestora_font;
+.hnh_font_div_pos{
+  font-family: hnh_font;
   color:#5466b5;
 }
 .site_logo_parent_div{

@@ -218,7 +218,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Started Cooking",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
                 kitchen_id: kitchen_id,
             },
             success: function (response) {
@@ -284,7 +284,7 @@ $(document).ready(function () {
           data: {
             previous_id: previous_id,
             cooking_status: "Started Cooking",
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
               kitchen_id: kitchen_id,
           },
           success: function (response) {
@@ -365,7 +365,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Done",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
                 kitchen_id: kitchen_id,
             },
             success: function (response) {
@@ -437,7 +437,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Done",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
                 kitchen_id: kitchen_id,
             },
             success: function (response) {
@@ -572,7 +572,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Started Cooking",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
                 kitchen_id: kitchen_id,
             },
             success: function (response) {
@@ -622,7 +622,7 @@ $(document).ready(function () {
           data: {
             previous_id: previous_id,
             cooking_status: "Started Cooking",
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
               kitchen_id: kitchen_id,
           },
           success: function (response) {
@@ -679,7 +679,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Done",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
                 kitchen_id: kitchen_id,
             },
             success: function (response) {
@@ -728,7 +728,7 @@ $(document).ready(function () {
           data: {
             previous_id: previous_id,
             cooking_status: "Done",
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
               kitchen_id: kitchen_id,
           },
           success: function (response) {
@@ -760,7 +760,7 @@ $(document).ready(function () {
       method: "POST",
       data: {
         sale_id: sale_id,
-        csrf_irestoraplus: csrf_value_,
+        csrf_hnh_enterprise: csrf_value_,
           kitchen_id: kitchen_id,
       },
       success: function (response) {
@@ -892,7 +892,7 @@ $(document).ready(function () {
           method: "POST",
           data: {
             notifications: notifications,
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
               kitchen_id: kitchen_id,
           },
           success: function (response) {
@@ -918,7 +918,7 @@ $(document).ready(function () {
       method: "POST",
       data: {
         notification_id: notification_id,
-        csrf_irestoraplus: csrf_value_,
+        csrf_hnh_enterprise: csrf_value_,
           kitchen_id: kitchen_id,
       },
       success: function (response) {
@@ -1011,7 +1011,7 @@ $(document).ready(function () {
             url: base_url + "Kitchen/get_new_notifications_ajax",
             method: "POST",
             data: {
-                csrf_irestoraplus: csrf_value_,
+                csrf_hnh_enterprise: csrf_value_,
                 kitchen_id: kitchen_id,
             },
             success: function (response) {
@@ -1113,7 +1113,7 @@ $(document).ready(function () {
             method: "POST",
             data: {
                 outlet_id: window.localStorage.getItem("ls_outlet_id"),
-                csrf_irestoraplus: csrf_value_,
+                csrf_hnh_enterprise: csrf_value_,
                 kitchen_id: kitchen_id,
             },
             success: function (response) {

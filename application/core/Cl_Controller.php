@@ -13,10 +13,10 @@ class Cl_Controller extends CI_Controller {
         if (file_exists($file_pointer_uv)) {
             $file_content_uv = file_get_contents($file_pointer_uv);
             $json_data_uv = json_decode($file_content_uv, true);
-            $version = isset($json_data_uv['version']) ? $json_data_uv['version'] : '7.8';
+            $version = isset($json_data_uv['version']) ? $json_data_uv['version'] : '1.0.0';
             $this->session->set_userdata('system_version_number', $version);
         } else {
-            $this->session->set_userdata('system_version_number', '7.8');
+            $this->session->set_userdata('system_version_number', '1.0.0');
         }
 
         $file_wlb = str_rot13('serdhrag_punatvat/jyo.wfba');

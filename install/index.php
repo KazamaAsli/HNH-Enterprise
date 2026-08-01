@@ -9,7 +9,7 @@ $base_url = $root;
 <head>
     <meta charset="utf-8">
     <!-- //need to change -->
-    <title>iRestora PLUS</title>
+    <title>HNH Enterprise</title>
     <script src="<?php echo $base_url ?>js/jquery.min.js"></script>
     <script src="<?php echo $base_url ?>js/install.js"></script>
     <link rel="stylesheet" type="text/css" href="<?php echo $base_url?>css/bootstrap.min.css"/>

@@ -9,7 +9,7 @@ if($wl){
     if(!empty($wl->favicon))     $favicon     = base_url()."images/".$wl->favicon;
 }
 $company      = getMainCompany();
-$display_name = $site_name ? $site_name : 'SEEPOS';
+$display_name = $site_name ? $site_name : 'HNH Enterprise';
 
 $active_login_button = $this->session->flashdata('active_login_button');
 unset($_SESSION['active_login_button']);
@@ -432,7 +432,7 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
                                class="form-control <?php echo form_error('email_address') ? 'is-invalid' : ''; ?>"
                                id="email_address"
                                name="email_address"
-                               value="<?php echo APPLICATION_MODE=='demo' ? 'admin@seepos.co' : set_value('email_address'); ?>"
+                               value="<?php echo APPLICATION_MODE=='demo' ? 'admin@hnhlombok.my.id' : set_value('email_address'); ?>"
                                placeholder="<?php echo lang('email_address'); ?>"
                                required>
                         <?php if(form_error('email_address')): ?>
@@ -479,20 +479,20 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
 
                 <?php if(APPLICATION_MODE == 'demo'): ?>
                 <div class="demo-wrap">
-                    <a class="set_data btn_demo" data-email="admin@seepos.co" data-password="123456" data-pin="1234" href="#">Admin</a>
-                    <a class="set_data btn_demo" data-email="cashier@seepos.co" data-password="123456" data-pin="1111" href="#">Cashier</a>
-                    <a class="set_data btn_demo" data-email="manager@seepos.co" data-password="123456" data-pin="2222" href="#">Manager</a>
-                    <a class="set_data btn_demo" data-email="waiter1@seepos.co" data-password="123456" data-pin="3333" href="#">Waiter</a>
-                    <a class="set_data btn_demo" data-email="chef@seepos.co" data-password="123456" data-pin="4444" href="#">Chef</a>
+                    <a class="set_data btn_demo" data-email="admin@hnhlombok.my.id" data-password="123456" data-pin="1234" href="#">Admin</a>
+                    <a class="set_data btn_demo" data-email="cashier@hnhlombok.my.id" data-password="123456" data-pin="1111" href="#">Cashier</a>
+                    <a class="set_data btn_demo" data-email="manager@hnhlombok.my.id" data-password="123456" data-pin="2222" href="#">Manager</a>
+                    <a class="set_data btn_demo" data-email="waiter1@hnhlombok.my.id" data-password="123456" data-pin="3333" href="#">Waiter</a>
+                    <a class="set_data btn_demo" data-email="chef@hnhlombok.my.id" data-password="123456" data-pin="4444" href="#">Chef</a>
                 </div>
                 <?php
                 $language_manifesto = isset($company->language_manifesto) ? $company->language_manifesto : '';
                 ?>
                 <div class="cta-demo-link" style="display:none;">
                     <?php if(str_rot13($language_manifesto)=="eriutoeri"):?>
-                        <a class="btn btn-primary custom_shadow" href="https://codecanyon.net/item/irestora-plus-multi-outlet-next-gen-restaurant-pos/24077441" target="_blank">Buy Now</a>
+                        <a class="btn btn-primary custom_shadow" href="https://hnh-enterprise.com" target="_blank">Buy Now</a>
                     <?php else:?>
-                        <a class="btn btn-primary custom_shadow" href="https://codecanyon.net/item/irestora-plus-next-gen-restaurant-pos/23033741" target="_blank">Buy Now</a>
+                        <a class="btn btn-primary custom_shadow" href="https://hnh-enterprise.com" target="_blank">Buy Now</a>
                     <?php endif;?>
                 </div>
                 <div class="cta-default-whatsapp">

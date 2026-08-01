@@ -297,7 +297,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Started Preparing",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
               swal({
@@ -359,7 +359,7 @@ $(document).ready(function () {
           data: {
             previous_id: previous_id,
             cooking_status: "Started Preparing",
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
           },
           success: function (response) {
             swal({
@@ -431,7 +431,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Done",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
               swal({
@@ -497,7 +497,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Done",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
               swal({
@@ -631,7 +631,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Started Preparing",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
               swal({
@@ -678,7 +678,7 @@ $(document).ready(function () {
           data: {
             previous_id: previous_id,
             cooking_status: "Started Preparing",
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
           },
           success: function (response) {
             swal({
@@ -733,7 +733,7 @@ $(document).ready(function () {
             data: {
               previous_id: previous_id,
               cooking_status: "Done",
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
               swal({
@@ -780,7 +780,7 @@ $(document).ready(function () {
           data: {
             previous_id: previous_id,
             cooking_status: "Done",
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
           },
           success: function (response) {
             swal({
@@ -811,7 +811,7 @@ $(document).ready(function () {
       method: "POST",
       data: {
         sale_id: sale_id,
-        csrf_irestoraplus: csrf_value_,
+        csrf_hnh_enterprise: csrf_value_,
       },
       success: function (response) {
         response = JSON.parse(response);
@@ -942,7 +942,7 @@ $(document).ready(function () {
           method: "POST",
           data: {
             notifications: notifications,
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
           },
           success: function (response) {
             // $('#single_notification_row_'+response).remove();
@@ -967,7 +967,7 @@ $(document).ready(function () {
       method: "POST",
       data: {
         notification_id: notification_id,
-        csrf_irestoraplus: csrf_value_,
+        csrf_hnh_enterprise: csrf_value_,
       },
       success: function (response) {
         $("#single_notification_row_" + response).remove();
@@ -1056,7 +1056,7 @@ function new_notification_interval() {
     url: base_url + "Bar/get_new_notifications_ajax",
     method: "POST",
     data: {
-      csrf_irestoraplus: csrf_value_,
+      csrf_hnh_enterprise: csrf_value_,
     },
     success: function (response) {
       response = JSON.parse(response);
@@ -1145,7 +1145,7 @@ function refresh_orders() {
     method: "POST",
     data: {
       outlet_id: window.localStorage.getItem("ls_outlet_id"),
-      csrf_irestoraplus: csrf_value_,
+      csrf_hnh_enterprise: csrf_value_,
     },
     success: function (response) {
       window.order_items = [];

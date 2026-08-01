@@ -3,13 +3,13 @@
   ###########################################################
   # PRODUCT NAME: 	Door Knock
   ###########################################################
-  # AUTHER:		SEEPOS
+  # AUTHER:		HNH Enterprise
   ###########################################################
-  # EMAIL:		info@seepos.co
+  # EMAIL:		info@hnh-enterprise.com
   ###########################################################
-  # COPYRIGHTS:		RESERVED BY SEEPOS
+  # COPYRIGHTS:		RESERVED BY HNH ENTERPRISE
   ###########################################################
-  # WEBSITE:		http://www.seepos.co
+  # WEBSITE:		https://hnh-enterprise.com
   ###########################################################
   # This is Payment_model Model
   ###########################################################

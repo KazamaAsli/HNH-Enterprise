@@ -5,7 +5,7 @@ class Manifest extends CI_Controller {
 
     public function index() {
         $wl = getWhiteLabel();
-        $name = ($wl && !empty($wl->site_name)) ? $wl->site_name : 'SEEPOS';
+        $name = ($wl && !empty($wl->site_name)) ? $wl->site_name : 'HNH Enterprise';
 
         $manifest = [
             'name'             => $name,

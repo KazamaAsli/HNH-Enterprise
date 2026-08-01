@@ -264,9 +264,9 @@ $mode = APPLICATION_lcl;
                 $company = getMainCompany();
                 $language_manifesto = $company->language_manifesto;
                 if(str_rot13($language_manifesto)=="eriutoeri"):?>
-                    <a class="btn btn-danger custom_shadow" href="https://codecanyon.net/item/irestora-plus-multi-outlet-next-gen-restaurant-pos/24077441" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
+                    <a class="btn btn-danger custom_shadow" href="https://hnh-enterprise.com" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
                 <?php else:?>
-                    <a class="btn btn-danger custom_shadow" href="https://codecanyon.net/item/irestora-plus-next-gen-restaurant-pos/23033741" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
+                    <a class="btn btn-danger custom_shadow" href="https://hnh-enterprise.com" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
                 <?php endif;?>
     <?php endif; ?>
     <!-- end of item modal -->

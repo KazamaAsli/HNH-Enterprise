@@ -7,7 +7,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * Centralized configuration for ZATCA Phase-2 E-Invoice integration
  * All ZATCA API endpoints, settings, and constants are defined here
  * 
- * @package    iRestora PLUS
+ * @package    HNH Enterprise
  * @subpackage Config
  * @category   ZATCA Integration
  * @author     Door Soft

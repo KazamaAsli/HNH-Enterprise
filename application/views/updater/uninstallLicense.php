@@ -57,7 +57,7 @@ $getCompanyInfo = getCompanyInfo();
                 <input id="purchase_code" type="text" name="purchase_code" class="input-large form-control txt_w_3" required="required" data-error="Purchase Code is required" value="<?=set_value('purchase_code')?>" placeholder="Purchase Code" />
             </div>
             <!-- modified -->
-            <input id="owner" type="hidden" name="owner" class="input-large" value="SEEPOSco"  />
+            <input id="owner" type="hidden" name="owner" class="input-large" value="HNH Enterpriseco"  />
             <input id="base_url_install" type="hidden" name="base_url_install" class="input-large" value="<?php echo base_url()?>"  />
         </div>
         <div class="control-group letf_margin">

@@ -101,7 +101,7 @@
                     <i data-feather="corner-up-left"></i>
                     <?php echo lang('back'); ?>
                 </a>
-                <input id="owner" type="hidden" name="owner" class="input-large" value="SEEPOSco"  />
+                <input id="owner" type="hidden" name="owner" class="input-large" value="HNH Enterpriseco"  />
                 <input id="base_url_install" type="hidden" name="base_url_install" class="input-large" value="<?php echo base_url()?>"  />
                 <input id="action_type" type="hidden" name="action_type" class="input-large" value="uninstall"  />
             </div>

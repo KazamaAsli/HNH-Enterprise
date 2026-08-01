@@ -146,8 +146,8 @@ switch ($step) {
         ?>
         <div class="alert alert-success"><i class='icon-ok'></i> <strong>Success</strong>: License verified.</div>
         <form action="<?php echo $base_url?>index.php?step=1" method="POST" class="form-horizontal">
-            <input type="hidden" name="purchase_code" value="seepos-license" />
-            <input type="hidden" name="username" value="seepos" />
+            <input type="hidden" name="purchase_code" value="hnh-license" />
+            <input type="hidden" name="username" value="hnh" />
             <input type="hidden" name="installation_status" value="Installed" />
             <input type="hidden" name="installation_url" value="<?php echo $installation_url; ?>" />
             <div class="bottom ins_5">
@@ -212,7 +212,7 @@ switch ($step) {
                     <input type="hidden" name="username" value="<?php echo $_POST['username']; ?>" />
                     <input type="hidden" name="installation_status" value="<?php echo $_POST['installation_status']; ?>" />
                     <input type="hidden" name="installation_url" value="<?php echo $_POST['installation_url']; ?>" />
-                    <input id="owner" type="hidden" name="owner" class="input-large form-control" value="seepos"  />
+                    <input id="owner" type="hidden" name="owner" class="input-large form-control" value="hnh"  />
                     <div class="bottom ins_5">
                         <input type="submit" class="btn btn-primary button_1"  value="Next"/>
                     </div>
@@ -312,7 +312,7 @@ switch ($step) {
                                     $core->write_index();
                                     $core->create_rest_api();
                                     $core->create_rest_api_UV();
-                                    $core->create_rest_api_I('seepos', 'seepos-license', $installation_url);
+                                    $core->create_rest_api_I('hnh', 'hnh-license', $installation_url);
                                     $base_url_strting = $base_url."index.php?step=6";
                                     header("Location: $base_url_strting");
                                 }
@@ -453,7 +453,7 @@ switch ($step) {
                         </form>
                         <form action="<?php echo $base_url?>index.php?step=5" method="POST" class="form-horizontal">
                             <!-- modified -->
-                            <input id="owner" type="hidden" name="owner" class="input-large form-control" value="seepos"  />
+                            <input id="owner" type="hidden" name="owner" class="input-large form-control" value="hnh"  />
                             <input id="purchase_code" type="hidden" name="purchase_code" value="<?php echo $_POST['purchase_code']; ?>" />
                             <input id="username" type="hidden" name="username" value="<?php echo $_POST['username']; ?>" />
                             <div class="bottom">
@@ -500,7 +500,7 @@ switch ($step) {
             $installation_url = rtrim(((!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] === "on") ? "https" : "http") . "://" . ($_SERVER["SERVER_NAME"] . ((($_SERVER["HTTPS"] ?? '') === "on" && $_SERVER["SERVER_PORT"] != 443) || (!isset($_SERVER["HTTPS"]) && $_SERVER["SERVER_PORT"] != 80) ? ":" . $_SERVER["SERVER_PORT"] : "")) . preg_replace('#/install/?$#i', '', dirname($_SERVER["SCRIPT_NAME"])), '/') . '/';
             require_once($install_path.'css/customs.css.php'); $e = new E();
 
-            // Get SQL from local file instead of SEEPOS
+            // Get SQL from local file instead of the update server
             $sql_path = $install_path . 'includes/database.sql';
             if (file_exists($sql_path)) {
                 $dbtables = file_get_contents($sql_path);
@@ -523,7 +523,7 @@ switch ($step) {
                 $finished = TRUE;
                 $core->create_rest_api();
                 $core->create_rest_api_UV();
-                $core->create_rest_api_I('seepos', 'seepos-license', $installation_url);
+                $core->create_rest_api_I('hnh', 'hnh-license', $installation_url);
             }
             if ($core->write_index() == false) {
                 echo "<div class='alert alert-error'><i class='icon-remove'></i> Failed to write index details!</div>";
@@ -535,7 +535,7 @@ switch ($step) {
 
             <h3 class="ins_7 ins_8"><i class='icon-ok'></i> Installation completed!</h3>
             <div class="ins_10">Please login now using the following credential:<br /><br />
-                Email Address: <span class="ins_9">admin@seepos.co</span><br />Password: <span class="ins_9">123456</span><br /><br />
+                Email Address: <span class="ins_9">admin@hnhlombok.my.id</span><br />Password: <span class="ins_9">123456</span><br /><br />
             </div>
             <div class="ins_11">Please change your credentials after login.
             </div>
@@ -567,7 +567,7 @@ switch ($step) {
         
             <h3 class="ins_7 ins_8"><i class='icon-ok'></i> Installation completed!</h3>
             <div class="ins_10">Please login now using the following credential:<br /><br />
-                Email Address: <span class="ins_9">admin@seepos.co</span><br />Password: <span class="ins_9">123456</span><br /><br />
+                Email Address: <span class="ins_9">admin@hnhlombok.my.id</span><br />Password: <span class="ins_9">123456</span><br /><br />
             </div>
             <div class="ins_11">Please change your credentials after login.
             </div>

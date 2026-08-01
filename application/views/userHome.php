@@ -89,7 +89,7 @@
     <script src="<?php echo base_url(); ?>frequent_changing/js/user_home.js"></script>
     <link rel="manifest" href="<?php echo base_url(); ?>manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="<?php echo isset($site_name) && $site_name ? escape_output($site_name) : 'SEEPOS'; ?>">
+    <meta name="apple-mobile-web-app-title" content="<?php echo isset($site_name) && $site_name ? escape_output($site_name) : 'HNH Enterprise'; ?>">
     <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('<?php echo base_url(); ?>sw.js');}</script>
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeResponsive.css">
@@ -419,9 +419,9 @@
             <!-- Sidebar toggle button-->
             <a href="<?php echo base_url()?>Authentication/userProfile" class="logo-wrapper admin-sidebar-brand" aria-label="<?php echo escape_output($site_name); ?>">
                 <!-- mini logo for sidebar mini 50x50 pixels -->
-                <span class="logo-mini"><?php echo isset($getCompanyInfo->short_name) && $getCompanyInfo->short_name?$getCompanyInfo->short_name:'iR'?></span>
+                <span class="logo-mini"><?php echo isset($getCompanyInfo->short_name) && $getCompanyInfo->short_name?$getCompanyInfo->short_name:'HNH'?></span>
                 <!-- logo for regular state and mobile devices -->
-                <span class="logo-lg irestora_font_div">
+                <span class="logo-lg hnh_font_div">
                      <img src="<?php echo escape_output($system_logo); ?>" alt="<?php echo escape_output($site_name); ?>">
                 </span>
             </a>
@@ -1098,9 +1098,9 @@
     ?>
     <div class="cta-demo-link" style="text-align:center;display:none;">
         <?php if(str_rot13($language_manifesto)=="eriutoeri"):?>
-            <a class="btn btn-danger custom_shadow" href="https://codecanyon.net/item/irestora-plus-multi-outlet-next-gen-restaurant-pos/24077441" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
+            <a class="btn btn-danger custom_shadow" href="https://hnh-enterprise.com" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
         <?php else:?>
-            <a class="btn btn-danger custom_shadow" href="https://codecanyon.net/item/irestora-plus-next-gen-restaurant-pos/23033741" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
+            <a class="btn btn-danger custom_shadow" href="https://hnh-enterprise.com" target="_blank">&nbsp;&nbsp;Buy Now&nbsp;&nbsp;</a>
         <?php endif;?>
     </div>
     <div class="cta-default-whatsapp" style="text-align:center;">

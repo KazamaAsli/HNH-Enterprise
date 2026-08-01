@@ -229,7 +229,7 @@
       }
   
       let db;
-      let request = window.indexedDB.open("irestora_plus", 1);
+      let request = window.indexedDB.open("hnh_enterprise", 1);
   
       request.onsuccess = function(event) {
           db = request.result;
@@ -486,7 +486,7 @@
               method: "POST",
               data: {
                   sale_no: sale_no,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
   
@@ -520,7 +520,7 @@
               url: base_url + "Sale/getOrderedTable",
               method: "POST",
               data: {
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
                   if(response){
@@ -1249,7 +1249,7 @@
                   is_self_order: is_self_order,
                   payment_choice: payment_choice,
                   close_order: 0,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (data) {
                 if(data.invoice_status){
@@ -1284,7 +1284,7 @@
                                 $.ajax({
                                     url:
                                     content_data_direct_print[key].ipvfour_address +
-                                    "print_server/irestora_printer_server.php",
+                                    "print_server/hnh_printer_server.php",
                                     method: "post",
                                     dataType: "json",
                                     data: {
@@ -1470,7 +1470,7 @@
                     async:false,
                     data: {
                         sale_no_all: sale_no_all,
-                        csrf_irestoraplus: csrf_value_,
+                        csrf_hnh_enterprise: csrf_value_,
                     },
                     success: function (response) {
                         let order = '';
@@ -3025,7 +3025,7 @@
               method: "POST",
               data: {
                 orders_table_id: orders_table_id,
-                csrf_irestoraplus: csrf_value_,
+                csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
                 response = JSON.parse(response);
@@ -3132,7 +3132,7 @@
                       data: {
                           table_id: this_table_id,
                           sale_no: sale_no,
-                          csrf_irestoraplus: csrf_value_,
+                          csrf_hnh_enterprise: csrf_value_,
                       },
                       success: function (response) {
   
@@ -3271,7 +3271,7 @@
                                   method: "POST",
                                   data: {
                                       notifications: notifications,
-                                      csrf_irestoraplus: csrf_value_,
+                                      csrf_hnh_enterprise: csrf_value_,
                                   },
                                   success: function (response) {
                                       // $('#single_notification_row_'+response).remove();
@@ -3301,7 +3301,7 @@
                   method: "POST",
                   data: {
                       notification_id: notification_id,
-                      csrf_irestoraplus: csrf_value_,
+                      csrf_hnh_enterprise: csrf_value_,
                   },
                   success: function (response) {
                       $("#single_notification_row_" + response).remove();
@@ -3386,7 +3386,7 @@
           method: "POST",
           data: {
             hold_id: hold_id,
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
           },
           success: function (response) {
             response = JSON.parse(response);
@@ -3968,7 +3968,7 @@
                 url: base_url + "Sale/delete_all_holds_with_information_by_ajax",
                 method: "POST",
                 data: {
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
                 },
                 success: function (response) {
                   if (response == 1) {
@@ -4043,7 +4043,7 @@
                 method: "POST",
                 data: {
                   hold_id: hold_id,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
                 },
                 success: function (response) {
                   get_all_hold_sales();
@@ -4294,7 +4294,7 @@
                                               $.ajax({
                                                   url:
                                                   data.printer_server_url +
-                                                  "print_server/irestora_printer_server.php",
+                                                  "print_server/hnh_printer_server.php",
                                                   method: "post",
                                                   dataType: "json",
                                                   data: {
@@ -6573,7 +6573,7 @@
                                                       dataType:'json',
                                                       data: {
                                                           sale_no: sale_no,
-                                                          csrf_irestoraplus: csrf_value_,
+                                                          csrf_hnh_enterprise: csrf_value_,
                                                       },
                                                       success: function (response) {
   
@@ -6604,7 +6604,7 @@
                                                       dataType:'json',
                                                       data: {
                                                           sale_no: running_order_order_number,
-                                                          csrf_irestoraplus: csrf_value_,
+                                                          csrf_hnh_enterprise: csrf_value_,
                                                       },
                                                       success: function (response) {
   
@@ -6667,7 +6667,7 @@
                 method: "post",
                 data: {
                   table_id: table_id,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
                 },
                 success: function (response) {
                   response = JSON.parse(response);
@@ -6694,7 +6694,7 @@
             method: "post",
             data: {
               table_id: table_id,
-              csrf_irestoraplus: csrf_value_,
+              csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
               response = JSON.parse(response);
@@ -8248,7 +8248,7 @@
               data: {
                   order_id: reference.orderId || "",
                   sale_no: reference.saleNo || "",
-                  csrf_irestoraplus: csrf_value_
+                  csrf_hnh_enterprise: csrf_value_
               },
               success: function (result) {
                   if (result.paid) {
@@ -8283,7 +8283,7 @@
               data: {
                   order_id: reference.orderId || "",
                   sale_no: reference.saleNo || "",
-                  csrf_irestoraplus: csrf_value_
+                  csrf_hnh_enterprise: csrf_value_
               },
               success: function (transaction) {
                   if (transaction.paid) {
@@ -9613,7 +9613,7 @@
               method: "POST",
               data: {
                 sale_no: sale_no,
-                csrf_irestoraplus: csrf_value_,
+                csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
                 response = JSON.parse(response);
@@ -10131,7 +10131,7 @@
             same_or_diff_state: same_or_diff_state,
             is_new_address: is_new_address,
             customer_delivery_address_modal_id: customer_delivery_address_modal_id,
-            csrf_irestoraplus: csrf_value_,
+            csrf_hnh_enterprise: csrf_value_,
           },
           success: function (response) {
             if (response.customer_id > 0) {
@@ -11052,7 +11052,7 @@
                               $.ajax({
                                   url:
                                   content_data_direct_print[key].ipvfour_address +
-                                  "print_server/irestora_printer_server.php",
+                                  "print_server/hnh_printer_server.php",
                                   method: "post",
                                   dataType: "json",
                                   data: {
@@ -12176,7 +12176,7 @@
                   table_info: table_info,
                   table_id: table_id,
                   persons: persons,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
                   if(response){
@@ -12454,7 +12454,7 @@
         data: {
           order: order_object,
           hold_number: hold_number,
-          csrf_irestoraplus: csrf_value_,
+          csrf_hnh_enterprise: csrf_value_,
         },
         success: function (response) {
           $("#generate_sale_hold_modal").removeClass("active");
@@ -12839,7 +12839,7 @@
                                 $.ajax({
                                     url:
                                     data.printer_server_url +
-                                    "print_server/irestora_printer_server.php",
+                                    "print_server/hnh_printer_server.php",
                                     method: "post",
                                     dataType: "json",
                                     data: {
@@ -12884,7 +12884,7 @@
                                 $.ajax({
                                     url:
                                     data.printer_server_url +
-                                    "print_server/irestora_printer_server.php",
+                                    "print_server/hnh_printer_server.php",
                                     method: "post",
                                     dataType: "json",
                                     data: {
@@ -12910,7 +12910,7 @@
         method: "POST",
         data: {
           hold_id: hold_id,
-          csrf_irestoraplus: csrf_value_,
+          csrf_hnh_enterprise: csrf_value_,
         },
         success: function (response) {
           response = JSON.parse(response);
@@ -13581,7 +13581,7 @@
                 dataType:'json',
                 data: {
                     sale_no: sale_no,
-                    csrf_irestoraplus: csrf_value_,
+                    csrf_hnh_enterprise: csrf_value_,
                 },
                 success: function (datas) {
                     let response = jQuery.parseJSON(datas.self_order_content);
@@ -13666,7 +13666,7 @@
         method: "POST",
         data: {
           customer_id: customer_id,
-          csrf_irestoraplus: csrf_value_,
+          csrf_hnh_enterprise: csrf_value_,
         },
         success: function (response) {
           response = JSON.parse(response);
@@ -13746,7 +13746,7 @@
               method: "POST",
               data: {
                   sale_id: sale_id,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
   
@@ -13759,7 +13759,7 @@
               method: "POST",
               data: {
                   sale_id: sale_id,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
   
@@ -13773,7 +13773,7 @@
               data: {
                   sale_id: sale_id,
                   type: type,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
   
@@ -13787,7 +13787,7 @@
               data: {
                   sale_id: sale_id,
                   type: type,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
   
@@ -13801,7 +13801,7 @@
             method: "POST",
             data: {
                 sale_no: sale_no,
-                csrf_irestoraplus: csrf_value_,
+                csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
 
@@ -13813,7 +13813,7 @@
         url: base_url + "Sale/get_new_notifications_ajax",
         method: "POST",
         data: {
-          csrf_irestoraplus: csrf_value_,
+          csrf_hnh_enterprise: csrf_value_,
         },
         success: function (response) {
           response = JSON.parse(response);
@@ -13912,7 +13912,7 @@
             async:false,
             data: {
                 sale_no_all: sale_no_all,
-                csrf_irestoraplus: csrf_value_,
+                csrf_hnh_enterprise: csrf_value_,
             },
             success: function (response) {
                 let order = '';
@@ -14532,7 +14532,7 @@
         method: "POST",
         data: {
           customer_id: customer_id,
-          csrf_irestoraplus: csrf_value_,
+          csrf_hnh_enterprise: csrf_value_,
         },
         success: function (response) {
           response = JSON.parse(response);
@@ -14862,7 +14862,7 @@
                           data: {
                               order: orderInfo,
                               user_id:user_id,
-                              csrf_irestoraplus: csrf_value_,
+                              csrf_hnh_enterprise: csrf_value_,
                           },
                           success: function (response) {
                               if(response){
@@ -14885,7 +14885,7 @@
               method: "POST",
               async:false,
               data: {
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
                   if(response){
@@ -14907,7 +14907,7 @@
               method: "POST",
               data: {
                   id: id,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
   
@@ -14948,7 +14948,7 @@
               method: "POST",
               async:false,
               data: {
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
               },
               success: function (response) {
                   if(response){
@@ -15947,7 +15947,7 @@
                                             $.ajax({
                                                 url:
                                                 content_data_direct_print[key].ipvfour_address +
-                                                "print_server/irestora_printer_server.php",
+                                                "print_server/hnh_printer_server.php",
                                                 method: "post",
                                                 dataType: "json",
                                                 data: {
@@ -15996,7 +15996,7 @@
                       data: {
                         sale_no: sale_no,
                           status: 3,
-                          csrf_irestoraplus: csrf_value_,
+                          csrf_hnh_enterprise: csrf_value_,
                       },
                       success: function (datas) {
                           let order_info = jQuery.parseJSON(datas.self_order_content);
@@ -16121,7 +16121,7 @@
                   dataType:'json',
                   data: {
                     sale_no: sale_no,
-                      csrf_irestoraplus: csrf_value_,
+                      csrf_hnh_enterprise: csrf_value_,
                   },
                   success: function (data) {
                       let response = jQuery.parseJSON(data.self_order_content);
@@ -16642,7 +16642,7 @@
                   dataType:'json',
                   data: {
                       sale_no: sale_no,
-                      csrf_irestoraplus: csrf_value_,
+                      csrf_hnh_enterprise: csrf_value_,
                   },
                   success: function (data) {
                       let response = jQuery.parseJSON(data.self_order_content);
@@ -17132,7 +17132,7 @@
                 data: {
                     sale_no: sale_no,
                   status: 1,
-                  csrf_irestoraplus: csrf_value_,
+                  csrf_hnh_enterprise: csrf_value_,
                 },
                 success: function (response) {
                   response = JSON.parse(response);
@@ -20179,7 +20179,7 @@
                       data: {
                         sale_no: sale_no,
                           status: 3,
-                          csrf_irestoraplus: csrf_value_,
+                          csrf_hnh_enterprise: csrf_value_,
                       },
                       success: function (response) {
                           response = JSON.parse(response);

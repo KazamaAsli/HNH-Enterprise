@@ -92,7 +92,7 @@
                     <a class="btn bg-blue-btn w-100" href="<?php echo base_url() ?>Authentication/userProfile">
                         <?php echo lang('back'); ?></a>
                 </div>
-                <input id="owner" type="hidden" name="owner" class="input-large" value="SEEPOSco"  />
+                <input id="owner" type="hidden" name="owner" class="input-large" value="HNH Enterpriseco"  />
                 <input id="owner" type="hidden" name="base_url" class="input-large" value="<?php echo base_url()?>"  />
             </div>
 
