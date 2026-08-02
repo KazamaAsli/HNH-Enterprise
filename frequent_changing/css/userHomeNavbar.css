@@ -337,25 +337,19 @@
     margin-left: 270px;
   }
 
-  .admin-navbar-redesign.sidebar-collapse .admin-command-header {
-    width: calc(100% - 70px);
-    margin-left: 70px;
-  }
-
   .admin-navbar-redesign .admin-command-header.sidebar2_active {
     margin-right: 270px;
     margin-left: 0;
   }
 
-  .admin-navbar-redesign.sidebar-collapse .admin-command-header.sidebar2_active {
-    margin-right: 70px;
-    margin-left: 0;
+  /* Desktop: hide the mobile-only menu hamburger (sidebar is always expanded) */
+  .admin-navbar-redesign .admin-nav-icon-button.admin-mobile-menu-trigger {
+    display: none !important;
   }
 }
 
 @media (max-width: 1024px) {
-  .admin-navbar-redesign .admin-command-header,
-  .admin-navbar-redesign.sidebar-collapse .admin-command-header {
+  .admin-navbar-redesign .admin-command-header {
     padding: 10px 12px 0 !important;
   }
 
@@ -421,8 +415,7 @@
 }
 
 @media (max-width: 575.98px) {
-  .admin-navbar-redesign .admin-command-header,
-  .admin-navbar-redesign.sidebar-collapse .admin-command-header {
+  .admin-navbar-redesign .admin-command-header {
     padding: 8px 8px 0 !important;
   }
 
@@ -515,5 +508,151 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ============================================================
+   HNH Phase 3.9 — Dashboard greeting inside the topbar header
+   The greeting (logo + title + subtitle) lives in the navbar on
+   the Dashboard page only (body.admin-dashboard-view). The old
+   standalone white "Greeting Card" was removed from the view.
+   ============================================================ */
+.admin-navbar-redesign .admin-navbar-greeting {
+  display: none;
+}
+
+/* White flat SaaS header on the Dashboard */
+.admin-navbar-redesign.admin-dashboard-view .admin-command-header {
+  background: #ffffff;
+}
+
+.admin-navbar-redesign.admin-dashboard-view .admin-command-bar {
+  border: none !important;
+  border-bottom: 1px solid var(--admin-nav-border) !important;
+  border-radius: 0;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* On the dashboard the greeting absorbs the free space instead of the primary area */
+.admin-navbar-redesign.admin-dashboard-view .admin-navbar-primary {
+  flex: 0 1 auto;
+}
+
+.admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 0;
+}
+
+.admin-navbar-redesign .admin-navbar-greeting .hnh-header-logo-wrap {
+  display: flex;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(79, 70, 229, 0.14);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+  box-shadow: 0 8px 20px -10px rgba(79, 70, 229, 0.35);
+}
+
+.admin-navbar-redesign .admin-navbar-greeting .hnh-header-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.admin-navbar-redesign .admin-navbar-greeting .hnh-header-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-navbar-redesign .admin-navbar-greeting .hnh-header-title {
+  overflow: hidden;
+  margin: 0 0 3px;
+  color: #4338ca;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-navbar-redesign .admin-navbar-greeting .hnh-header-subtitle {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  max-width: 620px;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 1199.98px) and (min-width: 1025px) {
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting {
+    gap: 12px;
+  }
+
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-logo-wrap {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-title {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1024.98px) {
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-subtitle {
+    display: none;
+  }
+
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-title {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting {
+    flex: 1 1 auto;
+    gap: 10px;
+  }
+
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-logo-wrap {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-logo {
+    width: 24px;
+    height: 24px;
+  }
+
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting .hnh-header-title {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .admin-navbar-redesign.admin-dashboard-view .admin-navbar-greeting {
+    padding: 0;
   }
 }

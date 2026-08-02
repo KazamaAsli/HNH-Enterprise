@@ -1,36 +1,23 @@
 <!-- ============================================================
   HNH ENTERPRISE CORE DASHBOARD (Phase 1)
   Welcome / Company Profile / Total Users / Total Roles / System Status
-  No POS or restaurant data is shown.
+  No POS or food-service data is shown.
 ============================================================ -->
 <section class="main-content-wrapper dashboard_content">
-    <div class="row">
-        <div class="col-12">
-            <section class="content-header mb-3">
-                <h3 class="mb-0 d-flex align-items-center top-left-header">
-                    <i data-feather="layout" class="me-2"></i>
-                    <span><?php echo lang('dashboard'); ?></span>
-                </h3>
-            </section>
-        </div>
-    </div>
 
-    <!-- Welcome Banner -->
+    <!-- HNH Phase 3.9: Greeting (logo + title + subtitle) now lives inside the
+         topbar header (see userHome.php). The standalone Greeting Card was removed. -->
+
+    <!-- Blue Gradient Hero Banner (visual only, HNH Phase 3.7) -->
     <div class="row">
         <div class="col-12">
-            <div class="box box-info enterprise-welcome-box">
-                <div class="box-body enterprise-welcome-body">
-                    <div class="enterprise-welcome-icon">
-                        <i data-feather="award"></i>
-                    </div>
-                    <div class="enterprise-welcome-text">
-                        <h2><?php echo lang('welcome_to_hnh_enterprise'); ?></h2>
-                        <p><?php echo lang('welcome_dashboard_subtitle'); ?></p>
-                    </div>
-                    <div class="enterprise-welcome-user">
-                        <i data-feather="user-check"></i>
-                        <span><?php echo escape_output($this->session->userdata('full_name')); ?></span>
-                    </div>
+            <div class="hnh-blue-hero" role="presentation" aria-hidden="true">
+                <div class="hnh-blue-hero-shape hnh-blue-hero-shape-1" aria-hidden="true"></div>
+                <div class="hnh-blue-hero-shape hnh-blue-hero-shape-2" aria-hidden="true"></div>
+                <div class="hnh-blue-hero-shape hnh-blue-hero-shape-3" aria-hidden="true"></div>
+                <div class="hnh-blue-hero-shape hnh-blue-hero-shape-4" aria-hidden="true"></div>
+                <div class="hnh-blue-hero-bars" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i>
                 </div>
             </div>
         </div>
@@ -231,24 +218,130 @@
     </div>
 
     <style>
-        .enterprise-welcome-box { border: none; overflow: hidden; }
-        .enterprise-welcome-body {
-            display: flex; align-items: center; gap: 20px;
-            padding: 28px 30px; flex-wrap: wrap;
+        /* ---- HNH Phase 3.9: Dashboard greeting moved into the topbar header ---- */
+        .dashboard_content {
+            background: #F8FAFC;
         }
-        .enterprise-welcome-icon {
-            width: 60px; height: 60px; border-radius: 14px;
-            display: flex; align-items: center; justify-content: center;
-            background: rgba(209, 196, 196, 0.2);
+
+        /* ---- HNH Phase 3.7: Blue Gradient Hero Banner (visual only) ---- */
+        .hnh-blue-hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            min-height: 140px;
+            padding: 26px 34px;
+            background: linear-gradient(135deg, #5B5CEB 0%, #4F46E5 45%, #6366F1 100%);
+            box-shadow: 0 16px 38px -16px rgba(79, 70, 229, 0.45);
         }
-        .enterprise-welcome-icon svg { width: 30px; height: 30px; }
-        .enterprise-welcome-text { flex: 1; min-width: 220px; }
-        .enterprise-welcome-text h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; }
-        .enterprise-welcome-text p { margin: 0; opacity: .75; font-size: 13px; }
-        .enterprise-welcome-user {
-            display: flex; align-items: center; gap: 8px;
-            background: rgba(209, 196, 196, 0.15);
-            padding: 8px 16px; border-radius: 30px; font-weight: 600; font-size: 13px;
+        .hnh-blue-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(560px 200px at 88% 8%, rgba(255,255,255,.14), transparent 62%),
+                radial-gradient(440px 180px at 6% 112%, rgba(129,140,248,.45), transparent 62%);
+            pointer-events: none;
+        }
+        .hnh-blue-hero-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            opacity: .5;
+            pointer-events: none;
+        }
+        .hnh-blue-hero-shape-1 {
+            width: 180px; height: 180px;
+            top: -70px; left: 8%;
+            background: rgba(165,180,252,.38);
+        }
+        .hnh-blue-hero-shape-2 {
+            width: 120px; height: 120px;
+            bottom: -50px; left: 26%;
+            background: rgba(99,102,241,.42);
+            border-radius: 26px;
+            transform: rotate(24deg);
+        }
+        .hnh-blue-hero-shape-3 {
+            width: 90px; height: 90px;
+            top: 18px; left: 42%;
+            background: rgba(255,255,255,.12);
+        }
+        .hnh-blue-hero-shape-4 {
+            width: 70px; height: 70px;
+            bottom: 16px; right: 18%;
+            background: rgba(199,210,254,.35);
+            border-radius: 14px;
+            transform: rotate(-18deg);
+        }
+        .hnh-blue-hero-bars {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .hnh-blue-hero-bars i {
+            display: block;
+            width: 16px;
+            border-radius: 6px;
+            background: rgba(255,255,255,.28);
+        }
+        .hnh-blue-hero-bars i:nth-child(1) { height: 34px; }
+        .hnh-blue-hero-bars i:nth-child(2) { height: 56px; }
+        .hnh-blue-hero-bars i:nth-child(3) { height: 44px; }
+        .hnh-blue-hero-bars i:nth-child(4) { height: 66px; }
+        .hnh-blue-hero-bars i:nth-child(5) { height: 38px; }
+
+        /* ---- HNH Phase 3.7: Stat Cards polish ---- */
+        .dashboard_content .grid_view {
+            grid-template-columns: repeat(5, 1fr);
+            grid-gap: 18px;
+        }
+        .dashboard_content .grid_view .btn-dblue1 {
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 18px !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 8px 24px -14px rgba(15,23,42,.12);
+            padding: 24px 22px;
+            transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+        }
+        .dashboard_content .grid_view .btn-dblue1:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 38px -16px rgba(79,70,229,.32);
+            border-color: #c7d2fe !important;
+        }
+        .dashboard_content .grid_view .card-icon {
+            border-radius: 12px;
+        }
+        .dashboard_content .grid_view p {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .dashboard_content .grid_view h5 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* Tablet */
+        @media (max-width: 1199.98px) {
+            .dashboard_content .grid_view { grid-template-columns: repeat(3, 1fr); }
+            .hnh-blue-hero { padding: 24px 28px; min-height: 130px; }
+        }
+        @media (max-width: 991.98px) {
+            .hnh-blue-hero { min-height: 120px; }
+        }
+        /* Mobile: vertical */
+        @media (max-width: 767.98px) {
+            .hnh-blue-hero { padding: 22px; min-height: 110px; }
+            .hnh-blue-hero-bars { right: 22px; gap: 7px; }
+            .hnh-blue-hero-bars i { width: 12px; }
+            .dashboard_content .grid_view { grid-template-columns: repeat(2, 1fr); grid-gap: 14px; }
         }
         .enterprise-company-logo { max-height: 64px; border-radius: 10px; border: 1px solid rgba(209,196,196,.4); padding: 6px; background: #fff; }
         .enterprise-stat-card { text-align: left; }

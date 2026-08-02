@@ -12,7 +12,7 @@ $social_media  = isset($company_info->social_media) && $company_info->social_med
 <!-- Cart Sidear End -->
 <!-- Aside (Mobile Navigation) -->
 <aside class="main-aside" id="mobile-navigation" aria-label="<?php echo lang('menu'); ?>">
-  <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'Restaurant'); ?>"> </a>
+  <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'HNH Enterprise'); ?>"> </a>
   <div class="aside-scroll">
     <ul>
       <li class="menu-item">
@@ -51,7 +51,7 @@ $social_media  = isset($company_info->social_media) && $company_info->social_med
           <i class="fa fa-bars"></i>
         </button>
         <!-- Logo -->
-        <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'Restaurant'); ?>"> </a>
+        <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'HNH Enterprise'); ?>"> </a>
       </div>
       <!-- Menu -->
       <ul class="navbar-nav">
@@ -162,7 +162,7 @@ $social_media  = isset($company_info->social_media) && $company_info->social_med
       <div class="container">
         <div class="hero-content d-flex flex-column gap40px">
           <div class="d-flex flex-column gap20px">
-            <span class="hero-kicker"><?php echo escape_output(isset($getWhiteLabel->site_name) && $getWhiteLabel->site_name ? $getWhiteLabel->site_name : 'Restaurant'); ?></span>
+            <span class="hero-kicker"><?php echo escape_output(isset($getWhiteLabel->site_name) && $getWhiteLabel->site_name ? $getWhiteLabel->site_name : 'HNH Enterprise'); ?></span>
             <h1 class="title"><?php echo isset($banner_section->main_header) && $banner_section->main_header ? $banner_section->main_header : '' ?></h1>
             <p class="subtitle">
               <?php echo isset($banner_section->short_des) && $banner_section->short_des ? $banner_section->short_des : '' ?>

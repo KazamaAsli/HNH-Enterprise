@@ -22,8 +22,7 @@ $(document).ready(function () {
     // Find the active_sub_menu when the current location matches the link
     $('.treeview').has('a[href="' + currentUrl + '"]').addClass('active_sub_menu');
     $('.treeview2').has('a[href="' + currentUrl + '"]').addClass('active_sub_menu');
-    $('.treeview').has('a[href="' + currentUrl + '"]').addClass('menu-open');
-    $('.treeview2').has('a[href="' + currentUrl + '"]').addClass('menu-open');
+    // HNH Phase 3.6: submenu is click-only - do NOT auto-open on load.
     $('.treeview').has('a[href="' + currentUrl + '"]').find('a[href="' + currentUrl + '"]').parent().addClass('treeMenuActive');
     $('.treeview2').has('a[href="' + currentUrl + '"]').find('a[href="' + currentUrl + '"]').parent().addClass('treeMenuActive');
   }

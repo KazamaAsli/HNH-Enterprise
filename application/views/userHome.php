@@ -30,8 +30,11 @@
     $outlet_id = $this->session->userdata('outlet_id');
     $user_id = $this->session->userdata('user_id');
     $uri = $this->uri->segment(2);
-    $is_collapse = $this->session->userdata('is_collapse');
     $language = $this->session->userdata('language');
+
+    // HNH Phase 3.9: the dashboard greeting (logo + title + subtitle) is rendered
+    // inside the topbar header ONLY on the Dashboard page.
+    $is_dashboard = (strtolower((string) $this->uri->segment(1)) === 'dashboard');
 
     $theme_colors = getWhiteLabelThemeColors($wl);
     $base_color = $theme_colors['primary'];
@@ -94,7 +97,7 @@
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeResponsive.css">
     <!-- User Home Navbar Redesign -->
-    <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeNavbar.css?v=1.3">
+    <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeNavbar.css?v=1.4">
     <?php if (strtolower((string) $this->uri->segment(1)) === 'integrationsettings'
         || strtolower((string) $this->uri->segment(1)) === 'integration'): ?>
         <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/integrationSettings.css?v=1.0">
@@ -144,12 +147,6 @@
             background-color: <?php echo $base_color?>;
         }
 
-        .main-sidebar .sidebar-toggle, .main-sidebar2 .sidebar-toggle {
-            border: 2px solid <?php echo $base_color?>;
-        }
-        .main-sidebar .sidebar-toggle .inner-circle, .main-sidebar2 .sidebar-toggle .inner-circle {
-            background-color: <?php echo $base_color?>;
-        }
         .form-group .tooltip_custom {
             color: <?php echo $base_color?>;
         }
@@ -218,14 +215,18 @@
         .grid_view2 .active{
             border: 1px solid <?php echo $base_color?>;
         }
-    </style>
-    <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeSidebar.css?v=1.3">
+        /* ---- HNH Phase 3.2 - Brand identity ---- */
+        .hnh-brand-card { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+        .hnh-brand-logo { width: 44px; max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22); flex: 0 0 auto; }
+        .hnh-brand-text { display: flex; flex-direction: column; line-height: 1.18; min-width: 0; }
+        .hnh-brand-name { font-size: 15px; font-weight: 800; color: #0f172a; letter-spacing: 0.2px; white-space: nowrap; }
+        .hnh-brand-tagline { font-size: 10px; font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: 0.8px; white-space: nowrap; }
+        .hnh-brand-version { font-size: 10px; font-weight: 500; color: #94a3b8; letter-spacing: 0.3px; }
+    </style>        <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeSidebar.css?v=1.8">
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/listCreateAction.css?v=1.0">
     
 <div class="loader"></div>
-<!-- ADD THE CLASS sidebar-collapse TO HIDE THE SIDEBAR PRIOR TO LOADING THE SITE -->
-
-<body class="hold-transition skin-blue sidebar-mini admin-navbar-redesign <?php echo isset($is_collapse) && $is_collapse=="No"?'':'sidebar-collapse'?>">
+<body class="hold-transition skin-blue admin-navbar-redesign<?php echo $is_dashboard ? ' admin-dashboard-view' : ''; ?>">
 <input type="hidden" id="base_color" value="<?php echo $base_color?>">
 <input type="hidden" id="base_color2" value="<?php echo $base_color2?>">
 <input type="hidden" id="dashboard_chart_color" value="<?php echo $dashboard_chart_color?>">
@@ -278,7 +279,7 @@
                     <div class="hh_wrapper admin-navbar-content">
                         <div class="navbar-custom-menu admin-navbar-primary">
                             <div class="menu-trigger-box">
-                                <button type="button" data-toggle="push-menu" class="st admin-nav-icon-button" aria-label="<?php echo lang('menu'); ?>" aria-controls="admin-primary-sidebar" aria-expanded="<?php echo isset($is_collapse) && $is_collapse=="No"?'true':'false'?>">
+                                <button type="button" data-toggle="push-menu" class="st admin-nav-icon-button admin-mobile-menu-trigger" aria-label="<?php echo lang('menu'); ?>" aria-controls="admin-primary-sidebar" aria-expanded="false">
                                     <i data-feather="align-right" aria-hidden="true"></i>
                                 </button>
                                 <button type="button" class="om admin-nav-icon-button" aria-label="<?php echo lang('quick_links'); ?>" aria-controls="admin-quick-actions" aria-expanded="false">
@@ -287,12 +288,9 @@
                             </div>
                             <ul class="screen-list admin-quick-actions" id="admin-quick-actions" aria-label="<?php echo lang('quick_links'); ?>">
                                 <?php
-                                $display_for_f_court_header = '';
+                                // HNH Phase 3.6: check-in/check-out clock quick action removed (Welcome Card on dashboard).
                                 $company_id = $this->session->userdata('company_id');
                                 $user_id = $this->session->userdata('user_id');
-                                if(isFoodCourt() && $user_id==1):
-                                    $display_for_f_court_header = "none";
-                                endif;
                                 ?>
                                 <?php if ($this->session->userdata('outlet_id')) { ?>
                                 <!-- User Account: style can be found in dropdown.less -->
@@ -319,14 +317,21 @@
                                 <?php
                                     endif;
                                  } ?>
-                                <li data-access="view-310"  style="display: <?php echo escape_output($display_for_f_court_header)?>" class="dropdown user user-menu menu_assign_class">
-                                    <a href="<?php echo base_url()?>authentication/checkInOut" class="new-btn admin-quick-action" aria-label="<?php echo lang('check_in_check_out'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="<?php echo lang('check_in_check_out'); ?>">
-                                        <i data-feather="clock" aria-hidden="true"></i>
-                                        <span class="quick-action-label"><?php echo lang('check_in_check_out'); ?></span>
-                                    </a>
-                                </li>
                             </ul>
                         </div>
+
+                        <?php if ($is_dashboard): ?>
+                        <!-- HNH Phase 3.9: Greeting merged into the topbar (the old standalone Greeting Card was removed) -->
+                        <div class="navbar-custom-menu admin-navbar-greeting" id="admin-dashboard-greeting">
+                            <div class="hnh-header-logo-wrap">
+                                <img src="<?php echo base_url(); ?>images/hnh_logo.svg" alt="HNH Enterprise" class="hnh-header-logo">
+                            </div>
+                            <div class="hnh-header-text">
+                                <h1 class="hnh-header-title">Halo, Sir. Sudah siap memuaskan ambisi hari ini? 😊</h1>
+                                <p class="hnh-header-subtitle">Saatnya menggoda lebih banyak pelanggan, menaklukkan lebih banyak pasar, dan biarkan omzet berbicara lebih keras daripada kata-kata.</p>
+                            </div>
+                        </div>
+                        <?php endif; ?>
 
                         <div class="navbar-custom-menu admin-navbar-account">
                             <ul class="menu-list" aria-label="<?php echo lang('profile'); ?>">
@@ -392,30 +397,30 @@
         
         <!-- Left side column. contains the sidebar -->
         <aside id="admin-primary-sidebar" class="<?php echo isset($language) && $language=="arabic" ? 'main-sidebar2' : 'main-sidebar'?> admin-sidebar" aria-label="<?php echo lang('main_navigation'); ?>">
-            <button type="button" class="sidebar-toggle set_collapse" data-status="<?php echo isset($is_collapse) && $is_collapse=="No"?'2':'1'?>" data-toggle="push-menu" aria-label="<?php echo lang('main_navigation'); ?>" aria-controls="admin-primary-sidebar" aria-expanded="<?php echo isset($is_collapse) && $is_collapse=="No"?'true':'false'?>">
-                <span class="sr-only"><?php echo lang('menu'); ?></span>
-                <i data-feather="chevron-left" class="sidebar-collapse-icon" aria-hidden="true"></i>
-            </button>
-            <!-- Sidebar toggle button-->
+            <!-- HNH Phase 3.7: sidebar collapse/minimize feature removed permanently -->
             <a href="<?php echo base_url()?>Authentication/userProfile" class="logo-wrapper admin-sidebar-brand" aria-label="<?php echo escape_output($site_name); ?>">
-                <!-- mini logo for sidebar mini 50x50 pixels -->
-                <span class="logo-mini"><?php echo isset($getCompanyInfo->short_name) && $getCompanyInfo->short_name?$getCompanyInfo->short_name:'HNH'?></span>
                 <!-- logo for regular state and mobile devices -->
-                <span class="logo-lg hnh_font_div">
-                     <img src="<?php echo escape_output($system_logo); ?>" alt="<?php echo escape_output($site_name); ?>">
+                <span class="logo-lg hnh_font_div hnh-brand-card">
+                     <img src="<?php echo base_url(); ?>images/hnh_logo.svg" alt="HNH Enterprise" class="hnh-brand-logo">
+                    <span class="hnh-brand-text">
+                        <strong class="hnh-brand-name">HNH Enterprise</strong>
+                        <small class="hnh-brand-tagline">Business Management</small>
+                        <small class="hnh-brand-version">Build 1.0 Foundation</small>
+                    </span>
                 </span>
             </a>
             <!-- Admin Logo Part End -->
             <section class="sidebar" aria-label="<?php echo lang('main_navigation'); ?>">
-                <!-- Sidebar user panel -->
-                <div class="user-panel admin-sidebar-context">
-                    <span class="admin-sidebar-context-icon" aria-hidden="true">
-                        <i data-feather="map-pin"></i>
-                    </span>
-                    <div class="info">
-                        <span class="admin-sidebar-context-label"><?php echo lang('outlet'); ?></span>
-                        <p class="admin-sidebar-outlet"><?php echo escape_output($this->session->userdata('outlet_name')); ?></p>
-                        <span class="admin-sidebar-user"><?php echo escape_output($this->session->userdata('full_name')); ?></span>
+                <!-- HNH Phase 3.10: Today Widget (informational only; realtime clock driven by user_home.js) -->
+                <div class="user-panel hnh-today-widget" role="group" aria-label="Today">
+                    <div class="hnh-today-row">
+                        <span class="hnh-today-icon" aria-hidden="true">📅</span>
+                        <span class="hnh-today-day" id="hnh_today_day">—</span>
+                    </div>
+                    <div class="hnh-today-date" id="hnh_today_date">—</div>
+                    <div class="hnh-today-row">
+                        <span class="hnh-today-icon" aria-hidden="true">🕒</span>
+                        <span class="hnh-today-time" id="hnh_today_time" role="timer" aria-label="Jam realtime">--:--:--</span>
                     </div>
                 </div>
                 <!-- <ul class="sidebar-menu">
@@ -506,6 +511,7 @@
                             </ul>
                         </li>
 
+                        <?php if(false): /* HNH Phase 3.2: Outlets menu hidden (single-company mode); re-enable for multi-company/branch */ ?>
                         <?php
                         if(str_rot13($language_manifesto)=="eriutoeri"):?>
                         <li class="treeview menu__cidirp_3 common_use">
@@ -528,6 +534,7 @@
                             </a>
                         </li>
                         <?php endif;?>
+                        <?php endif; /* /HNH Phase 3.2: Outlets menu hidden */ ?>
                         
 
                         <li class="treeview menu__cidirp_32 check_main_menu common_use">
@@ -740,6 +747,10 @@
                             <div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 304px;"></div>
                         </div>
                     </ul>
+
+                    <!-- HNH Phase 3.6: sidebar is click-only. Submenus open only when the user
+                         clicks the parent menu; active-menu highlight is applied by user_home.js
+                         on document ready (no auto-open on page load). -->
 
                 </div>
             </section>

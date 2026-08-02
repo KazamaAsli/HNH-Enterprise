@@ -122,32 +122,6 @@ $('#register_close').on('click', function() {
     }
 });
 
-$('.set_collapse').on('click', function() {
-    let status = Number($(this).attr("data-status"));
-    let status_tmp = '';
-    if(status==1){
-        $(this).attr('data-status',2);
-        status_tmp = "No";
-    }else{
-        $(this).attr('data-status',1);
-        status_tmp = "Yes";
-    }
-    $.ajax({
-        url: base_url+"authentication/set_collapse",
-        method: "POST",
-        data: {
-            status: status_tmp,
-            csrf_name_: csrf_value_
-        },
-        success: function(response) {
-
-        },
-        error: function() {
-            alert("error");
-        }
-    });
-});
-
 function IsJsonString(str) {
     try {
         JSON.parse(str);

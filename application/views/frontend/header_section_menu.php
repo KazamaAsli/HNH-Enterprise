@@ -23,7 +23,7 @@ $current_url = current_url();
 <!-- Cart Sidebar End -->
 <!-- Aside (Mobile Navigation) -->
 <aside class="main-aside" id="mobile-navigation" aria-label="<?php echo lang('menu'); ?>">
-  <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'Restaurant'); ?>"> </a>
+  <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'HNH Enterprise'); ?>"> </a>
   <div class="aside-scroll">
     <ul>
       <li class="menu-item menu-item-has-children">
@@ -64,7 +64,7 @@ $current_url = current_url();
           <i class="fa fa-bars"></i>
         </button>
         <!-- Logo -->
-        <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'Restaurant'); ?>"> </a>
+        <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'HNH Enterprise'); ?>"> </a>
       </div>
       <!-- Menu -->
       <ul class="navbar-nav">

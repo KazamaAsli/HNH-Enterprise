@@ -33,9 +33,9 @@ $current_url = current_url();
       <div class="modal-body">
 
         <div class="customize-meta">
-          <h4 class="customize-title">Pepperoni Pizza <span class="custom-primary">13.99$</span> </h4>
+          <h4 class="customize-title"><?php echo lang('Order_Online'); ?></h4>
           <p>
-            Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy
+            Customize your order to suit your needs. Select your preferred options below.
           </p>
         </div>
 
@@ -155,8 +155,8 @@ $current_url = current_url();
             <input type="text" name="qty" value="1">
             <span class="qty-add"><i class="fas fa-plus"></i></span>
           </div>
-          <div class="customize-total" data-price="13.99">
-            <h5>Total Price: <span class="final-price custom-primary">13.99 <span>$</span> </span> </h5>
+          <div class="customize-total" data-price="0.00">
+            <h5>Total Price: <span class="final-price custom-primary">0.00 <span>$</span> </span> </h5>
           </div>
         </div>
 
@@ -173,7 +173,7 @@ $current_url = current_url();
 <!-- Cart Sidebar End -->
 <!-- Aside (Mobile Navigation) -->
 <aside class="main-aside" id="mobile-navigation" aria-label="<?php echo lang('menu'); ?>">
-  <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'Restaurant'); ?>"> </a>
+  <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'HNH Enterprise'); ?>"> </a>
 
   <div class="aside-scroll">
     <ul>
@@ -211,7 +211,7 @@ $current_url = current_url();
           <i class="fa fa-bars"></i>
         </button>
         <!-- Logo -->
-        <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'Restaurant'); ?>"> </a>
+        <a class="navbar-brand" href="<?php echo base_url() ?>"> <img src="<?php echo base_url() ?>images/<?php echo isset($getWhiteLabel->system_logo) && $getWhiteLabel->system_logo ? $getWhiteLabel->system_logo : ''; ?>" alt="<?php echo escape_output(isset($getWhiteLabel->site_name) ? $getWhiteLabel->site_name : 'HNH Enterprise'); ?>"> </a>
       </div>
       <!-- Menu -->
       <ul class="navbar-nav">

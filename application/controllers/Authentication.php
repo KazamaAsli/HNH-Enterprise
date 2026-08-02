@@ -476,7 +476,7 @@ class Authentication extends Cl_Controller {
                                     if(str_rot13($company_info->language_manifesto)=="fgjgldkfg"){
                                         redirect("Authentication/userProfile");
                                     }
-                                    redirect("Outlet/outlets");
+                                    redirect("Dashboard/dashboard");
 
                                 }else{
                                     $this->session->set_userdata($login_session);
@@ -560,7 +560,36 @@ class Authentication extends Cl_Controller {
                                     if(str_rot13($company_info->language_manifesto)=="fgjgldkfg"){
                                         redirect("Authentication/userProfile");
                                     }
-                                    redirect("Outlet/outlets");
+
+                                    // HNH Phase 3.2: auto-select default outlet so user lands directly on Dashboard
+                                    // (no Outlet picker page; single-company mode)
+                                    if (!$this->session->has_userdata('outlet_id')) {
+                                        // Prefer the user's assigned outlet if it is live and active,
+                                        // otherwise fall back to the first active outlet (single-company mode).
+                                        $default_outlet = null;
+                                        if (isset($user_information->outlet_id) && $user_information->outlet_id) {
+                                            $default_outlet = $this->db->query("SELECT * FROM tbl_outlets WHERE del_status='Live' AND active_status='active' AND id='$user_information->outlet_id' ORDER BY id ASC LIMIT 1")->row();
+                                        }
+                                        if (!isset($default_outlet) || !$default_outlet) {
+                                            $default_outlet = $this->db->query("SELECT * FROM tbl_outlets WHERE del_status='Live' AND active_status='active' ORDER BY id ASC LIMIT 1")->row();
+                                        }
+                                        if (isset($default_outlet) && $default_outlet) {
+                                            $outlet_session = array();
+                                            $outlet_session['outlet_id'] = $default_outlet->id;
+                                            $outlet_session['outlet_name'] = $default_outlet->outlet_name;
+                                            $outlet_session['address'] = $default_outlet->address;
+                                            $outlet_session['phone'] = $default_outlet->phone;
+                                            $outlet_session['email'] = $default_outlet->email;
+                                            $outlet_session['outlet_code'] = $default_outlet->outlet_code;
+                                            $outlet_session['has_kitchen'] = $default_outlet->has_kitchen;
+                                            $outlet_session['online_order_module'] = $default_outlet->online_order_module;
+                                            if(str_rot13($company_info->language_manifesto)=="eriutoeri"):
+                                                $outlet_session['default_waiter'] = $default_outlet->default_waiter;
+                                            endif;
+                                            $this->session->set_userdata($outlet_session);
+                                        }
+                                    }
+                                    redirect("Dashboard/dashboard");
                                 }
                             }else{
                                 if($is_block=="Yes"){
@@ -3277,7 +3306,7 @@ class Authentication extends Cl_Controller {
                                         redirect("Authentication/userProfile");
                                     }
                                     if ($user_information->role == 'Admin') {
-                                        redirect("Outlet/outlets");
+                                        redirect("Dashboard/dashboard");
                                     } else {
                                         redirect("Authentication/userProfile");
                                     }
@@ -3339,7 +3368,7 @@ class Authentication extends Cl_Controller {
                                         redirect("Authentication/userProfile");
                                     }
                                     if ($user_information->role == 'Admin') {
-                                        redirect("Outlet/outlets");
+                                        redirect("Dashboard/dashboard");
                                     } else {
                                         redirect("Authentication/userProfile");
                                     }

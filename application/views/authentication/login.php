@@ -1,7 +1,7 @@
 <?php
 $wl = getWhiteLabel();
 $site_name = '';
-$system_logo = base_url()."images/logo.png";
+$system_logo = base_url()."images/hnh_logo.svg";
 $favicon = base_url()."images/favicon.ico";
 if($wl){
     if(!empty($wl->site_name))   $site_name   = $wl->site_name;
@@ -352,7 +352,7 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
                     <img src="<?php echo escape_output($system_logo); ?>" alt="<?php echo escape_output($display_name); ?>">
                 </div>
                 <h1 class="auth-left-title">Welcome to <?php echo escape_output($display_name); ?></h1>
-                <p class="auth-left-subtitle">Modern restaurant management system designed to streamline your operations and boost efficiency.</p>
+                <p class="auth-left-subtitle">Modern business management platform designed to streamline your operations and boost efficiency.</p>
 
                 <div class="auth-features">
                     <div class="feature-item">
