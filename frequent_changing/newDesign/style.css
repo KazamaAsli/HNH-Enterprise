@@ -162,50 +162,6 @@ input:focus {
     ====================
     Import All Component
 */
-.sidebar-mini.sidebar-collapse .wrapper.arabic-lang .main-header {
-  padding: 15px 15px 0 15px;
-}
-.sidebar-mini.sidebar-collapse .wrapper.arabic-lang .content-wrapper {
-  margin-right: 50px !important;
-}
-.sidebar-mini.sidebar-collapse .wrapper.arabic-lang .main-footer {
-  margin-right: 70px;
-}
-.sidebar-mini .wrapper.arabic-lang .content-wrapper {
-  margin-right: 250px !important;
-}
-.sidebar-mini .wrapper.arabic-lang .main-footer {
-  margin-right: 250px;
-}
-.sidebar-mini .wrapper.arabic-lang .main-header .navbar .wrapper_up_wrapper .hh_wrapper .navbar-custom-menu:last-child .menu-list {
-  flex-direction: row-reverse;
-}
-.sidebar-mini .wrapper.arabic-lang .main-header .navbar .wrapper_up_wrapper .hh_wrapper .navbar-custom-menu:last-child .menu-list .user-info-box {
-  margin-right: 30px;
-}
-.sidebar-mini .wrapper.arabic-lang .main-header .navbar .wrapper_up_wrapper .hh_wrapper .navbar-custom-menu:last-child .menu-list .user-info-box .user-profile {
-  flex-direction: row-reverse;
-}
-.sidebar-mini .wrapper.arabic-lang .main-header .navbar .wrapper_up_wrapper .hh_wrapper .navbar-custom-menu:last-child .menu-list .user-info-box .user-profile .user-info {
-  text-align: left;
-}
-.sidebar-mini .wrapper.arabic-lang .main-header .navbar .wrapper_up_wrapper .hh_wrapper .navbar-custom-menu:last-child .menu-list .user-info-box .user-profile .user-avatar {
-  margin-left: 0;
-  margin-right: 10px;
-}
-.sidebar-mini .wrapper.arabic-lang .main-sidebar .logo-wrapper .logo-lg .sidebar-toggle,
-.sidebar-mini .wrapper.arabic-lang .main-sidebar2 .sidebar-toggle {
-  right: 88%;
-}
-.sidebar-mini .wrapper.arabic-lang .main-sidebar .logo-wrapper .logo-lg .logo-wrapper .logo-lg,
-.sidebar-mini .wrapper.arabic-lang .main-sidebar2 .logo-wrapper .logo-lg {
-  margin: 10px 0 10px 15px;
-}
-
-.wrapper.arabic-lang .main-header {
-  padding: 0px 271px 0px 0px;
-}
-
 .main-header {
   position: relative;
   z-index: 810;
@@ -502,10 +458,6 @@ a.right__sidebar__toggle svg {
   }
   .main-header .navbar .wrapper_up_wrapper .hh_wrapper .menu-list li:first-child {
     width: 80px;
-  }
-  .wrapper.arabic-lang .main-header .navbar .wrapper_up_wrapper .hh_wrapper .screen-list {
-    right: 0;
-    left: -110px;
   }
 }
 /*
@@ -1330,18 +1282,8 @@ a.right__sidebar__toggle svg {
   .sidebar-mini.sidebar-collapse .main-header {
     padding-left: 85px;
   }
-  .sidebar-mini.sidebar-collapse .wrapper.arabic-lang .main-header {
-    padding-left: 10px;
-    margin-right: 70px;
-  }
 }
 .wrapper .sidebar-mini.sidebar-collapse .main-header {
-  margin-right: 70px;
-}
-.wrapper.arabic-lang .main-content-wrapper {
-  padding: 15px 35px 15px 15px;
-}
-.wrapper.arabic-lang .sidebar-mini.sidebar-collapse .main-header {
   margin-right: 70px;
 }
 .wrapper .main-content-wrapper {
@@ -1393,26 +1335,6 @@ a.right__sidebar__toggle svg {
   .sidebar-collapse .content-wrapper,
   .sidebar-collapse .main-footer {
     margin-left: 0;
-  }
-}
-@media (max-width: 767px) {
-  .sidebar-mini .wrapper.arabic-lang .content-wrapper {
-    margin-right: 0 !important;
-  }
-  .wrapper.arabic-lang .main-header {
-    padding: 15px 15px 0 15px;
-  }
-  .wrapper.arabic-lang .main-content-wrapper {
-    padding: 15px 15px 15px 34px;
-  }
-  .sidebar-mini.sidebar-collapse .wrapper.arabic-lang .content-wrapper {
-    margin-right: 0 !important;
-  }
-  .wrapper.arabic-lang .main-content-wrapper {
-    padding: 15px 15px 15px 15px;
-  }
-  .sidebar-mini .wrapper.arabic-lang .main-footer {
-    margin-right: 0;
   }
 }
 .content-wrapper {

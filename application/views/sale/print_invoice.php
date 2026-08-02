@@ -135,7 +135,7 @@
 
                         <tr>
                             <td class="no-border border-bottom ir_wid_70"># <?php echo escape_output($i++); ?>:
-                                <span class="arabic_text_left_is"><?php echo escape_output($row->menu_name) ?></span>
+                                <span><?php echo escape_output($row->menu_name) ?></span>
                                  <?php echo "$row->qty X $menu_unit_price"; ?> <?php echo (isset($discount_amount) && $discount_amount?'(-'.$discount_amount.')':'')?>
 
                                  <?php if($row->menu_note && $row->menu_note!=null):?>

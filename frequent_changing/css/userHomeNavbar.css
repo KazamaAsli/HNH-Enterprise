@@ -478,23 +478,19 @@
   }
 }
 
-.admin-navbar-redesign .wrapper.arabic-lang .admin-navbar-content,
 .admin-navbar-redesign .admin-command-header.sidebar2_active .admin-navbar-content {
   flex-direction: row-reverse;
 }
 
-.admin-navbar-redesign .wrapper.arabic-lang .admin-quick-actions,
 .admin-navbar-redesign .admin-command-header.sidebar2_active .admin-quick-actions {
   direction: rtl;
 }
 
-.admin-navbar-redesign .wrapper.arabic-lang .user-profile,
 .admin-navbar-redesign .admin-command-header.sidebar2_active .user-profile {
   flex-direction: row-reverse;
 }
 
 @media (max-width: 1024px) {
-  .admin-navbar-redesign .wrapper.arabic-lang .admin-quick-actions,
   .admin-navbar-redesign .admin-command-header.sidebar2_active .admin-quick-actions {
     right: 10px !important;
     left: auto !important;

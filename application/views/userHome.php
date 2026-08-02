@@ -33,6 +33,12 @@
     $user_id = $this->session->userdata('user_id');
     $uri = $this->uri->segment(2);
     $language = $this->session->userdata('language');
+    // HNH Phase 4.2A: only English and Indonesian are supported. Normalize any
+    // stale/unsupported session value to English so the layout never renders
+    // removed-language styles.
+    if (!checkAvailableLang($language)) {
+        $language = 'english';
+    }
 
     // HNH Phase 3.9: the dashboard greeting (logo + title + subtitle) is rendered
     // inside the topbar header ONLY on the Dashboard page.
@@ -244,6 +250,7 @@
 <input type="hidden" id="ok" value="<?php echo lang('ok'); ?>">
 <input type="hidden" id="cancel" value="<?php echo lang('cancel'); ?>">
 <input type="hidden" id="are_you_sure" value="<?php echo lang('are_you_sure'); ?>">
+<input type="hidden" id="duplicate_txt" value="<?php echo lang('duplicate_confirm'); ?>">
 <input type="hidden" id="not_closed_yet" value="<?php echo lang('not_closed_yet'); ?>">
 <input type="hidden" id="opening_balance" value="<?php echo lang('opening_balance'); ?>">
 <input type="hidden" id="paid_amount" value="<?php echo lang('paid_amount'); ?>">
@@ -275,10 +282,10 @@
         <div class="lds-ring"><div></div><div></div><div></div><div></div></div>
     </div>
     <!-- Site wrapper -->
-    <div class="wrapper <?=isset($language) && $language=="arabic"?'arabic-lang':''?>">
+    <div class="wrapper">
 
-        <header class="main-header admin-command-header <?=isset($language) && $language=='arabic' ? 'sidebar2_active' : ''?>">
-            <nav class="navbar navbar-static-top admin-command-bar" aria-label="<?php echo lang('quick_links'); ?>" <?=isset($language) && $language=="arabic"?'style="margin-left:0px"':''?>>
+        <header class="main-header admin-command-header">
+            <nav class="navbar navbar-static-top admin-command-bar" aria-label="<?php echo lang('quick_links'); ?>">
                 <div class="wrapper_up_wrapper admin-navbar-shell">
                     <div class="hh_wrapper admin-navbar-content">
                         <div class="navbar-custom-menu admin-navbar-primary">
@@ -340,21 +347,25 @@
                         <div class="navbar-custom-menu admin-navbar-account">
                             <ul class="menu-list" aria-label="<?php echo lang('profile'); ?>">
                                     <li class="dropdown lang-dropdown">
-                                        <?php $language=$this->session->userdata('language');
-                                          $icon = "usd";
+                                        <?php
+                                          // HNH Phase 4.2A: only English and Indonesian are supported.
+                                          $available_langs = getAvailableLanguages(true);
+                                          $language=$this->session->userdata('language');
+                                          if (!checkAvailableLang($language)) {
+                                              $language = 'english';
+                                          }
+                                          $active_lang_label = isset($available_langs[$language]) ? $available_langs[$language] : '🇬🇧 English';
                                         ?>
                                         <button class="dropdown-toggle new-btn admin-language-button" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-controls="admin-language-menu">
                                             <i data-feather="globe" aria-hidden="true"></i>
-                                            <span><?php echo ucfirstcustom($language)?></span>
+                                            <span><?php echo escape_output($active_lang_label)?></span>
                                             <i data-feather="chevron-down" class="admin-chevron" aria-hidden="true"></i>
                                         </button>
                                         <ul class="lang-dropdown-menu" id="admin-language-menu" role="menu">
                                             <?php
-                                            $dir = glob("application/language/*",GLOB_ONLYDIR);
-                                            foreach ($dir as $value):
-                                                $separete = explode("language/",$value);?>
-                                                    <li data-lang="English">
-                                                        <a role="menuitem" href="<?php echo base_url()?>Authentication/setlanguage/<?php echo escape_output($separete[1])?>"> <span><?php echo ucfirstcustom($separete[1])?></span></a>
+                                            foreach ($available_langs as $lang_key => $lang_label):?>
+                                                    <li>
+                                                        <a role="menuitem" href="<?php echo base_url()?>Authentication/setlanguage/<?php echo escape_output($lang_key)?>"> <span><?php echo escape_output($lang_label)?></span></a>
                                                     </li>
                                                 <?php
                                             endforeach;
@@ -400,7 +411,7 @@
 
         
         <!-- Left side column. contains the sidebar -->
-        <aside id="admin-primary-sidebar" class="<?php echo isset($language) && $language=="arabic" ? 'main-sidebar2' : 'main-sidebar'?> admin-sidebar" aria-label="<?php echo lang('main_navigation'); ?>">
+        <aside id="admin-primary-sidebar" class="main-sidebar admin-sidebar" aria-label="<?php echo lang('main_navigation'); ?>">
             <!-- HNH Phase 3.7: sidebar collapse/minimize feature removed permanently -->
             <a href="<?php echo base_url()?>Authentication/userProfile" class="logo-wrapper admin-sidebar-brand" aria-label="<?php echo escape_output($site_name); ?>">
                 <!-- logo for regular state and mobile devices -->
@@ -502,6 +513,9 @@
                                         <?php echo lang('crm_dashboard'); ?></a></li>
                                 <li data-access="view-382" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url()?>Crm_leads/index">
                                         <?php echo lang('leads'); ?></a></li>
+                                <!-- HNH Phase 4.2: Master Customer (foundation for Quotation/SO/Invoice/Payment/Project/Maintenance) -->
+                                <li data-access="view-446" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url()?>Customer/index">
+                                        <?php echo lang('customers'); ?></a></li>
                                 <li data-access="view-387" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url()?>Crm_companies/index">
                                         <?php echo lang('crm_companies'); ?></a></li>
                                 <li data-access="view-392" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url()?>Crm_contacts/index">
@@ -512,6 +526,40 @@
                                         <?php echo lang('follow_up'); ?></a></li>
                                 <li data-access="view-407" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url()?>Crm_timeline/index">
                                         <?php echo lang('timeline'); ?></a></li>
+                            </ul>
+                        </li>
+
+                        <!-- HNH Phase 4.1: Finance (Kas HNH Enterprise) -->
+                        <li class="treeview menu__cidirp_34 common_use">
+                            <a href="javascript:void(0)">
+                                <i data-feather="credit-card"></i>
+                                <span><?php echo lang('finance'); ?></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li data-access="view-425" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url()?>Finance/index">
+                                        <?php echo lang('finance_dashboard'); ?></a></li>
+                                <li data-access="view-427" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url()?>Finance/kas">
+                                        <?php echo lang('cash_dashboard'); ?></a></li>
+                                <li data-access="view-429" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url()?>Finance_income/index">
+                                        <?php echo lang('income'); ?></a></li>
+                                <li data-access="view-434" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url()?>Finance_expense/index">
+                                        <?php echo lang('expense'); ?></a></li>
+                                <li data-access="view-439" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url()?>Finance_mutation/index">
+                                        <?php echo lang('mutation'); ?></a></li>
+                                <li data-access="view-441" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url()?>Finance_category/index">
+                                        <?php echo lang('categories'); ?></a></li>
+                            </ul>
+                        </li>
+
+                        <!-- HNH Phase 4.3: Sales (Quotation) -->
+                        <li class="treeview menu__cidirp_35 common_use">
+                            <a href="javascript:void(0)">
+                                <i data-feather="file-text"></i>
+                                <span><?php echo lang('sales'); ?></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li data-access="view-451" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url()?>Quotation/index">
+                                        <?php echo lang('quotation'); ?></a></li>
                             </ul>
                         </li>
 
@@ -763,7 +811,7 @@
         <!-- =============================================== -->
  
         <!-- Content Wrapper. Contains page content -->
-        <div class="content-wrapper" <?php echo isset($language) && $language=="arabic" ? 'style="margin-right:50px;margin-left:0px"':''?>>
+        <div class="content-wrapper">
             <!-- Main content -->
             <?php
                 if (isset($main_content)) {
@@ -775,7 +823,7 @@
         </div>
         <!-- /.content-wrapper -->
 
-        <footer class="main-footer"  <?=isset($language) && $language=="arabic"?'style="margin-left:0px"':''?>>
+        <footer class="main-footer">
             <div class="row">
                 <div class="col-md-12 ir_txt_center">
                     <strong><?php echo escape_output($footer); ?></strong> <span class='pull-right footer_version'> <?php echo lang('Version').$this->session->userdata('system_version_number')?></span>

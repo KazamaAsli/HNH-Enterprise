@@ -451,14 +451,6 @@
   padding-top: 17px !important;
 }
 
-.arabic_text_left {
-  unicode-bidi: unset;
-}
-
-.arabic_text_left_is {
-  unicode-bidi: isolate-override !important;
-}
-
 .unit_name {
   margin-bottom: -17px !important;
   margin-top: 19px !important;

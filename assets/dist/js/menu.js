@@ -6,16 +6,6 @@ $(document).ready(function () {
     $(".sidebar2_logo").find(".logo__lg").toggle(0);
   });
 
-  const thisForArabic = () => {
-    if ($(".content-header").hasClass("dashboard_content_header")) {
-      console.log("find it");
-    } else {
-      $(".content-header").addClass("lang_arabic");
-    }
-  };
- /*  thisForArabic();*/
-
-
   function setActiveCurrentURL(){
     // Get the current URL
     let currentUrl = window.location.href;

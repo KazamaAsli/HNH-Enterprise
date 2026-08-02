@@ -13,6 +13,24 @@ jQuery(document).ready(function ($) {
         warnBeforeRedirect(linkURL);
     });
 
+    // HNH Phase 4.3: Duplicate is a state-changing GET link (same convention as
+    // delete), so confirm before navigating to avoid accidental duplicates.
+    $(".duplicate").click(function (e) {
+        e.preventDefault();
+        let linkURL = this.href;
+        let duplicate_txt = $("#duplicate_txt").val() || "Duplicate?";
+        swal({
+            title: duplicate_txt,
+            text: are_you_sure + "?",
+            cancelButtonText: cancel,
+            confirmButtonText: ok,
+            confirmButtonColor: '#3c8dbc',
+            showCancelButton: true
+        }, function () {
+            window.location.href = linkURL;
+        });
+    });
+
     function warnBeforeRedirect(linkURL) {
         swal({
             title: warning + "!",

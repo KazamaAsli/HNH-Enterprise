@@ -80,7 +80,7 @@ $language = $this->session->userdata('language');
 ?>
 
 <!DOCTYPE html>
-<html lang="<?php echo isset($language) ? $language : 'en' ?>" dir="<?php echo isset($language) && $language == "arabic" ? 'rtl"' : 'ltr' ?>">
+<html lang="<?php echo isset($language) ? $language : 'en' ?>" dir="ltr">
 
 <head>
   <meta charset="utf-8">
@@ -112,14 +112,6 @@ $language = $this->session->userdata('language');
   <link rel="stylesheet" href="<?php echo base_url() ?>assets/website/css/style.css">
   <!-- New Style Css -->
   <link rel="stylesheet" href="<?php echo base_url() ?>frequent_changing/frontend/style.css">
-  <!-- RTL Styles -->
-  <?php
-  if (isset($language) && $language == "arabic") {
-  ?>
-    <link rel="stylesheet" href="<?php echo base_url() ?>frequent_changing/frontend/rtl.css">
-  <?php
-  }
-  ?>
   <!-- Responsive Css -->
   <link rel="stylesheet" href="<?php echo base_url() ?>frequent_changing/frontend/responsive.css">
   <?php $this->load->view('partials/white_label_theme', array('white_label' => isset($wl) ? $wl : null)); ?>
@@ -128,7 +120,7 @@ $language = $this->session->userdata('language');
 
 </head>
 
-<body class="<?php echo isset($language) && $language == "arabic" ? 'arabic-lang"' : '' ?>">
+<body>
   <input type="hidden" id="base_url" value="<?php echo base_url(); ?>">
   <input type="hidden" id="total_vat_hidden" value="0">
   <input type="hidden" id="site_title" value="<?php echo escape_output($site_name); ?>">

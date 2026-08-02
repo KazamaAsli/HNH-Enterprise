@@ -1,6 +1,6 @@
 <section class="main-content-wrapper">
 
-    <section class="content-header lang_arabic">
+    <section class="content-header">
         <h3 class="top-left-header">
             <?php echo lang('edit_expense'); ?>
         </h3>

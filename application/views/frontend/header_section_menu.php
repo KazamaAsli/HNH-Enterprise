@@ -124,10 +124,9 @@ $current_url = current_url();
             <span><?php echo ucfirstcustom($language) ?> <i class="fa fa-chevron-down"></i></span>
             <ul class="submenu">
               <?php
-              $dir = glob("application/language/*", GLOB_ONLYDIR);
-              foreach ($dir as $value):
-                $separete = explode("language/", $value); ?>
-                <li class="menu-item"> <a href="<?php echo base_url() ?>Authentication/setlanguage/<?php echo escape_output($separete[1]) ?>"><?php echo ucfirstcustom($separete[1]) ?></a> </li>
+              // HNH Phase 4.2A: only English and Indonesian are supported.
+              foreach (getAvailableLanguages() as $lang_key => $lang_label): ?>
+                <li class="menu-item"> <a href="<?php echo base_url() ?>Authentication/setlanguage/<?php echo escape_output($lang_key) ?>"><?php echo escape_output($lang_label) ?></a> </li>
               <?php
               endforeach;
               ?>

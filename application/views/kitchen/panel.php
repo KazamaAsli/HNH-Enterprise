@@ -74,28 +74,6 @@
     <?php $this->load->view('partials/white_label_theme', array('white_label' => $wl)); ?>
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/kitchen_panel/css/kitchen-display-redesign.css?v=1.0">
     <style>
-        <?php if ($this->session->has_userdata('language')) {
-                $font_detect=$this->session->userdata('language');
-        }?>
-        <?php if($font_detect=="arabic"):?>
-            @font-face {
-                font-family: arabic_font;
-                src: url(<?=base_url()?>/assets/Cairo-VariableFont_wght.ttf);
-            }
-            .arabic_font {
-                font-family: arabic_font !important
-            }
-            h1,
-            h2,
-            h3,
-            h4,
-            h5,
-            span,
-            p,
-            div {
-                font-family: arabic_font !important
-            }
-        <?php endif;?>
         #main_kitchen_header{
             background-color: <?php echo $base_color;?>;
         }
@@ -105,7 +83,7 @@
     </style>
 </head>
 
-<body class="arabic_font kitchen-display-redesign">
+<body class="kitchen-display-redesign">
     <input type="hidden" id="csrf_name_" value="<?php echo escape_output($this->security->get_csrf_token_name()); ?>">
     <input type="hidden" id="csrf_value_" value="<?php echo escape_output($this->security->get_csrf_hash()); ?>">
     <input type="hidden" id="kitchen_id" value="<?php echo escape_output($kitchen_id); ?>">
@@ -168,15 +146,14 @@
                     <select tabindex="2" class="form-control select2 ir_w_100" name="language"
                             onchange='this.form.submit()'>
                             <?php
-                        $dir = glob("application/language/*",GLOB_ONLYDIR);
+                        // HNH Phase 4.2A: only English and Indonesian are supported.
                         $language = $this->session->userdata('language');
-                        foreach ($dir as $value):
-                            $separete = explode("language/",$value);?>
-                            <option value="<?php echo escape_output($separete[1])?>" <?php if(isset($language)){
-                            if ($language == $separete[1])
+                        foreach (getAvailableLanguages() as $lang_key => $lang_label):?>
+                            <option value="<?php echo escape_output($lang_key)?>" <?php if(isset($language)){
+                            if ($language == $lang_key)
                                 echo "selected";
                         }
-                        ?>><?php echo ucfirstcustom($separete[1])?></option>
+                        ?>><?php echo escape_output($lang_label)?></option>
                             <?php
                         endforeach;
                         ?>

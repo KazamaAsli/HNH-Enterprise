@@ -25,19 +25,12 @@
 <input type="hidden" id="delivery_count" value="<?php echo escape_output($delivery_count->delivery_count) ?>">
 <!-- Main content -->
 <section class="main-content-wrapper dashboard_content">
-    
-    <!-- <section class="content-header dashboard_content_header my-2 <?=returnSessionLng()=="arabic"?'right_aligned"':''?>">
-        <h3 class="top-left-header">
-            <span><?php echo lang('dashboard'); ?></span>
-        </h3>
-    </section> -->
-
 
     <form method="POST" action="<?php echo base_url()?>Dashboard/dashboard">
         <div class="row">
         <div class="col-xl-12">
             <section class="content-header mb-2 dashboardDateRangeWrap">
-            <h3 class="mb-0 d-flex align-items-center top-left-header <?= returnSessionLng()=="arabic" ? 'ps-2" ' : 'pe-2'?>">
+            <h3 class="mb-0 d-flex align-items-center top-left-header pe-2">
                 <span><?php echo lang('dashboard'); ?></span>
             </h3>
             <div class="dashboardDateRange">
@@ -48,7 +41,7 @@
                             $outlet_id = $this->session->userdata("outlet_id"); // fallback to session if none submitted
                         }
                     ?>
-                        <select class="select_outlet_dashboard select2 form-control <?= returnSessionLng() == "arabic" ? 'ms-2' : 'me-2' ?>" id="outlet_id_dashboard" name="outlet_id_dashboard">
+                        <select class="select_outlet_dashboard select2 form-control me-2" id="outlet_id_dashboard" name="outlet_id_dashboard">
                             <?php foreach ($outlets as $value): ?>
                                 <option value="<?= escape_output($value->id) ?>"
                                     <?= set_select('outlet_id_dashboard', $value->id) ?>
@@ -62,9 +55,9 @@
                     ?>
 
 
-                <input tabindex="3" type="text" name="start_date_dashboard" id="start_date_dashboard" class="form-control customDatepicker <?= returnSessionLng()=="arabic" ? 'ms-2" ' : 'me-2'?>" placeholder="<?php echo lang('start_date'); ?>" value="<?=isset($start_date_dashboard) && $start_date_dashboard?$start_date_dashboard:date('Y-m-d',strtotime('today -30days'))?>">
+                <input tabindex="3" type="text" name="start_date_dashboard" id="start_date_dashboard" class="form-control customDatepicker me-2" placeholder="<?php echo lang('start_date'); ?>" value="<?=isset($start_date_dashboard) && $start_date_dashboard?$start_date_dashboard:date('Y-m-d',strtotime('today -30days'))?>">
 
-                <input tabindex="3" type="text" name="end_date_dashboard" id="end_date_dashboard" class="form-control customDatepicker <?= returnSessionLng()=="arabic" ? 'ms-2" ' : 'me-2'?>" placeholder="<?php echo lang('start_date'); ?>" value="<?=isset($end_date_dashboard) && $end_date_dashboard?$end_date_dashboard:date('Y-m-d',strtotime('today'))?>">
+                <input tabindex="3" type="text" name="end_date_dashboard" id="end_date_dashboard" class="form-control customDatepicker me-2" placeholder="<?php echo lang('start_date'); ?>" value="<?=isset($end_date_dashboard) && $end_date_dashboard?$end_date_dashboard:date('Y-m-d',strtotime('today'))?>">
 
                 <button type="submit" class="btn new-btn h-40" id="dashboard_search">
                 <i data-feather="search"></i> <?php echo lang('search'); ?></button>
@@ -73,51 +66,6 @@
         </div>
         </div>
     </form>
-
-
-    <!-- <section class="content-header dashboard_content_header my-2 <?=returnSessionLng()=="arabic"?'right_aligned"':''?>">
-        <h3 class="top-left-header">
-            <span><?php echo lang('dashboard');?></span>
-        </h3>
-        
-        <form class="ms-2" method="post" id="" action="<?php echo base_url()?>Dashboard/dashboard">
-        <table>
-            <tr>
-                <td>
-                    <?php
-                    if(isLMni()):
-                        ?>
-                        <select class="select_outlet_dashboard select2 form-control" id="outlet_id_dashboard" name="outlet_id_dashboard">
-                            <?php
-                            foreach ($outlets as $value):
-                                ?>
-                                <option <?= set_select('outlet_id_dashboard',$value->id)?>  value="<?php echo escape_output($value->id) ?>"><?php echo escape_output($value->outlet_name) ?></option>
-                                <?php
-                            endforeach;
-                            ?>
-                        </select>
-                        <?php
-                    endif;
-                    ?>
-                </td>
-                <td>
-                    <div class="form-group">
-                        <input tabindex="3" readonly type="text" name="start_date_dashboard" id="start_date_dashboard" class="form-control customDatepicker" placeholder="<?php echo lang('start_date'); ?>" value="<?=isset($start_date_dashboard) && $start_date_dashboard?$start_date_dashboard:date('Y-m-d',strtotime('today -30days'))?>">
-                    </div>
-                </td>
-                <td>
-                    <div class="form-group">
-                        <input tabindex="3" readonly type="text" name="end_date_dashboard" id="end_date_dashboard" class="form-control customDatepicker" placeholder="<?php echo lang('start_date'); ?>" value="<?=isset($end_date_dashboard) && $end_date_dashboard?$end_date_dashboard:date('Y-m-d',strtotime('today'))?>">
-                    </div>
-                </td>
-                <td>
-                    <button type="submit" name="submit" value="submit"
-                            class="btn bg-blue-btn w-100"><?php echo lang('apply'); ?></button>
-                </td>
-            </tr>
-        </table>
-        </form>
-    </section> -->
 
     
     <div class="grid_view">

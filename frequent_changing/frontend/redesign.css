@@ -828,23 +828,6 @@ body.frontend-redesign {
   height: 18px;
 }
 
-/* RTL */
-.frontend-redesign.arabic-lang .banner.banner-4 .banner-inner,
-.frontend-redesign.arabic-lang .banner .title,
-.frontend-redesign.arabic-lang .banner .subtitle {
-  text-align: right;
-}
-
-.frontend-redesign.arabic-lang .banner.banner-4 .banner-inner h1,
-.frontend-redesign.arabic-lang .banner.banner-4 .banner-inner p {
-  margin-right: 0;
-  margin-left: auto;
-}
-
-.frontend-redesign.arabic-lang .hero-kicker {
-  align-self: flex-end;
-}
-
 /* Responsive */
 @media (max-width: 1199.98px) {
   .frontend-redesign .main-header.header-4 {

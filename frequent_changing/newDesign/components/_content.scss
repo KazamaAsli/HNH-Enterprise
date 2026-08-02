@@ -2,15 +2,6 @@
   .sidebar-mini.sidebar-collapse .main-header {
     margin-right: 70px;
   }
-
-  &.arabic-lang {
-    .main-content-wrapper {
-      padding: 15px 35px 15px 15px;
-    }
-    .sidebar-mini.sidebar-collapse .main-header {
-      margin-right: 70px;
-    }
-  }
   .main-content-wrapper {
     padding: 15px 15px 15px 34px;
     margin-right: auto;
@@ -76,28 +67,6 @@
   // .sidebar-open .main-footer {
   //   transform: translate(230px, 0);
   // }
-  // .sidebar-open .wrapper.arabic-lang .content-wrapper,
-  // .sidebar-open .wrapper.arabic-lang .main-footer {
-  //   transform: translate(-230px, 0);
-  // }
-  .sidebar-mini .wrapper.arabic-lang .content-wrapper {
-    margin-right: 0 !important;
-  }
-  .wrapper.arabic-lang .main-header {
-    padding: 15px 15px 0 15px;
-  }
-  .wrapper.arabic-lang .main-content-wrapper {
-    padding: 15px 15px 15px 34px;
-  }
-  .sidebar-mini.sidebar-collapse .wrapper.arabic-lang .content-wrapper {
-    margin-right: 0 !important;
-  }
-  .wrapper.arabic-lang .main-content-wrapper {
-    padding: 15px 15px 15px 15px;
-  }
-  .sidebar-mini .wrapper.arabic-lang .main-footer {
-    margin-right: 0;
-  }
 }
 
 .content-wrapper {

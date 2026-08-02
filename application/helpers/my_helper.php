@@ -3783,16 +3783,31 @@
         return $information->amount;
     }
 
+    /**
+     * HNH Phase 4.2A: only English and Indonesian are supported app-wide.
+     * All other language packs were removed. Single source of truth for the
+     * language list used by checkAvailableLang() and every language dropdown
+     * (admin, frontend, POS, kitchen, waiter).
+     * @access public
+     * @return array
+     * @param bool (include flag emojis for display)
+     */
+    function getAvailableLanguages($with_flags = false){
+        if ($with_flags) {
+            return array(
+                'english'    => '🇬🇧 English',
+                'indonesian' => '🇮🇩 Bahasa Indonesia',
+            );
+        }
+        return array(
+            'english'    => 'English',
+            'indonesian' => 'Bahasa Indonesia',
+        );
+    }
+
     function checkAvailableLang($lang){
-        $dir = glob("application/language/*",GLOB_ONLYDIR);
-        $return = false;
-        foreach ($dir as $value):
-            $separete = explode("language/",$value);
-            if($separete[1]==$lang){
-                $return = true;
-            }
-        endforeach;
-        return $return;
+        $available_langs = array_keys(getAvailableLanguages());
+        return in_array($lang, $available_langs, true);
     }
     /**
      * getSupplierDuePayment

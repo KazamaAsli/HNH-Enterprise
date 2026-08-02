@@ -755,12 +755,11 @@ foreach ($notifications as $single_notification){
                                     }
                                 ?>
                                 <?php
-                                $dir = glob("application/language/*",GLOB_ONLYDIR);
-                                foreach ($dir as $value):
-                                    $separete = explode("language/",$value);
+                                // HNH Phase 4.2A: only English and Indonesian are supported.
+                                foreach (getAvailableLanguages() as $lang_key => $lang_label):
                                     ?>
-                                <li class="<?=isset($language) && $language==$separete[1]?'active_lng':''?>"><a
-                                       class="action_main_menu" data-url="<?php echo base_url(); ?>Authentication/setlanguagePOS/<?=escape_output($separete[1])?>" href="#"><?php echo escape_output(ucfirstcustom($separete[1]))?></a>
+                                <li class="<?=isset($language) && $language==$lang_key?'active_lng':''?>"><a
+                                       class="action_main_menu" data-url="<?php echo base_url(); ?>Authentication/setlanguagePOS/<?=escape_output($lang_key)?>" href="#"><?php echo escape_output($lang_label)?></a>
                                 </li>
                                 <?php
                                 endforeach;
@@ -1460,10 +1459,11 @@ foreach ($notifications as $single_notification){
                                 $language = "english";
                             }
                             ?>
-                        <?php $dir = glob("application/language/*",GLOB_ONLYDIR);
-                            foreach ($dir as $value): $separete = explode("language/",$value); ?>
-                        <li class="<?=isset($language) && $language==$separete[1]?'active_lng':''?>"><a
-                                href="<?php echo base_url(); ?>Authentication/setlanguagePOS/<?=escape_output($separete[1])?>"><?php echo escape_output(ucfirst     ($separete[1]))?></a>
+                        <?php
+                            // HNH Phase 4.2A: only English and Indonesian are supported.
+                            foreach (getAvailableLanguages() as $lang_key => $lang_label): ?>
+                        <li class="<?=isset($language) && $language==$lang_key?'active_lng':''?>"><a
+                                href="<?php echo base_url(); ?>Authentication/setlanguagePOS/<?=escape_output($lang_key)?>"><?php echo escape_output($lang_label)?></a>
                         </li> <?php endforeach; ?>
                     </ul>
                 </li>
@@ -1904,7 +1904,7 @@ foreach ($notifications as $single_notification){
             <span id="is_variation_product" class="ir_display_none"></span>
             <span id="modal_item_price" class="ir_display_none"></span>
             <span id="modal_item_vat_percentage" class="ir_display_none"></span>
-            <h1> <span class="arabic_text_left" id="item_name_modal_custom"><?php echo lang('item_name'); ?></span>
+            <h1> <span id="item_name_modal_custom"><?php echo lang('item_name'); ?></span>
                 <a href="javascript:void(0)" class="alertCloseIcon">
                     <i class="fal fa-times"></i>
                 </a>

@@ -22,6 +22,13 @@ class Common_model extends CI_Model {
         }else{
             $language = 'english';
         }
+        // HNH Phase 4.2A: only English and Indonesian are supported. Fall back
+        // safely for sessions still carrying a removed language pack, and heal
+        // the session value so no other view reads a removed language.
+        if (!checkAvailableLang($language)) {
+            $language = 'english';
+            $this->session->set_userdata('language', 'english');
+        }
         $this->lang->load("$language", "$language");
         $this->config->set_item('language', $language);
     }

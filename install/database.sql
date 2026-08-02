@@ -4625,3 +4625,203 @@ CREATE TABLE `tbl_crm_timeline` (
   KEY `company_id` (`company_id`),
   CONSTRAINT `fk_crm_timeline_lead` FOREIGN KEY (`lead_id`) REFERENCES `tbl_crm_leads` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- HNH Phase 4.1 - Finance Foundation (Kas HNH Enterprise)
+-- --------------------------------------------------------
+
+-- Table structure for table `tbl_finance_categories`
+CREATE TABLE IF NOT EXISTS `tbl_finance_categories` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL,
+  `type` varchar(20) NOT NULL DEFAULT 'income' COMMENT 'income | expense',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `company_id` (`company_id`),
+  KEY `type` (`type`),
+  CONSTRAINT `fk_finance_categories_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table structure for table `tbl_finance_transactions`
+CREATE TABLE IF NOT EXISTS `tbl_finance_transactions` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `transaction_no` varchar(30) NOT NULL,
+  `type` varchar(20) NOT NULL DEFAULT 'income' COMMENT 'income | expense',
+  `category_id` int(11) DEFAULT NULL,
+  `amount` decimal(15,2) NOT NULL DEFAULT 0,
+  `note` text DEFAULT NULL,
+  `transaction_date` varchar(20) DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_tx_no` (`company_id`, `transaction_no`),
+  KEY `company_id` (`company_id`),
+  KEY `category_id` (`category_id`),
+  KEY `type` (`type`),
+  KEY `transaction_date` (`transaction_date`),
+  CONSTRAINT `fk_finance_tx_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_finance_tx_category` FOREIGN KEY (`category_id`) REFERENCES `tbl_finance_categories` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Seed categories per existing company
+INSERT INTO `tbl_finance_categories` (`name`, `type`, `company_id`, `created_date`, `del_status`)
+SELECT c.name, 'income', comp.id, NOW(), 'Live'
+FROM (
+  SELECT 'Penjualan SeePOS' AS name UNION ALL SELECT 'Training' UNION ALL
+  SELECT 'Maintenance' UNION ALL SELECT 'Backup' UNION ALL
+  SELECT 'Custom Report' UNION ALL SELECT 'Lainnya'
+) c
+CROSS JOIN `tbl_companies` comp
+WHERE NOT EXISTS (
+  SELECT 1 FROM `tbl_finance_categories` fc
+  WHERE fc.company_id = comp.id AND fc.type = 'income' AND fc.name = c.name
+);
+
+INSERT INTO `tbl_finance_categories` (`name`, `type`, `company_id`, `created_date`, `del_status`)
+SELECT c.name, 'expense', comp.id, NOW(), 'Live'
+FROM (
+  SELECT 'Operasional' AS name UNION ALL SELECT 'Internet' UNION ALL
+  SELECT 'Listrik' UNION ALL SELECT 'Transport' UNION ALL
+  SELECT 'Peralatan' UNION ALL SELECT 'Domain Hosting' UNION ALL
+  SELECT 'Marketing' UNION ALL SELECT 'Lainnya'
+) c
+CROSS JOIN `tbl_companies` comp
+WHERE NOT EXISTS (
+  SELECT 1 FROM `tbl_finance_categories` fc
+  WHERE fc.company_id = comp.id AND fc.type = 'expense' AND fc.name = c.name
+);
+
+-- Finance main module
+INSERT INTO `tbl_main_modules` (`id`, `name`, `del_status`)
+VALUES (15, 'finance', 'Live')
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
+
+-- Finance access rows
+INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `parent_id`, `main_module_id`, `del_status`) VALUES
+(425, 'finance', '', 'finance', 0, 15, 'Live'),
+(426, '', 'view', 'view', 425, NULL, 'Live'),
+(427, 'finance_kas', '', 'finance_kas', 0, 15, 'Live'),
+(428, '', 'view', 'view', 427, NULL, 'Live'),
+(429, 'finance_income', '', 'finance_income', 0, 15, 'Live'),
+(430, '', 'view', 'view', 429, NULL, 'Live'),
+(431, '', 'add', 'add', 429, NULL, 'Live'),
+(432, '', 'update', 'update', 429, NULL, 'Live'),
+(433, '', 'delete', 'delete', 429, NULL, 'Live'),
+(434, 'finance_expense', '', 'finance_expense', 0, 15, 'Live'),
+(435, '', 'view', 'view', 434, NULL, 'Live'),
+(436, '', 'add', 'add', 434, NULL, 'Live'),
+(437, '', 'update', 'update', 434, NULL, 'Live'),
+(438, '', 'delete', 'delete', 434, NULL, 'Live'),
+(439, 'finance_mutation', '', 'finance_mutation', 0, 15, 'Live'),
+(440, '', 'view', 'view', 439, NULL, 'Live'),
+(441, 'finance_category', '', 'finance_category', 0, 15, 'Live'),
+(442, '', 'view', 'view', 441, NULL, 'Live'),
+(443, '', 'add', 'add', 441, NULL, 'Live'),
+(444, '', 'update', 'update', 441, NULL, 'Live'),
+(445, '', 'delete', 'delete', 441, NULL, 'Live');
+
+-- --------------------------------------------------------
+-- HNH Phase 4.2 - Customer Management Foundation (Master Customer)
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `tbl_customers_master` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_code` varchar(30) NOT NULL,
+  `company_name` varchar(200) NOT NULL,
+  `contact_person` varchar(150) DEFAULT NULL,
+  `phone` varchar(50) DEFAULT NULL,
+  `whatsapp` varchar(50) DEFAULT NULL,
+  `email` varchar(120) DEFAULT NULL,
+  `address` text DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `province` varchar(100) DEFAULT NULL,
+  `postal_code` varchar(20) DEFAULT NULL,
+  `npwp` varchar(50) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Active' COMMENT 'Active | Inactive',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_customer_code` (`company_id`, `customer_code`),
+  KEY `company_id` (`company_id`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_customers_master_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Access rows (Customers menu under CRM, main_module_id = 12)
+INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `parent_id`, `main_module_id`, `del_status`) VALUES
+(446, 'customer', '', 'customer', 0, 12, 'Live'),
+(447, '', 'view', 'view', 446, NULL, 'Live'),
+(448, '', 'add', 'add', 446, NULL, 'Live'),
+(449, '', 'update', 'update', 446, NULL, 'Live'),
+(450, '', 'delete', 'delete', 446, NULL, 'Live');
+
+-- --------------------------------------------------------
+-- HNH Phase 4.3 - Quotation Management
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `tbl_quotations` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `quotation_no` varchar(40) NOT NULL,
+  `quotation_date` varchar(30) DEFAULT NULL,
+  `customer_id` int(11) DEFAULT NULL,
+  `pic` varchar(150) DEFAULT NULL,
+  `valid_until` varchar(30) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Draft' COMMENT 'Draft | Sent | Approved | Rejected | Expired | Converted',
+  `notes` text DEFAULT NULL,
+  `notes_customer` text DEFAULT NULL,
+  `subtotal` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `total_discount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `ppn_percent` decimal(5,2) NOT NULL DEFAULT '0.00' COMMENT 'PPN placeholder (percent)',
+  `tax_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `grand_total` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_quotation_no` (`company_id`, `quotation_no`),
+  KEY `company_id` (`company_id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_quotations_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_quotations_customer` FOREIGN KEY (`customer_id`) REFERENCES `tbl_customers_master` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_quotation_items` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `quotation_id` int(11) NOT NULL,
+  `product_service_id` int(11) DEFAULT NULL,
+  `item_name` varchar(200) DEFAULT NULL,
+  `description` varchar(255) DEFAULT NULL,
+  `qty` decimal(12,2) NOT NULL DEFAULT '1.00',
+  `price` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `discount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `subtotal` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `quotation_id` (`quotation_id`),
+  KEY `product_service_id` (`product_service_id`),
+  CONSTRAINT `fk_quotation_items_quotation` FOREIGN KEY (`quotation_id`) REFERENCES `tbl_quotations` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_quotation_items_product` FOREIGN KEY (`product_service_id`) REFERENCES `tbl_products_services` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `tbl_main_modules` (`id`, `name`) VALUES (16, 'sales');
+
+INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `parent_id`, `main_module_id`, `del_status`) VALUES
+(451, 'quotation', '', 'quotation', 0, 16, 'Live'),
+(452, '', 'view', 'view', 451, NULL, 'Live'),
+(453, '', 'add', 'add', 451, NULL, 'Live'),
+(454, '', 'update', 'update', 451, NULL, 'Live'),
+(455, '', 'delete', 'delete', 451, NULL, 'Live');

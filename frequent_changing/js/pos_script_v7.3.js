@@ -1708,13 +1708,9 @@
                           width: 50% !important;
                          text-align: right !important;
                       }
-                      .arabic_text_left_is{
-                          unicode-bidi: isolate-override !important;
-                      }
+
                   }
-                  .arabic_text_left_is{
-                      unicode-bidi: isolate-override !important;
-                  }
+
                   #barcode_invoice canvas{
                       width: 25% !important;
                   }
@@ -1759,13 +1755,9 @@
                         .ir_wid_90 {
                           width: 90%; !important;
                         }
-                        .arabic_text_left_is{
-                          unicode-bidi: isolate-override !important;
-                        }
+
                       }
-                      .arabic_text_left_is{
-                        unicode-bidi: isolate-override !important;
-                      }
+
                       #barcode_invoice canvas{
                         width: 25% !important;
                       }       
@@ -5459,9 +5451,9 @@
                           "</span>";
                       $("#is_variation_product").html(search_by_menu_id_getting_parent_id(item_id, window.items));
                       draw_table_for_order +=
-                          '<div class="single_order_column first_column cart_item_counter  arabic_text_left fix" data-id="'+item_id+'"><i  data-parent_id="'+search_by_menu_id_getting_parent_id(item_id, window.items)+'"   class="fas fa-pencil-alt edit_item txt_5" id="edit_item_' +
+                          '<div class="single_order_column first_column cart_item_counter fix" data-id="'+item_id+'"><i  data-parent_id="'+search_by_menu_id_getting_parent_id(item_id, window.items)+'"   class="fas fa-pencil-alt edit_item txt_5" id="edit_item_' +
                           item_id +
-                          '"></i> <span class="arabic_text_left 1_cp_name_'+item_id+'"  id="item_name_table_' +
+                          '"></i> <span 1_cp_name_'+item_id+'"  id="item_name_table_' +
                           item_id +
                           '">' +
                           item_name +
@@ -5504,7 +5496,7 @@
                       if (product_type == 2  &&  product_comb!= "") {
                           draw_table_for_order += '<div class="third_portion fix">';
                           draw_table_for_order +=
-                              '<div  data-cp_type="33" class="customer_panel_child_'+item_id+' single_order_column first_column cart_item_counter arabic_text_left fix modifier_txt_custom" data-id="'+item_id+'">' +
+                              '<div  data-cp_type="33" class="customer_panel_child_'+item_id+' single_order_column first_column cart_item_counter fix modifier_txt_custom" data-id="'+item_id+'">' +
                               combo_txt +
                               ': <span id="item_combo_table_' +
                               item_id +
@@ -5530,7 +5522,7 @@
                               selected_modifiers_price +
                               "</span>";
                           draw_table_for_order +=
-                              '<div class="single_order_column first_column cart_item_counter  arabic_text_left fix"  data-id="'+item_id+'"><span class="modifier_txt_custom" id="item_modifiers_table_' +
+                              '<div class="single_order_column first_column cart_item_counter fix"  data-id="'+item_id+'"><span class="modifier_txt_custom" id="item_modifiers_table_' +
                               item_id +
                               '">' +
                               selected_modifiers +
@@ -5548,7 +5540,7 @@
                       if (note != "") {
                           draw_table_for_order += '<div class="third_portion fix">';
                           draw_table_for_order +=
-                              '<div class="single_order_column first_column cart_item_counter  arabic_text_left fix modifier_txt_custom"  data-id="'+item_id+'">' +
+                              '<div class="single_order_column first_column cart_item_counter fix modifier_txt_custom"  data-id="'+item_id+'">' +
                               note_txt +
                               ': <span id="item_note_table_' +
                               item_id +
@@ -7479,9 +7471,9 @@
   
   
                 draw_table_for_order +=
-                    '<div class="single_order_column first_column cart_item_counter  arabic_text_left fix"  data-id="'+item_id+'"><i data-parent_id="'+search_by_menu_id_getting_parent_id(item_id, window.items)+'" data-modal_item_is_offer="'+modal_item_is_offer+'" class="fas fa-pencil-alt edit_item txt_5" id="edit_item_' +
+                    '<div class="single_order_column first_column cart_item_counter fix"  data-id="'+item_id+'"><i data-parent_id="'+search_by_menu_id_getting_parent_id(item_id, window.items)+'" data-modal_item_is_offer="'+modal_item_is_offer+'" class="fas fa-pencil-alt edit_item txt_5" id="edit_item_' +
                     item_id +
-                    '"></i> <span class="arabic_text_left 1_cp_name_'+item_id+'"  id="item_name_table_' +
+                    '"></i> <span 1_cp_name_'+item_id+'"  id="item_name_table_' +
                     item_id +
                     '">' +
                     item_name +
@@ -7527,7 +7519,7 @@
                 if (product_comb!= "" && product_comb!=undefined) {
                     draw_table_for_order += '<div class="third_portion fix">';
                     draw_table_for_order +=
-                        '<div  data-cp_type="2"  class="customer_panel single_order_column first_column cart_item_counter  arabic_text_left fix modifier_txt_custom"  data-id="'+item_id+'">' +
+                        '<div  data-cp_type="2"  class="customer_panel single_order_column first_column cart_item_counter fix modifier_txt_custom"  data-id="'+item_id+'">' +
                         combo_txt +
                         ': <span class="2_cp_name_'+item_id+'" id="item_combo_table_' +
                         item_id +
@@ -7559,7 +7551,7 @@
                         selected_modifiers_price +
                         "</span>";
                     draw_table_for_order +=
-                        '<div class="single_order_column first_column cart_item_counter  arabic_text_left fix ir_display_none"  data-id="'+item_id+'"><span class="modifier_txt_custom" id="item_modifiers_table_' +
+                        '<div class="single_order_column first_column cart_item_counter fix ir_display_none"  data-id="'+item_id+'"><span class="modifier_txt_custom" id="item_modifiers_table_' +
                         item_id +
                         '">' +
                         selected_modifiers +
@@ -7576,7 +7568,7 @@
                         let tmp_mod_name_m_n = $(this).find("p").html();
                         let tmp_mod_name_m_p = $(this).attr("data-price");
   
-                        draw_table_for_order +='<div data-cp_type="3" data-id="'+item_id+'" class="customer_panel_child_'+item_id+' single_order_column first_column arabic_text_left modifier_incr_n fix"><span class="modifier_txt_custom">'+tmp_mod_name_m_n+'</span></div>';
+                        draw_table_for_order +='<div data-cp_type="3" data-id="'+item_id+'" class="customer_panel_child_'+item_id+' single_order_column first_column modifier_incr_n fix"><span class="modifier_txt_custom">'+tmp_mod_name_m_n+'</span></div>';
                         draw_table_for_order +='<div class="3_cp_price_'+item_id+' single_order_column fifth_column fix modifier_incr_p" data-price="'+tmp_mod_name_m_p+'"> <span>'+tmp_mod_name_m_p+'</span></div>';
                     });
                     draw_table_for_order += tmp_mul_mod_html_hidden+"</div>";
@@ -7585,7 +7577,7 @@
                 if (note != "") {
                     draw_table_for_order += '<div class="third_portion fix">';
                     draw_table_for_order +=
-                        '<div class="single_order_column first_column cart_item_counter  arabic_text_left fix modifier_txt_custom"  data-id="'+item_id+'">' +
+                        '<div class="single_order_column first_column cart_item_counter fix modifier_txt_custom"  data-id="'+item_id+'">' +
                         note_txt +
                         ': <span id="item_note_table_' +
                         item_id +
@@ -7598,7 +7590,7 @@
                 if (discount_reason != "") {
                     draw_table_for_order += '<div class="third_portion fix">';
                     draw_table_for_order +=
-                        '<div class="single_order_column first_column cart_item_counter  arabic_text_left fix modifier_txt_custom"  data-id="'+item_id+'">' +
+                        '<div class="single_order_column first_column cart_item_counter fix modifier_txt_custom"  data-id="'+item_id+'">' +
                         discount_reason_txt +
                         ': <span id="discount_reason_table_' +
                         item_id +
@@ -7619,7 +7611,7 @@
   
                 if(modal_promo_type_row==2 && counting_qty){
                     draw_table_for_order +=
-                        '<div class="free_item_div_'+item_id+'" data-get_fm_id="'+modal_get_food_menu_id_row+'" data-is_free="Yes"><div  data-cp_type="4"  data-id="'+item_id+'"  class="customer_panel single_order_column first_column  arabic_text_left fix"><i data-parent_id="" class="fas fa-pencil-alt free_edit_item txt_5"></i> <span class="4_cp_name_'+item_id+' arabic_text_left"  id="free_item_name_table_' +
+                        '<div class="free_item_div_'+item_id+'" data-get_fm_id="'+modal_get_food_menu_id_row+'" data-is_free="Yes"><div  data-cp_type="4"  data-id="'+item_id+'"  class="customer_panel single_order_column first_column fix"><i data-parent_id="" class="fas fa-pencil-alt free_edit_item txt_5"></i> <span class="4_cp_name_'+item_id+'"  id="free_item_name_table_' +
                         item_id +
                         '">' +
                         modal_item_name_row +
@@ -7721,7 +7713,7 @@
                 let counting_qty_cart = (parseInt((qty_cart/qty)) * get_qty);
                 if(counting_qty_cart>0){
                     draw_table_for_order +=
-                        '<div class="free_item_div_'+item_id+'"  data-get_fm_id="'+get_food_menu_id+'"  data-is_free="Yes"><div  data-cp_type="4" data-id="'+item_id+'" class="customer_panel single_order_column first_column arabic_text_left fix"><i data-parent_id="" class="fas fa-pencil-alt free_edit_item txt_5"></i> <span class="4_cp_name_'+item_id+' arabic_text_left"  id="free_item_name_table_' +
+                        '<div class="free_item_div_'+item_id+'"  data-get_fm_id="'+get_food_menu_id+'"  data-is_free="Yes"><div  data-cp_type="4" data-id="'+item_id+'" class="customer_panel single_order_column first_column fix"><i data-parent_id="" class="fas fa-pencil-alt free_edit_item txt_5"></i> <span class="4_cp_name_'+item_id+'"  id="free_item_name_table_' +
                         item_id +
                         '">' +
                         modal_item_name_row +
@@ -14056,7 +14048,7 @@
               let counting_qty_cart = (parseInt((qty_cart/qty)) * get_qty);
               if(counting_qty_cart>0){
                   draw_table_for_order +=
-                      '<div class="free_item_div_'+item_id+'"  data-get_fm_id="'+get_food_menu_id+'"  data-is_free="Yes"><div  data-cp_type="4" data-id="'+item_id+'" class="customer_panel single_order_column first_column arabic_text_left fix"><i data-parent_id="" class="fas fa-pencil-alt free_edit_item txt_5"></i> <span class="4_cp_name_'+item_id+' arabic_text_left"  id="free_item_name_table_' +
+                      '<div class="free_item_div_'+item_id+'"  data-get_fm_id="'+get_food_menu_id+'"  data-is_free="Yes"><div  data-cp_type="4" data-id="'+item_id+'" class="customer_panel single_order_column first_column fix"><i data-parent_id="" class="fas fa-pencil-alt free_edit_item txt_5"></i> <span class="4_cp_name_'+item_id+'"  id="free_item_name_table_' +
                       item_id +
                       '">' +
                       modal_item_name_row +
@@ -14332,7 +14324,7 @@
                     this_item.modifiers_name +
                     "</span></div>";
                 draw_table_for_order +=
-                    '<div class="single_order_column ir_display_none arabic_text_left fifth_column fix">' +
+                    '<div class="single_order_column ir_display_none fifth_column fix">' +
                     currency +
                     ' <span id="item_modifiers_price_table_' +
                     this_item.food_menu_id +
@@ -14342,7 +14334,7 @@
                 for (let mod_key in modifier_names_custom) {
                     let tmp_mod_name_m_n = modifier_names_custom[mod_key];
                     let tmp_mod_name_m_p = Number(modifier_prices_custom[mod_key]).toFixed(ir_precision);
-                    draw_table_for_order += '<div class="customer_panel_child_' + item_id + ' single_order_column first_column arabic_text_left modifier_incr_n fix"><span class="modifier_txt_custom">' + tmp_mod_name_m_n + '</span></div>';
+                    draw_table_for_order += '<div class="customer_panel_child_' + item_id + ' single_order_column first_column modifier_incr_n fix"><span class="modifier_txt_custom">' + tmp_mod_name_m_n + '</span></div>';
                     draw_table_for_order += '<div class="3_cp_price_' + item_id + ' single_order_column fifth_column fix modifier_incr_p" data-price="' + tmp_mod_name_m_p + '"> <span>' + tmp_mod_name_m_p + '</span></div>';
                 }
                 draw_table_for_order += "</div>";

@@ -6591,25 +6591,6 @@ table.text-center th {
   width: 100% !important;
 }
 
-.lang_arabic>h1 {
-  text-align: right;
-}
-
-.lang_arabic>.row {
-  display: flex;
-  flex-direction: row-reverse;
-}
-
-.lang_arabic>.row div:first-child {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.lang_arabic>.row div:last-child {
-  display: flex;
-  justify-content: flex-start;
-}
-
 .outlet-price-field {
   display: flex;
   align-items: center;

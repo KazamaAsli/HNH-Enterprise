@@ -1,62 +1,3 @@
-.sidebar-mini {
-  &.sidebar-collapse {
-    .wrapper.arabic-lang {
-      .main-header {
-        padding: 15px 15px 0 15px;
-      }
-      .content-wrapper {
-        margin-right: 50px !important;
-      }
-      .main-footer {
-        margin-right: 70px;
-      }
-    }
-  }
-  .wrapper.arabic-lang {
-    .content-wrapper {
-      margin-right: 250px !important;
-    }
-    .main-footer {
-      margin-right: 250px;
-    }
-    .main-header .navbar .wrapper_up_wrapper .hh_wrapper {
-      .navbar-custom-menu {
-        &:last-child {
-          .menu-list {
-            flex-direction: row-reverse;
-            .user-info-box {
-              margin-right: 30px;
-              .user-profile {
-                flex-direction: row-reverse;
-                .user-info {
-                  text-align: left;
-                }
-                .user-avatar {
-                  margin-left: 0;
-                  margin-right: 10px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    .main-sidebar .logo-wrapper .logo-lg,
-    .main-sidebar2 {
-      .sidebar-toggle {
-        right: 88%;
-      }
-      .logo-wrapper .logo-lg {
-        margin: 10px 0 10px 15px;
-      }
-    }
-  }
-}
-.wrapper.arabic-lang {
-  .main-header {
-    padding: 0px 271px 0px 0px;
-  }
-}
 .main-header {
   position: relative;
   z-index: 810;
@@ -404,14 +345,5 @@ a.right__sidebar__toggle svg {
     .menu-list
     li:first-child {
     width: 80px;
-  }
-  .wrapper.arabic-lang
-    .main-header
-    .navbar
-    .wrapper_up_wrapper
-    .hh_wrapper
-    .screen-list {
-    right: 0;
-    left: -110px;
   }
 }

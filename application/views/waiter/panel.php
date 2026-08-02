@@ -131,15 +131,14 @@ $mode = APPLICATION_lcl;
                     <select tabindex="2" class="form-control select2 ir_w_100" name="language"
                             aria-label="Language" onchange="this.form.submit()">
                         <?php
-                        $dir = glob("application/language/*", GLOB_ONLYDIR);
+                        // HNH Phase 4.2A: only English and Indonesian are supported.
                         $language = $this->session->userdata('language');
-                        foreach ($dir as $value):
-                            $separete = explode("language/", $value);
+                        foreach (getAvailableLanguages() as $lang_key => $lang_label):
                         ?>
-                            <option value="<?php echo escape_output($separete[1])?>" <?php
-                                echo isset($language) && $language == $separete[1] ? 'selected' : '';
+                            <option value="<?php echo escape_output($lang_key)?>" <?php
+                                echo isset($language) && $language == $lang_key ? 'selected' : '';
                             ?>>
-                                <?php echo ucfirstcustom($separete[1])?>
+                                <?php echo escape_output($lang_label)?>
                             </option>
                         <?php endforeach; ?>
                     </select>
