@@ -1,0 +1,328 @@
+/* ============================================================
+   HNH PHASE 3.12 — DASHBOARD POLISH & UI CONSISTENCY
+   Loaded LAST in userHome.php so it layers over the legacy
+   system (AdminLTE + common.css + newDesign/style.css) and any
+   page-inline styles (specificity-scoped where needed).
+
+   Scope: the HNH redesign admin shell (.admin-navbar-redesign),
+   shared classes used by Dashboard / Company / Products & Services
+   / CRM / Settings. No layout/component positions are changed —
+   only surfaces, spacing, typography, colors and motion.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Design tokens (mirror of the approved HNH redesign)
+   ------------------------------------------------------------ */
+.admin-navbar-redesign {
+  --hnh-primary: #4F46E5;
+  --hnh-primary-strong: #4338CA;
+  --hnh-gradient: linear-gradient(135deg, #5B5CEB 0%, #4F46E5 45%, #6366F1 100%);
+  --hnh-border: #E2E8F0;
+  --hnh-border-soft: #EEF2FF;
+  --hnh-heading: #0F172A;
+  --hnh-muted: #64748B;
+  --hnh-body: #334155;
+  --hnh-canvas: #F8FAFC;
+  --hnh-card-shadow: 0 8px 24px -14px rgba(15, 23, 42, .12);
+  --hnh-card-hover-shadow: 0 14px 30px -14px rgba(79, 70, 229, .30);
+  --hnh-radius-card: 16px;
+  --hnh-radius-btn: 12px;
+}
+
+/* ------------------------------------------------------------
+   2. Content canvas — consistent SaaS light-gray surface
+   (Dashboard already used #F8FAFC; apply to every admin page)
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .wrapper .main-content-wrapper {
+  background-color: var(--hnh-canvas);
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------
+   3. Page header — consistent title scale & button alignment
+   (Company, Products & Services, CRM, Settings)
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .content-header {
+  padding: 2px 0 18px;
+}
+
+.admin-navbar-redesign .content-header .top-left-header {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--hnh-heading);
+  letter-spacing: -0.3px;
+  line-height: 1.4;
+}
+
+.admin-navbar-redesign .content-header .top-left-header span {
+  color: var(--hnh-heading);
+}
+
+.admin-navbar-redesign .content-header .row {
+  align-items: center;
+}
+
+/* ------------------------------------------------------------
+   4. Primary action button — theme-driven indigo gradient
+   (Add Lead, Add Product/Service, form submit, etc.)
+   Derived from --admin-nav-accent (= the white-label primary color)
+   so theming is preserved on every page.
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .bg-blue-btn {
+  background: linear-gradient(135deg, var(--admin-nav-accent) 0%, color-mix(in srgb, var(--admin-nav-accent) 82%, #0f172a) 100%) !important;
+  border: 0 !important;
+  border-radius: var(--hnh-radius-btn) !important;
+  padding: 9px 20px !important;
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--admin-nav-accent) 55%, transparent);
+}
+
+.admin-navbar-redesign .bg-blue-btn:hover,
+.admin-navbar-redesign .bg-blue-btn:focus {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--admin-nav-accent) 90%, #000) 0%, color-mix(in srgb, var(--admin-nav-accent) 74%, #000) 100%) !important;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--admin-nav-accent) 65%, transparent) !important;
+}
+
+/* ------------------------------------------------------------
+   5. Card containers — one surface language for every page
+   (.box-wrapper is the shared card on Company/Products/CRM/Settings)
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .wrapper .main-content-wrapper .box-wrapper {
+  padding: 18px;
+  border: 1px solid var(--hnh-border);
+  border-radius: var(--hnh-radius-card);
+  background-color: #ffffff;
+  box-shadow: var(--hnh-card-shadow);
+}
+
+.admin-navbar-redesign .box-wrapper .box-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hnh-heading);
+}
+
+/* Dashboard legacy boxes (.box.box-info) — bring onto the same card system */
+.admin-navbar-redesign .dashboard_content .box.box-info {
+  border: 1px solid var(--hnh-border) !important;
+  border-top: 1px solid var(--hnh-border) !important;
+  border-radius: var(--hnh-radius-card) !important;
+  background: #ffffff !important;
+  box-shadow: var(--hnh-card-shadow) !important;
+}
+
+.admin-navbar-redesign .dashboard_content .box-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px 0;
+  border-bottom: 0 !important;
+}
+
+.admin-navbar-redesign .dashboard_content .box-header svg {
+  width: 18px;
+  height: 18px;
+  color: var(--hnh-primary);
+}
+
+.admin-navbar-redesign .dashboard_content .box-header .box-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hnh-heading);
+}
+
+.admin-navbar-redesign .dashboard_content .box-body {
+  padding: 14px 20px 20px;
+}
+
+/* ------------------------------------------------------------
+   6. Stat cards — unified surface & icon tiles
+   (Dashboard vertical cards + CRM horizontal cards share the
+   same border-radius, shadow, icon tile and hover motion;
+   their approved layouts are untouched.)
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .dashboard_content .grid_view .enterprise-stat-card {
+  border-radius: 18px !important;
+  border-color: var(--hnh-border) !important;
+  box-shadow: var(--hnh-card-shadow) !important;
+  padding: 22px !important;
+}
+
+.admin-navbar-redesign .dashboard_content .grid_view .enterprise-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--hnh-card-hover-shadow) !important;
+  border-color: #C7D2FE !important;
+}
+
+.admin-navbar-redesign .dashboard_content .grid_view .card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+
+.admin-navbar-redesign .dashboard_content .grid_view .card-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.admin-navbar-redesign .dashboard_content .grid_view p {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hnh-muted);
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+.admin-navbar-redesign .dashboard_content .grid_view h5 {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--hnh-heading);
+}
+
+/* CRM stat cards (their inline <style> is overridden via specificity) */
+.admin-navbar-redesign .main-content-wrapper .enterprise-stat-card {
+  border-radius: var(--hnh-radius-card) !important;
+  border: 1px solid var(--hnh-border) !important;
+  box-shadow: var(--hnh-card-shadow) !important;
+  padding: 20px 18px !important;
+  gap: 14px;
+}
+
+.admin-navbar-redesign .main-content-wrapper .enterprise-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #C7D2FE !important;
+  box-shadow: var(--hnh-card-hover-shadow) !important;
+}
+
+.admin-navbar-redesign .main-content-wrapper .enterprise-stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+
+.admin-navbar-redesign .main-content-wrapper .enterprise-stat-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.admin-navbar-redesign .main-content-wrapper .enterprise-stat-label {
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+  color: var(--hnh-muted);
+}
+
+.admin-navbar-redesign .main-content-wrapper .enterprise-stat-value {
+  font-size: 24px;
+  color: var(--hnh-heading);
+}
+
+/* ------------------------------------------------------------
+   7. Tables — consistent header band, cells and hover
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .table-box table.table {
+  margin-top: 14px !important;
+}
+
+.admin-navbar-redesign .table-box table.table thead th {
+  padding: 13px 15px;
+  background: var(--hnh-canvas);
+  border-bottom: 1px solid var(--hnh-border);
+  color: var(--hnh-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.admin-navbar-redesign .table-box table.table tbody td {
+  padding: 12px 15px;
+  border-top-color: #F1F5F9;
+  color: var(--hnh-body);
+  font-size: 13.5px;
+  vertical-align: middle;
+}
+
+.admin-navbar-redesign .table-box table.table tbody tr:hover {
+  background: var(--hnh-canvas);
+}
+
+/* ------------------------------------------------------------
+   8. Forms — consistent labels, field height, focus ring
+   (Company profile & Settings; scoped to box-body so datatable
+   filter inputs keep their compact size)
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .box-wrapper .box-body .form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hnh-body);
+  margin-bottom: 6px;
+}
+
+.admin-navbar-redesign .box-wrapper .box-body .form-control {
+  border: 1px solid var(--hnh-border);
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 8px 14px;
+  background: #ffffff;
+  color: var(--hnh-heading);
+  font-size: 14px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.admin-navbar-redesign .box-wrapper .box-body .form-control:focus {
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+}
+
+.admin-navbar-redesign .wrapper .main-content-wrapper .box-wrapper .required_star,
+.admin-navbar-redesign .wrapper .main-content-wrapper .form-group .required_star {
+  color: #DC2626 !important;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------
+   9. Overflow safety (Task 6 — desktop 1366×768)
+   Grid never blows out of the sidebar-constrained viewport.
+   (No overflow-x on .content-wrapper: it would clip edge
+   dropdowns/popovers — tables are already inside
+   .table-responsive, and the grid is bounded via min-width.)
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .dashboard_content .grid_view {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------
+   10. HNH Phase 3.13 — Responsive fixes
+   Settings POS-config tables (select + ? tooltip) must never
+   exceed their column at tablet/small widths — force the table
+   to the container width and shrink the oversized fa-2x icon.
+   Base fallback (applies even without :has support) + the
+   :has-scoped fix for modern browsers.
+   ------------------------------------------------------------ */
+.admin-navbar-redesign .box-wrapper .box-body table {
+  max-width: 100%;
+}
+
+.admin-navbar-redesign .main-content-wrapper table:has(.tooltip_custom) {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+.admin-navbar-redesign .main-content-wrapper table:has(.tooltip_custom) td {
+  vertical-align: middle;
+}
+
+.admin-navbar-redesign .main-content-wrapper .tooltip_custom i.form_question {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Clear the only remaining flagged element (bootstrap .row negative
+   margins in the footer — ±2px, no scrollbar, but keeps the
+   responsive checklist 100% clean) */
+.admin-navbar-redesign .main-footer .row {
+  margin-left: 0;
+  margin-right: 0;
+}

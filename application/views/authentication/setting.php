@@ -2,6 +2,12 @@
 $base_color = '';
 $getCompanyInfo = getCompanyInfo();
 ?>
+<!-- HNH Phase 3.14: datetimepicker plugin was missing while setting.js calls
+     $.fn.datetimepicker on .customDatepicker_time inputs -> console error + dead
+     time picker. Loading the bundled plugin restores both. -->
+<link rel="stylesheet" href="<?php echo base_url(); ?>assets/bower_components/datetimepicker/css/bootstrap-datetimepicker.min.css">
+<script src="<?php echo base_url(); ?>assets/bower_components/datetimepicker/js/moment.min.js"></script>
+<script src="<?php echo base_url(); ?>assets/bower_components/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
 <script type="text/javascript" src="<?php echo base_url('frequent_changing/js/setting.js'); ?>"></script>
 
 <!-- Main content -->

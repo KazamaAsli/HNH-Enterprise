@@ -73,7 +73,9 @@
                 <div class="box-body">
                     <?php if (!empty($company_profile) && !empty($company_profile->company_name)): ?>
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <?php if (!empty($company_profile->logo)): ?>
+                            <?php // HNH Phase 3.14: only render the logo when the file exists
+                                  // (a stale DB filename caused a 404 console error on every dashboard load) ?>
+                            <?php if (!empty($company_profile->logo) && file_exists(FCPATH . 'images/' . $company_profile->logo)): ?>
                                 <img src="<?php echo base_url() ?>images/<?php echo escape_output($company_profile->logo); ?>" alt="<?php echo lang('company_logo'); ?>" class="enterprise-company-logo">
                             <?php endif; ?>
                         </div>

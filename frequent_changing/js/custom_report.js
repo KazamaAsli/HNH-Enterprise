@@ -1,5 +1,9 @@
 //pdf,print,export datatable
-let jqry = $.noConflict();
+// HNH Phase 3.14: was `$.noConflict()` which released the global `$` and broke every
+// later script (demo.js, menu.js, new_ui_design.js) once the duplicate jQuery
+// (jquery-3.3.1.js in footer_js) was removed. `jqry` is still the jQuery instance
+// and `$` stays functional for the whole app.
+let jqry = jQuery;
 jqry(document).ready(function () {
   "use strict";
 

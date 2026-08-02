@@ -86,7 +86,7 @@
                             <label><?php echo lang('logo'); ?></label>
                             <input type="hidden" name="logo_p" value="<?php echo escape_output($company_profile->logo ?? ''); ?>">
                             <input tabindex="6" type="file" id="logo" accept="image/*" name="logo" class="form-control">
-                            <?php if (!empty($company_profile->logo)): ?>
+                            <?php if (!empty($company_profile->logo) && file_exists(FCPATH . 'images/' . $company_profile->logo)): ?>
                                 <div class="company-logo-preview mt-2">
                                     <img src="<?php echo base_url() ?>images/<?php echo escape_output($company_profile->logo); ?>" alt="<?php echo lang('logo'); ?>">
                                 </div>
@@ -101,7 +101,7 @@
                             <label><?php echo lang('favicon'); ?></label>
                             <input type="hidden" name="favicon_p" value="<?php echo escape_output($company_profile->favicon ?? ''); ?>">
                             <input tabindex="7" type="file" id="favicon" accept="image/*" name="favicon" class="form-control">
-                            <?php if (!empty($company_profile->favicon)): ?>
+                            <?php if (!empty($company_profile->favicon) && file_exists(FCPATH . 'images/' . $company_profile->favicon)): ?>
                                 <div class="company-logo-preview mt-2">
                                     <img src="<?php echo base_url() ?>images/<?php echo escape_output($company_profile->favicon); ?>" alt="<?php echo lang('favicon'); ?>">
                                 </div>

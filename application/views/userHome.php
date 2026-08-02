@@ -18,7 +18,9 @@
         }else{
             $system_logo = base_url()."images/logo.png";
         }
-        if(isset($wl->favicon) && $wl->favicon){
+        // HNH Phase 3.14: only use the stored favicon when the file actually exists
+        // (a stale whitelabel filename caused a 404 console error on every page load)
+        if(isset($wl->favicon) && $wl->favicon && file_exists(FCPATH . 'images/' . $wl->favicon)){
             $favicon = base_url()."images/".$wl->favicon;
         }else{
             $favicon = base_url()."images/favicon.ico";
@@ -224,6 +226,8 @@
         .hnh-brand-version { font-size: 10px; font-weight: 500; color: #94a3b8; letter-spacing: 0.3px; }
     </style>        <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeSidebar.css?v=1.8">
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/listCreateAction.css?v=1.0">
+    <!-- HNH Phase 3.12: Dashboard polish & UI consistency (loaded last so it layers over legacy styles) -->
+    <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomePolish.css?v=1.0">
     
 <div class="loader"></div>
 <body class="hold-transition skin-blue admin-navbar-redesign<?php echo $is_dashboard ? ' admin-dashboard-view' : ''; ?>">
