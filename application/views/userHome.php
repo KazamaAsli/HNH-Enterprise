@@ -560,6 +560,10 @@
                             <ul class="treeview-menu">
                                 <li data-access="view-451" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url()?>Quotation/index">
                                         <?php echo lang('quotation'); ?></a></li>
+                                <li data-access="view-456" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url()?>SalesOrder/index">
+                                        <?php echo lang('sales_order'); ?></a></li>
+                                <li data-access="view-461" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url()?>SalesInvoice/index">
+                                        <?php echo lang('sales_invoice'); ?></a></li>
                             </ul>
                         </li>
 

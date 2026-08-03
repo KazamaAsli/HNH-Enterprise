@@ -29,7 +29,19 @@
             <div class="col-sm-12 col-md-8">
                 <h3 class="top-left-header"><?php echo lang('quotation_details'); ?> </h3>
             </div>
-            <div class="col-sm-12 col-md-4 d-flex gap-2">
+            <div class="col-sm-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                <?php if ($item->status === 'Approved' || $item->status === 'Converted'): ?>
+                    <?php echo form_open(base_url('SalesOrder/convert/' . $this->custom->encrypt_decrypt($item->id, 'encrypt')), array('class' => 'd-inline')); ?>
+                    <button type="submit" class="btn btn-success" id="convert-to-sales-order">
+                        <i data-feather="arrow-right-circle"></i>
+                        <?php echo $item->status === 'Converted' ? lang('view_sales_order') : lang('convert_to_sales_order'); ?>
+                    </button>
+                    <?php echo form_close(); ?>
+                <?php else: ?>
+                    <button type="button" class="btn btn-secondary" disabled title="<?php echo lang('quotation_must_be_approved'); ?>">
+                        <i data-feather="arrow-right-circle"></i> <?php echo lang('convert_to_sales_order'); ?>
+                    </button>
+                <?php endif; ?>
                 <a href="<?php echo base_url(); ?>Quotation/addEdit/<?php echo escape_output($this->custom->encrypt_decrypt($item->id, 'encrypt')); ?>" class="btn bg-blue-btn">
                     <i data-feather="edit"></i>
                     <?php echo lang('edit'); ?>
