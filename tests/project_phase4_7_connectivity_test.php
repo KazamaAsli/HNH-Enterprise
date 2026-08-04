@@ -102,9 +102,9 @@ expectTrue(strpos($milestoneController, "private \$access_controller = '480';") 
 expectTrue(strpos($taskController, "private \$access_controller = '484';") !== false, 'Task controller uses access 484');
 expectTrue(strpos($attachmentController, "private \$access_controller = '488';") !== false, 'Attachment controller uses access 488');
 expectTrue(strpos($attachmentController, "'download' => 'view'") !== false, 'Attachment download uses view permission');
-expectTrue(strpos($sidebar, 'data-access="view-476"') !== false, 'sidebar gates Project view on 476');
+expectTrue(strpos($sidebar, 'data-access="view-475"') !== false, 'sidebar gates Project view on 475');
 expectTrue(strpos($migration, "(491, '', 'view'") !== false, 'migration seeds attachment view 491');
-expectTrue(strpos($sidebar, 'data-access="add-477"') !== false, 'sidebar gates Add Project on 477');
+expectTrue(strpos($sidebar, 'data-access="add-475"') !== false, 'sidebar gates Add Project on 475');
 expectTrue(strpos($migration, "VALUES (18, 'project'") !== false, 'migration registers main module 18');
 
 // ---- Language keys used by module exist in EN and ID ----

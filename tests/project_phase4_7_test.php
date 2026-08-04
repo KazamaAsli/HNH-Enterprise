@@ -117,7 +117,7 @@ expectTrue(strpos($details, 'Project_attachment/download') !== false && strpos($
 expectTrue(strpos($details, '$timeline') !== false && strpos($details, '$milestones') !== false && strpos($details, '$tasks') !== false && strpos($details, '$attachments') !== false, 'details receive milestones/tasks/attachments/timeline');
 expectTrue(strpos($details, 'budget_remaining') !== false, 'details show remaining budget');
 expectTrue(strpos($soDetails, 'Project/convertFromSalesOrder') !== false && strpos($soDetails, 'create_project') !== false, 'Sales Order details contain Create Project action');
-expectTrue(strpos($sidebar, 'data-access="view-476"') !== false && strpos($sidebar, 'Project/index') !== false, 'sidebar contains Project menu child');
+expectTrue(strpos($sidebar, 'data-access="view-475"') !== false && strpos($sidebar, 'Project/index') !== false, 'sidebar contains Project menu child');
 
 // ---- Translation keys (both languages) ----
 foreach (array('project', 'projects', 'add_project', 'milestone', 'tasks', 'progress', 'budget', 'spent', 'attachments', 'timeline', 'project_number', 'project_name', 'project_details', 'milestone_name', 'add_milestone', 'edit_milestone', 'task_name', 'add_task', 'edit_task', 'upload_attachment', 'change_project_status', 'project_conversion_success', 'create_project', 'select_project') as $key) {

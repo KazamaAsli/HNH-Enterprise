@@ -16,3 +16,4 @@ Desktop.ini
 cache/
 tmp/
 temp/
+.tmp-*/
