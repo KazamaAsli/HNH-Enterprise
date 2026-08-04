@@ -1,13 +1,6 @@
 <?php
 $white_label_theme_source = isset($white_label) ? $white_label : (isset($wl) ? $wl : null);
 $white_label_theme = getWhiteLabelThemeColors($white_label_theme_source);
-$pos_font_size = 16;
-if (is_object($white_label_theme_source) && isset($white_label_theme_source->pos_font_size)) {
-    $pos_font_size = (int) $white_label_theme_source->pos_font_size;
-} elseif (is_array($white_label_theme_source) && isset($white_label_theme_source['pos_font_size'])) {
-    $pos_font_size = (int) $white_label_theme_source['pos_font_size'];
-}
-$pos_font_size = max(12, min(24, $pos_font_size));
 ?>
 <link rel="stylesheet" href="<?php echo base_url(); ?>assets/plugins/local/google_font.css">
 <link rel="stylesheet" href="<?php echo base_url(); ?>assets/css/app-typography.css?v=1.0">
@@ -27,23 +20,6 @@ $pos_font_size = max(12, min(24, $pos_font_size));
         --admin-nav-accent: var(--app-primary);
         --admin-nav-accent-soft: var(--app-primary-alpha-10);
         --primary-color: var(--app-primary);
-        --pos-base-font-size: <?php echo (int) $pos_font_size; ?>px;
-    }
-
-    body.pos-redesign {
-        --pos-primary: var(--app-primary);
-        --pos-primary-strong: var(--app-primary-strong);
-        --pos-primary-soft: var(--app-primary-soft);
-        --pos-primary-border: var(--app-primary-border);
-        font-size: var(--pos-base-font-size);
-    }
-
-    body.pos-redesign button,
-    body.pos-redesign input,
-    body.pos-redesign select,
-    body.pos-redesign textarea,
-    body.pos-redesign .item_name {
-        font-size: var(--pos-base-font-size);
     }
 </style>
 <script>

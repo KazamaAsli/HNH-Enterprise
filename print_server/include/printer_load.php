@@ -6,62 +6,6 @@ use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
 use Mike42\Escpos\PrintConnectors\NetworkPrintConnector;
 
 
-function print_kitchen_printers($data_arr) {
-    //load printer
-    $data_arr = (object) $data_arr;
-    foreach ($data_arr as $data){
-        if($data->type){
-            if ($data->type == 'network') {
-                $connector = new NetworkPrintConnector($data->printer_ip_address, $data->printer_port);
-            } elseif ($data->type == 'linux') {
-                $connector = new FilePrintConnector($data->path);
-            } else {
-                $connector = new WindowsPrintConnector($data->path);
-            }
-            $profile = CapabilityProfile::load($data->profile_);
-            $printer = new Printer($connector, $profile);
-
-
-            //start printing
-            $printer->setJustification(Printer::JUSTIFY_CENTER);
-            $printer->setEmphasis(true);
-            $printer->setTextSize(2, 2);
-            $printer->text(printText($data->store_name,$data->characters_per_line)."\n");
-            $printer->setEmphasis(false);
-            $printer->setTextSize(1, 1);
-
-            $printer->setJustification(Printer::JUSTIFY_CENTER);
-            $printer->setEmphasis(true);
-            $printer->text($data->lang_order_type.": ".($data->sale_type)."\n");
-            $printer->text($data->lang_Invoice_No.": ".$data->sale_no_p."\n");
-            $printer->feed();
-            $printer->setEmphasis(false);
-
-            $printer->setJustification(Printer::JUSTIFY_LEFT);
-            $printer->text($data->lang_date.": ".($data->date)." ".($data->time_inv)."\n");
-            $printer->text($data->lang_Sales_Associate.": ".($data->sales_associate)."\n");
-            $printer->text($data->lang_customer.": ".($data->customer_name)."\n");
-            if($data->customer_address!=NULL  && $data->customer_address!=""){
-                $printer->text($data->lang_address.": ".$data->lang_address."\n");
-            }
-
-            if($data->waiter_name!=''){
-                $printer->text($data->lang_waiter.": ".$data->waiter_name."\n");
-            }
-
-            if($data->customer_table){
-                $printer->text($data->lang_table.": ".$data->customer_table."\n");
-            }
-
-            $printer->text($data->items);
-            $printer->text(drawLine($data->characters_per_line));
-
-            $printer->cut();
-            $printer->close();
-        }
-        //end printing
-    }
-}
 function print_receipt($data) {
     //load printer
     if ($data->type == 'network') {
@@ -104,10 +48,6 @@ function print_receipt($data) {
     if($data->gst_number!=NULL  && $data->gst_number!=""){
         $printer->text("GST Number: ".$data->gst_number."\n");
     }
-    if($data->waiter_name!=''){
-        $printer->text("Waiter: ".$data->waiter_name."\n");
-    }
-
     if($data->customer_table){
         $printer->text("Table: ".$data->customer_table."\n");
     }
@@ -174,10 +114,6 @@ function print_receipt_bill($data) {
     if($data->gst_number!=NULL  && $data->gst_number!=""){
         $printer->text("GST Number: ".$data->gst_number."\n");
     }
-    if($data->waiter_name!=''){
-        $printer->text("Waiter: ".$data->waiter_name."\n");
-    }
-
     if($data->customer_table){
         $printer->text("Table: ".$data->customer_table."\n");
     }

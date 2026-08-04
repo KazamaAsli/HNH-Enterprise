@@ -25,7 +25,6 @@ class Report extends Cl_Controller {
         $this->load->model('Common_model');
         $this->load->model('Report_model');
         $this->load->model('Inventory_model');
-        $this->load->model('Sale_model');
         $this->load->library('form_validation');
         $this->Common_model->setDefaultTimezone();
 
@@ -121,9 +120,6 @@ class Report extends Cl_Controller {
                 $function = "view";
             }elseif($segment_2=="productionReport"){
                 $controller = "337";
-                $function = "view";
-            }elseif($segment_2=="kitchenPerformanceReport"){
-                $controller = "362";
                 $function = "view";
             }else{
                 $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
@@ -318,7 +314,7 @@ class Report extends Cl_Controller {
         $company_id = $this->session->userdata('company_id');
         $data['ingredient_categories'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_ingredient_categories");
         $data['ingredients'] = $this->Report_model->getInventory($category_id, $ingredient_id, $food_id,$outlet_id);
-        $data['foodMenus'] = $this->Sale_model->getAllFoodMenus();
+        $data['foodMenus'] = $this->Common_model->getAllFoodMenus();
         $data['inventory'] = $this->Report_model->getInventory($category_id, $ingredient_id, $food_id,$outlet_id);
 
         $data['main_content'] = $this->load->view('report/inventoryReport', $data, TRUE);
@@ -1161,24 +1157,6 @@ class Report extends Cl_Controller {
      * @return void
      * @param no
      */
-    public function kitchenPerformanceReport() {
-        $data = array();
-        $company_id = $this->session->userdata('company_id');
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            $outlet_id  = isset($_POST['outlet_id']) && $_POST['outlet_id']?$_POST['outlet_id']:'';
-            if(!$outlet_id){
-                $outlet_id = $this->session->userdata('outlet_id');
-            }
-            $data['outlet_id'] = $outlet_id;
-            $start_date =htmlspecialcharscustom($this->input->post($this->security->xss_clean('startDate')));
-            $end_date =htmlspecialcharscustom($this->input->post($this->security->xss_clean('endDate')));
-            $data['start_date'] = $start_date;
-            $data['end_date'] = $end_date;
-            $data['kitchenPerformanceReport'] = $this->Report_model->kitchenPerformanceReport($start_date, $end_date,$outlet_id);
-        }
-        $data['main_content'] = $this->load->view('report/kitchenPerformanceReport', $data, TRUE);
-        $this->load->view('userHome', $data);
-    }
       /**
      * supplier Due Report
      * @access public

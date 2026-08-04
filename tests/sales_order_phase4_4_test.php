@@ -33,7 +33,7 @@ $list = source($root, 'application/views/sales_order/list.php');
 $form = source($root, 'application/views/sales_order/add_edit.php');
 $details = source($root, 'application/views/sales_order/details.php');
 $quotationDetails = source($root, 'application/views/quotation/details.php');
-$sidebar = source($root, 'application/views/userHome.php');
+$sidebar = source($root, 'application/views/partials/erp_sidebar.php');
 $migration = source($root, 'install/sales_order_phase4_4_migration.sql');
 $freshSchema = source($root, 'install/database.sql');
 $installerSchema = source($root, 'install/includes/database.sql');
@@ -84,4 +84,3 @@ expectTrue(strpos($english, "\$lang['sales_order']") !== false && strpos($indone
 
 echo PHP_EOL . "Assertions: " . ($passed + $failed) . ", passed: {$passed}, failed: {$failed}" . PHP_EOL;
 exit($failed === 0 ? 0 : 1);
-

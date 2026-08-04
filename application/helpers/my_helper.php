@@ -2026,21 +2026,6 @@
 
         return $outlet_names;
     }
-    function getKitchens($kitchens){
-        $CI = & get_instance();
-        $outlet_info1 = $CI->db->query("SELECT * FROM tbl_kitchens WHERE FIND_IN_SET(`id`, '$kitchens') AND del_status='Live'")->result();
-        $outlet_names = '';
-        if($outlet_info1){
-            foreach ($outlet_info1 as $key=>$name){
-                $outlet_names.= $name->name;
-                if($key < (sizeof($outlet_info1) -1)){
-                    $outlet_names.=", ";
-                }
-            }
-        }
-
-        return $outlet_names;
-    }
     /**
      * get Outlet Name By Id
      * @access public
@@ -2125,23 +2110,6 @@
         $CI = & get_instance(); 
         $data = $CI->db->query("SELECT * FROM tbl_users where `company_id`='$company_id' AND `role`='Admin' AND del_status='Live'")->row();
         return isset($data->id) && $data->id?$data->id:'';
-    }
-    function getKitchenNameAndIdByOutletId($outlet_id,$cat_id) {
-        $CI = & get_instance();
-        $CI->db->select('tbl_kitchens.id as kitchen_id, tbl_kitchens.name as kitchen_name');
-        $CI->db->from('tbl_kitchen_categories');
-        $CI->db->join('tbl_kitchens', 'tbl_kitchens.id = tbl_kitchen_categories.kitchen_id', 'left');
-        $CI->db->where('tbl_kitchen_categories.outlet_id', $outlet_id);
-        $CI->db->where('tbl_kitchen_categories.cat_id', $cat_id);
-        $CI->db->where('tbl_kitchen_categories.del_status', 'Live');
-            $query_result = $CI->db->get();
-        $row = $query_result->row();
-
-        if($row){
-        return [$row->kitchen_id,$row->kitchen_name];
-        }else{
-            return ['',''];
-        }
     }
     function getTodayPromoDetailsByOutletId($outlet_id) {
         $CI = & get_instance();
@@ -3786,8 +3754,7 @@
     /**
      * HNH Phase 4.2A: only English and Indonesian are supported app-wide.
      * All other language packs were removed. Single source of truth for the
-     * language list used by checkAvailableLang() and every language dropdown
-     * (admin, frontend, POS, kitchen, waiter).
+     * language list used by checkAvailableLang() and every ERP language dropdown.
      * @access public
      * @return array
      * @param bool (include flag emojis for display)
@@ -3917,24 +3884,6 @@
         $total_usage = (isset($used_loyalty_point->used_loyalty_point) && $used_loyalty_point->used_loyalty_point?$used_loyalty_point->used_loyalty_point:0);
         return [(int)$total_usage, (int)$total_point];
 
-    }
-    function getKitchenNameAndId($cat_id) {
-        $CI = & get_instance();
-        $outlet_id = $CI->session->userdata('outlet_id');
-        $CI->db->select('tbl_kitchens.id as kitchen_id, tbl_kitchens.name as kitchen_name');
-        $CI->db->from('tbl_kitchen_categories');
-        $CI->db->join('tbl_kitchens', 'tbl_kitchens.id = tbl_kitchen_categories.kitchen_id', 'left');
-        $CI->db->where('tbl_kitchen_categories.outlet_id', $outlet_id);
-        $CI->db->where('tbl_kitchen_categories.cat_id', $cat_id);
-        $CI->db->where('tbl_kitchen_categories.del_status', 'Live');
-            $query_result = $CI->db->get();
-        $row = $query_result->row();
-
-        if($row){
-        return [$row->kitchen_id,$row->kitchen_name];
-        }else{
-            return ['',''];
-        }
     }
     
     function getAllOutletsForSaas() {
@@ -4672,14 +4621,6 @@
         $result = $query_result->result();
         return($result);
     }
-    function getOpeningDateTime(){
-        $CI = & get_instance();
-        $user_id = $CI->session->userdata('user_id');
-        $outlet_id = $CI->session->userdata('outlet_id');
-        $date = date('Y-m-d');
-        $getOpeningDateTime = $CI->Sale_model->getOpeningDateTime($user_id,$outlet_id,$date);
-        return isset($getOpeningDateTime->opening_date_time) && $getOpeningDateTime->opening_date_time?$getOpeningDateTime->opening_date_time:'';
-    }
 
     function pr($arr){
         print("<pre>");
@@ -4733,14 +4674,6 @@
         }
         return true;
     }
-    function getPOSChecker($controller, $function) {
-        //start check access function
-        if(!checkAccess($controller,$function)){
-            return false;
-        }else{
-            return true;
-        }
-    }
     /**
      * check access module
      * @return boolean
@@ -4776,24 +4709,6 @@
 
         }
     }
-    if (!function_exists('checkAccessWaiter')) {
-        function checkAccessWaiter($controller, $function,$id){
-            $CI = & get_instance();
-            $CI->db->select("*");
-            $CI->db->from('tbl_role_access');
-            $CI->db->where("access_parent_id", $controller);
-            $CI->db->where("access_child_id", $function);
-            $CI->db->where("role_id", $id);
-            $CI->db->where("del_status", "Live");
-            $data =  $CI->db->get()->row();
-            if(isset($data) && $data){
-                return true;
-            }else{
-                return false;
-            }
-        }
-    }
-
     function setIngredients($id,$data) {
         $CI = & get_instance();
         $CI->db->select('*');
@@ -5595,375 +5510,6 @@
 
         return json_encode($existingCart, JSON_PRETTY_PRINT);
     }
-    /**
- * Merge multiple POS order JSON arrays into one
- * First JSON is treated as master
- */
-// function merge_multiple_pos_orders(array $orders): array
-// {
-   
-//     if (count($orders) < 2) {
-//         return $orders[0] ?? [];
-//     }
-    
-//     // numeric safe adder
-//     $add = function ($a, $b) {
-//         return number_format((float)$a + (float)$b, 2, '.', '');
-//     };
-
-//     // take first order as base
-//     $merged = array_shift($orders);
-//     $merged['is_merge'] = '1';
-    
-//     foreach ($orders as $order) {
-
-//         /* ----------------------------
-//            SALE NO (comma separated)
-//         ----------------------------- */
-//         $merged['sale_no'] .= ',' . $order['sale_no'];
-
-//         /* ----------------------------
-//            ITEMS + ITEM VAT
-//         ----------------------------- */
-//         $itemsMap = [];
-
-//         // index existing items
-//         foreach ($merged['items'] as $item) {
-//             $key = (string)$item['food_menu_id'];
-
-//             $vatMap = [];
-//             foreach ($item['item_vat'] ?? [] as $vat) {
-//                 $vatKey = $vat['tax_field_name'] ?? $vat['tax_field_type'];
-//                 $vatMap[$vatKey] = $vat;
-//             }
-//             $item['item_vat'] = $vatMap;
-//             $itemsMap[$key] = $item;
-//         }
-
-//         // merge new items
-//         foreach ($order['items'] as $item) {
-//             $key = (string)$item['food_menu_id'];
-
-//             if (!isset($itemsMap[$key])) {
-//                 $vatMap = [];
-//                 foreach ($item['item_vat'] ?? [] as $vat) {
-//                     $vatKey = $vat['tax_field_name'] ?? $vat['tax_field_type'];
-//                     $vatMap[$vatKey] = $vat;
-//                 }
-//                 $item['item_vat'] = $vatMap;
-//                 $itemsMap[$key] = $item;
-//                 continue;
-//             }
-
-//             $itemsMap[$key]['qty'] += (int)$item['qty'];
-
-//             $itemsMap[$key]['menu_price_with_discount'] =
-//                 $add($itemsMap[$key]['menu_price_with_discount'], $item['menu_price_with_discount']);
-
-//             $itemsMap[$key]['menu_price_without_discount'] =
-//                 $add($itemsMap[$key]['menu_price_without_discount'], $item['menu_price_without_discount']);
-
-//             $itemsMap[$key]['item_discount_amount'] =
-//                 $add($itemsMap[$key]['item_discount_amount'], $item['item_discount_amount']);
-
-//                 foreach ($item['item_vat'] ?? [] as $vat) {
-
-//                     $vatKey = $vat['tax_field_name'] ?? $vat['tax_field_type'];
-                
-//                     // normalize amount field
-//                     $vatAmount =
-//                         $vat['item_vat_amount_for_all_quantity']
-//                         ?? $vat['tax_field_amount']
-//                         ?? 0;
-                
-//                     if (isset($itemsMap[$key]['item_vat'][$vatKey])) {
-                
-//                         $existingAmount =
-//                             $itemsMap[$key]['item_vat'][$vatKey]['item_vat_amount_for_all_quantity']
-//                             ?? $itemsMap[$key]['item_vat'][$vatKey]['tax_field_amount']
-//                             ?? 0;
-                
-//                         // update BOTH fields safely
-//                         $itemsMap[$key]['item_vat'][$vatKey]['item_vat_amount_for_all_quantity'] =
-//                             $add($existingAmount, $vatAmount);
-                
-//                     } else {
-//                         // normalize structure for consistency
-//                         $vat['item_vat_amount_for_all_quantity'] = $vatAmount;
-//                         $itemsMap[$key]['item_vat'][$vatKey] = $vat;
-//                     }
-//                 }
-                
-//         }
-
-//         foreach ($itemsMap as &$item) {
-//             $item['item_vat'] = array_values($item['item_vat']);
-//         }
-
-//         $merged['items'] = array_values($itemsMap);
-
-//         /* ----------------------------
-//            SALE VAT OBJECTS
-//         ----------------------------- */
-//         $saleVatMap = [];
-
-//         foreach ($merged['sale_vat_objects'] ?? [] as $vat) {
-//             $saleVatMap[$vat['tax_field_type']] = $vat;
-//         }
-
-//         foreach ($order['sale_vat_objects'] ?? [] as $vat) {
-//             $key = $vat['tax_field_type'];
-
-//             if (isset($saleVatMap[$key])) {
-//                 $saleVatMap[$key]['tax_field_amount'] =
-//                     $add($saleVatMap[$key]['tax_field_amount'], $vat['tax_field_amount']);
-//             } else {
-//                 $saleVatMap[$key] = $vat;
-//             }
-//         }
-
-//         $merged['sale_vat_objects'] = array_values($saleVatMap);
-
-//         /* ----------------------------
-//            ORDER LEVEL TOTALS
-//         ----------------------------- */
-//         $numericFields = [
-//             'sub_total',
-//             'total_vat',
-//             'total_payable',
-//             'paid_amount',
-//             'due_amount',
-//             'total_discount_amount',
-//             'sub_total_discount_amount',
-//             'total_item_discount_amount',
-//             'delivery_charge',
-//             'tips_amount',
-//             'rounding_amount_hidden',
-//             'previous_due_tmp'
-//         ];
-
-//         foreach ($numericFields as $field) {
-//             if (isset($merged[$field], $order[$field])) {
-//                 $merged[$field] = $add($merged[$field], $order[$field]);
-//             }
-//         }
-
-//         $merged['total_items_in_cart'] =
-//             (int)$merged['total_items_in_cart'] + (int)$order['total_items_in_cart'];
-
-//         $merged['total_items_in_cart_qty'] =
-//             (int)$merged['total_items_in_cart_qty'] + (int)$order['total_items_in_cart_qty'];
-//     }
-
-//     // force common data from first order
-//     foreach (['customer_id', 'customer_name', 'order_type', 'order_status'] as $field) {
-//         $merged[$field] = $merged[$field];
-//     }
-
-//     return $merged;
-// }
-
-function merge_multiple_pos_orders(array $orders): array
-{
-    if (count($orders) < 2) {
-        return $orders[0] ?? [];
-    }
-
-    // numeric safe adder
-    $add = function ($a, $b) {
-        return number_format((float)$a + (float)$b, 2, '.', '');
-    };
-
-    // take first order as base
-    $merged = array_shift($orders);
-    $merged['is_merge'] = '1';
-
-    foreach ($orders as $order) {
-
-        /* ----------------------------
-           SALE NO (comma separated)
-        ----------------------------- */
-        $merged['sale_no'] .= ',' . $order['sale_no'];
-
-        /* ----------------------------
-           ITEMS + ITEM VAT + MODIFIERS
-        ----------------------------- */
-        $itemsMap = [];
-
-        // index existing items
-        foreach ($merged['items'] as $item) {
-            $key = (string)$item['food_menu_id'];
-
-            // index item VAT
-            $vatMap = [];
-            foreach ($item['item_vat'] ?? [] as $vat) {
-                $vatKey = $vat['tax_field_name'] ?? $vat['tax_field_type'];
-                $vatMap[$vatKey] = $vat;
-            }
-            $item['item_vat'] = $vatMap;
-
-            $itemsMap[$key] = $item;
-        }
-
-        // merge incoming items
-        foreach ($order['items'] as $item) {
-            $key = (string)$item['food_menu_id'];
-
-            /* -------- NEW ITEM -------- */
-            if (!isset($itemsMap[$key])) {
-
-                $vatMap = [];
-                foreach ($item['item_vat'] ?? [] as $vat) {
-                    $vatKey = $vat['tax_field_name'] ?? $vat['tax_field_type'];
-                    $vatMap[$vatKey] = $vat;
-                }
-                $item['item_vat'] = $vatMap;
-
-                $itemsMap[$key] = $item;
-                continue;
-            }
-
-            /* -------- EXISTING ITEM -------- */
-
-            // qty
-            $itemsMap[$key]['qty'] += (int)$item['qty'];
-
-            // prices
-            $itemsMap[$key]['menu_price_with_discount'] =
-                $add($itemsMap[$key]['menu_price_with_discount'], $item['menu_price_with_discount']);
-
-            $itemsMap[$key]['menu_price_without_discount'] =
-                $add($itemsMap[$key]['menu_price_without_discount'], $item['menu_price_without_discount']);
-
-            $itemsMap[$key]['item_discount_amount'] =
-                $add($itemsMap[$key]['item_discount_amount'], $item['item_discount_amount']);
-
-            /* -------- ITEM VAT -------- */
-            foreach ($item['item_vat'] ?? [] as $vat) {
-
-                $vatKey = $vat['tax_field_name'] ?? $vat['tax_field_type'];
-
-                $vatAmount =
-                    $vat['item_vat_amount_for_all_quantity']
-                    ?? $vat['tax_field_amount']
-                    ?? 0;
-
-                if (isset($itemsMap[$key]['item_vat'][$vatKey])) {
-
-                    $existingAmount =
-                        $itemsMap[$key]['item_vat'][$vatKey]['item_vat_amount_for_all_quantity']
-                        ?? $itemsMap[$key]['item_vat'][$vatKey]['tax_field_amount']
-                        ?? 0;
-
-                    $itemsMap[$key]['item_vat'][$vatKey]['item_vat_amount_for_all_quantity'] =
-                        $add($existingAmount, $vatAmount);
-
-                } else {
-                    $vat['item_vat_amount_for_all_quantity'] = $vatAmount;
-                    $itemsMap[$key]['item_vat'][$vatKey] = $vat;
-                }
-            }
-
-            /* -------- MODIFIERS (STRING BASED) -------- */
-            $existingModifierIds   = array_filter(explode(',', $itemsMap[$key]['modifiers_id'] ?? ''));
-            $existingModifierNames = array_filter(explode(',', $itemsMap[$key]['modifiers_name'] ?? ''));
-            $existingModifierPrice = array_filter(explode(',', $itemsMap[$key]['modifiers_price'] ?? ''));
-
-            $existingModifiers = [];
-
-            foreach ($existingModifierIds as $idx => $modId) {
-                $existingModifiers[$modId] = [
-                    'name'  => $existingModifierNames[$idx] ?? '',
-                    'price' => $existingModifierPrice[$idx] ?? ''
-                ];
-            }
-
-            $newModifierIds   = array_filter(explode(',', $item['modifiers_id'] ?? ''));
-            $newModifierNames = array_filter(explode(',', $item['modifiers_name'] ?? ''));
-            $newModifierPrice = array_filter(explode(',', $item['modifiers_price'] ?? ''));
-
-            foreach ($newModifierIds as $idx => $modId) {
-                if (!isset($existingModifiers[$modId])) {
-                    $existingModifiers[$modId] = [
-                        'name'  => $newModifierNames[$idx] ?? '',
-                        'price' => $newModifierPrice[$idx] ?? ''
-                    ];
-                }
-            }
-
-            $itemsMap[$key]['modifiers_id']    = implode(',', array_keys($existingModifiers));
-            $itemsMap[$key]['modifiers_name']  = implode(',', array_column($existingModifiers, 'name'));
-            $itemsMap[$key]['modifiers_price'] = implode(',', array_column($existingModifiers, 'price'));
-        }
-
-        // normalize item_vat back to array
-        foreach ($itemsMap as &$item) {
-            $item['item_vat'] = array_values($item['item_vat']);
-        }
-
-        $merged['items'] = array_values($itemsMap);
-
-        /* ----------------------------
-           SALE VAT OBJECTS
-        ----------------------------- */
-        $saleVatMap = [];
-
-        foreach ($merged['sale_vat_objects'] ?? [] as $vat) {
-            $saleVatMap[$vat['tax_field_type']] = $vat;
-        }
-
-        foreach ($order['sale_vat_objects'] ?? [] as $vat) {
-            $key = $vat['tax_field_type'];
-
-            if (isset($saleVatMap[$key])) {
-                $saleVatMap[$key]['tax_field_amount'] =
-                    $add($saleVatMap[$key]['tax_field_amount'], $vat['tax_field_amount']);
-            } else {
-                $saleVatMap[$key] = $vat;
-            }
-        }
-
-        $merged['sale_vat_objects'] = array_values($saleVatMap);
-
-        /* ----------------------------
-           ORDER LEVEL TOTALS
-        ----------------------------- */
-        $numericFields = [
-            'sub_total',
-            'total_vat',
-            'total_payable',
-            'paid_amount',
-            'due_amount',
-            'total_discount_amount',
-            'sub_total_discount_amount',
-            'total_item_discount_amount',
-            'delivery_charge',
-            'tips_amount',
-            'rounding_amount_hidden',
-            'previous_due_tmp'
-        ];
-
-        foreach ($numericFields as $field) {
-            if (isset($merged[$field], $order[$field])) {
-                $merged[$field] = $add($merged[$field], $order[$field]);
-            }
-        }
-
-        $merged['total_items_in_cart'] =
-            (int)$merged['total_items_in_cart'] + (int)$order['total_items_in_cart'];
-
-        $merged['total_items_in_cart_qty'] =
-            (int)$merged['total_items_in_cart_qty'] + (int)$order['total_items_in_cart_qty'];
-    }
-
-    // force common data from first order
-    foreach (['customer_id', 'customer_name', 'order_type', 'order_status'] as $field) {
-        $merged[$field] = $merged[$field];
-    }
-
-    return $merged;
-}
-
     function getSelectedModifiersByModiersIds($modifier_ids){
         if($modifier_ids){  
             $CI = & get_instance();

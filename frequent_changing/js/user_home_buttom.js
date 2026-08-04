@@ -65,62 +65,6 @@ left_menu_height_should_be = (parseFloat(left_menu_height_should_be) - parseFloa
 base_url= $("#base_url_").val();
 let csrf_name_= $("#csrf_name_").val();
 let csrf_value_= $("#csrf_value_").val();
-let not_closed_yet= $("#not_closed_yet").val();
-let opening_balance= $("#opening_balance").val();
-let customer_due_receive= $("#customer_due_receive").val();
-let paid_amount= $("#paid_amount").val();
-let in_ = $("#in_").val();
-let cash= $("#cash").val();
-let paypal= $("#paypal").val();
-let sale= $("#sale").val();
-let card= $("#card").val();
-let register_not_open= $("#register_not_open").val();
-let currency = '';
-
-$.ajax({
-    url: base_url+"Register/checkRegisterAjax",
-    method: "POST",
-    data: {
-        csrf_name_: csrf_value_
-    },
-    success: function(response) {
-        if (response == '2') {
-            $('#close_register_button').css('display', 'none');
-        } else {
-            $('#close_register_button').css('display', 'block');
-
-        }
-    },
-    error: function() {
-        alert("error");
-    }
-});
-
-$('#register_close').on('click', function() {
-    let r = confirm("Are you sure to close register?");
-
-    if (r == true) {
-        $.ajax({
-            url: base_url+"Sale/closeRegister",
-            method: "POST",
-            data: {
-                csrf_name_: csrf_value_
-            },
-            success: function(response) {
-                swal({
-                    title: 'Alert',
-                    text: 'Register closed successfully!!',
-                    confirmButtonColor: '#b6d6f6'
-                });
-                $('#close_register_button').hide();
-
-            },
-            error: function() {
-                alert("error");
-            }
-        });
-    }
-});
 
 function IsJsonString(str) {
     try {

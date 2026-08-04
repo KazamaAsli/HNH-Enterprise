@@ -31,7 +31,7 @@ $list = invoiceSource($root, 'application/views/sales_invoice/list.php');
 $add = invoiceSource($root, 'application/views/sales_invoice/add.php');
 $details = invoiceSource($root, 'application/views/sales_invoice/details.php');
 $print = invoiceSource($root, 'application/views/sales_invoice/print.php');
-$sidebar = invoiceSource($root, 'application/views/userHome.php');
+$sidebar = invoiceSource($root, 'application/views/partials/erp_sidebar.php');
 $migration = invoiceSource($root, 'install/sales_invoice_phase4_5_migration.sql');
 $freshSchema = invoiceSource($root, 'install/database.sql');
 $installerSchema = invoiceSource($root, 'install/includes/database.sql');
@@ -73,7 +73,7 @@ invoiceExpect(strpos($model, "'balance_due' => 0") !== false, 'cancelled invoice
 
 invoiceExpect(strpos($controller, "private \$access_controller = '461'") !== false, 'controller uses Sales Invoice permission scope');
 invoiceExpect(strpos($controller, "strtolower(\$this->input->method()) !== 'post'") !== false, 'issue and cancel actions require POST');
-invoiceExpect(strpos($controller, 'validateDates') !== false && strpos($controller, 'isValidDate') !== false, 'invoice and due dates are validated');
+invoiceExpect(strpos($controller, 'validateDates') !== false && strpos($controller, 'isValidIsoDate') !== false, 'invoice and due dates are validated');
 invoiceExpect(strpos($controller, 'getSalesInvoiceBySalesOrderId') !== false, 'duplicate invoice redirects to the existing record');
 
 foreach (array('search', 'customer_id', 'status', 'date_from', 'date_to') as $field) {

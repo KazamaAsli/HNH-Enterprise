@@ -12,8 +12,6 @@ if($object){
 
     if($print_type=="Bill"){
        print_receipt_bill($object);
-    }else if($print_type=="KOT"){
-       print_kitchen_printers($object);
     }else if($print_type=="Invoice"){
        print_receipt($object);
     }

@@ -1316,3 +1316,85 @@ table.dataTable tbody tr.even:hover {
     padding-left: 15px !important;
 }
 
+/* Shared Sales Order / Sales Invoice presentation */
+.sales-document-header-actions,
+.sales-document-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  justify-content: flex-end;
+}
+.sales-document-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: .35rem .65rem;
+  border-radius: 999px;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sales-document-badge.bg-warning {
+  color: #212529;
+}
+.sales-document-actions {
+  gap: .25rem;
+}
+.sales-document-actions .btn {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border-radius: 6px;
+}
+.sales-document-actions .btn i,
+.sales-document-actions .btn svg {
+  width: 15px;
+  height: 15px;
+}
+.sales-document-empty {
+  padding: 2.75rem 1rem !important;
+  color: #64748b;
+}
+.sales-document-empty svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto .75rem;
+  color: #94a3b8;
+}
+.sales-document-empty strong,
+.sales-document-empty span {
+  display: block;
+}
+.sales-document-empty strong {
+  margin-bottom: .25rem;
+  color: #334155;
+  font-size: .95rem;
+}
+.sales-document-empty span {
+  font-size: .82rem;
+}
+.sales-document-summary td {
+  padding: .55rem .5rem;
+}
+.sales-document-summary .sales-document-grand-total td {
+  border-top: 2px solid #e2e8f0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+[data-sales-document-form][aria-busy="true"] {
+  cursor: wait;
+}
+@media (max-width: 767.98px) {
+  .sales-document-header-actions {
+    justify-content: flex-start !important;
+    margin-top: .75rem;
+  }
+}

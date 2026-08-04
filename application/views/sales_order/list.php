@@ -1,24 +1,7 @@
 <section class="main-content-wrapper">
     <?php
-    if ($this->session->flashdata('exception')) {
-        echo '<section class="alert-wrapper"><div class="alert alert-success alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button><div class="alert-body"><p class="m-0"><i class="icon fa fa-check"></i> ';
-        echo escape_output($this->session->flashdata('exception'));
-        unset($_SESSION['exception']);
-        echo '</p></div></div></section>';
-    }
-    if ($this->session->flashdata('exception_er')) {
-        echo '<section class="alert-wrapper"><div class="alert alert-danger alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button><div class="alert-body"><p class="m-0"><i class="icon fa fa-exclamation-triangle"></i> ';
-        echo escape_output($this->session->flashdata('exception_er'));
-        unset($_SESSION['exception_er']);
-        echo '</p></div></div></section>';
-    }
-    $status_classes = array(
-        'Draft' => 'bg-secondary',
-        'Confirmed' => 'bg-primary',
-        'In Progress' => 'bg-info',
-        'Completed' => 'bg-success',
-        'Cancelled' => 'bg-danger',
-    );
+    $this->load->view('sales_document/alerts');
+    $company = getCompanyInfo();
     ?>
 
     <section class="content-header">
@@ -32,7 +15,7 @@
 
     <div class="box-wrapper">
         <div class="table-box">
-            <form method="get" action="<?php echo base_url(); ?>SalesOrder/index">
+            <form method="get" action="<?php echo base_url(); ?>SalesOrder/index" data-sales-document-form>
                 <div class="row m-2 align-items-end">
                     <div class="col-sm-12 col-md-3 mb-2">
                         <label><?php echo lang('search'); ?></label>
@@ -67,8 +50,8 @@
                         <input type="text" name="date_to" class="form-control customDatepicker" placeholder="yyyy-mm-dd" value="<?php echo escape_output($filters['date_to']); ?>">
                     </div>
                     <div class="col-sm-12 mb-2 d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn bg-blue-btn"><i data-feather="filter"></i> <?php echo lang('filter'); ?></button>
-                        <a href="<?php echo base_url(); ?>SalesOrder/index" class="btn bg-blue-btn"><i data-feather="rotate-ccw"></i> <?php echo lang('reset'); ?></a>
+                        <button type="submit" class="btn bg-blue-btn" data-loading-text="<?php echo lang('processing'); ?>"><i data-feather="filter"></i> <?php echo lang('filter'); ?></button>
+                        <a href="<?php echo base_url(); ?>SalesOrder/index" class="btn btn-default"><i data-feather="rotate-ccw"></i> <?php echo lang('reset'); ?></a>
                         <a href="<?php echo base_url(); ?>SalesOrder/export<?php echo array_filter($filters) ? '?' . http_build_query(array_filter($filters)) : ''; ?>" class="btn btn-success ms-auto">
                             <i data-feather="download"></i> <?php echo lang('export'); ?>
                         </a>
@@ -100,11 +83,12 @@
                             <td><?php echo escape_output(date('d M Y', strtotime($sales_order->sales_order_date))); ?></td>
                             <td><?php echo escape_output($sales_order->customer_name ?: '-'); ?></td>
                             <td><?php echo escape_output($sales_order->quotation_no ?: '-'); ?></td>
-                            <td><span class="badge <?php echo escape_output(isset($status_classes[$sales_order->status]) ? $status_classes[$sales_order->status] : 'bg-secondary'); ?>"><?php echo escape_output($sales_order->status); ?></span></td>
+                            <?php $status_meta = salesDocumentStatusMeta('sales_order', $sales_order->status); ?>
+                            <td><span class="badge sales-document-badge <?php echo escape_output($status_meta['class']); ?>"><?php echo escape_output($status_meta['label']); ?></span></td>
                             <td><?php echo $sales_order->target_completion_date ? escape_output(date('d M Y', strtotime($sales_order->target_completion_date))) : '-'; ?></td>
-                            <td><?php echo escape_output(formatAmountForCompany($sales_order->grand_total, getCompanyInfo())); ?></td>
+                            <td><?php echo escape_output(formatAmountForCompany($sales_order->grand_total, $company)); ?></td>
                             <td>
-                                <div class="btn_group_wrap">
+                                <div class="btn_group_wrap sales-document-actions">
                                     <a class="btn btn-info" href="<?php echo base_url(); ?>SalesOrder/details/<?php echo escape_output($this->custom->encrypt_decrypt($sales_order->id, 'encrypt')); ?>" data-bs-toggle="tooltip" data-bs-original-title="<?php echo lang('detail'); ?>"><i class="fa fa-eye"></i></a>
                                     <a class="btn btn-warning" href="<?php echo base_url(); ?>SalesOrder/addEdit/<?php echo escape_output($this->custom->encrypt_decrypt($sales_order->id, 'encrypt')); ?>" data-bs-toggle="tooltip" data-bs-original-title="<?php echo lang('edit'); ?>"><i class="far fa-edit"></i></a>
                                     <?php if ($sales_order->status !== 'Completed'): ?>
@@ -114,6 +98,9 @@
                             </td>
                         </tr>
                     <?php endforeach; ?>
+                    <?php if (empty($sales_orders)): ?>
+                        <?php $this->load->view('sales_document/empty_table', array('colspan' => 9, 'title' => lang('no_sales_orders_title'), 'message' => lang('no_sales_orders_message'))); ?>
+                    <?php endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -122,4 +109,3 @@
 </section>
 
 <?php $this->view('common/footer_js'); ?>
-

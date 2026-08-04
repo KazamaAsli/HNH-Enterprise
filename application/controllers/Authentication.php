@@ -24,7 +24,6 @@ class Authentication extends Cl_Controller {
         $this->load->model('Inventory_model');
         $this->load->model('Common_model');
         $this->load->model('Master_model');
-        $this->load->model('Sale_model');
         $this->load->model('Attendance_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
@@ -42,48 +41,13 @@ class Authentication extends Cl_Controller {
             $data['is_valid'] = $is_valid;
             $data['base_url'] = base_url();
             echo json_encode($data);
-        }else{ 
-            if(isServiceAccessOnly('sGmsJaFJE')){
-                $company = getMainCompany();
-                if($company->saas_landing_page==1){
-                    $update_plan = isset($_GET['update_plan']) && $_GET['update_plan']?$_GET['update_plan']:'';
-                    $data['update_plan'] = $update_plan;
-                    $data['all_outlets'] = getAllOutletsForSaas(); 
-                    $go_online_status =  $this->session->userdata('go_online_status');  
-                    if($go_online_status=="Yes"){
-                        $data = array();
-                        $data['header_content'] = $this->load->view('frontend/header_section_index', $data, TRUE);
-                        $data['main_content'] = $this->load->view('frontend/index', $data, TRUE);
-                        $this->load->view('frontend/website_layout', $data);
-                    }else{
-                        $this->load->view('saas/landing/index',$data);
-                    }
-                    
-                }else{
-                    $this->load->view('authentication/login');
-                }
-            }else{
-
-                $company = getMainCompany();
-                if(str_rot13($company->language_manifesto)=="eriutoeri"){
-            
-                }else{
-                    $this->session->set_userdata('online_selected_outlet_updated', 1);
-                    $this->session->set_userdata('online_selected_company', 1);
-                }
-
-                if(isset($company->sos_enable_online_order_frontend_website) && $company->sos_enable_online_order_frontend_website==1){
-                    $data = array();
-                    $data['header_content'] = $this->load->view('frontend/header_section_index', $data, TRUE);
-                    $data['main_content'] = $this->load->view('frontend/index', $data, TRUE);
-                    $this->load->view('frontend/website_layout', $data);
-                }else{
-                    $this->load->view('authentication/login');
-                }
-                
-            }
+        }else{
+            $this->load->view('authentication/login');
         }
  }
+    public function accessDenied() {
+        show_error(lang('menu_not_permit_access'), 403);
+    }
     public function index() {
         $is_valid = isset($_POST['is_valid']) && $_POST['is_valid']?$_POST['is_valid']:'';
         $update_plan = isset($_GET['update_plan']) && $_GET['update_plan']?$_GET['update_plan']:'';
@@ -438,9 +402,6 @@ class Authentication extends Cl_Controller {
                                             $outlet_session['default_waiter'] =$outlet_info->default_waiter;
                                         endif;
                                         $this->session->set_userdata($outlet_session);
-                                        if ($user_information->designation == 'Waiter') {
-                                            redirect("Sale/POS");
-                                        }
                                     endif;
 
                                     $outlets_count = explode(",",$user_information->outlets);
@@ -460,11 +421,7 @@ class Authentication extends Cl_Controller {
                                                $outlet_session['default_waiter'] =$outlet_info->default_waiter;
                                            endif;
                                            $this->session->set_userdata($outlet_session);
-                                           if ($user_information->designation == 'Chef') {
-                                            redirect("Kitchen/kitchens");
-                                        }else{
-                                            redirect("Sale/POS");
-                                        }
+                                           redirect("Dashboard/dashboard");
                                        endif;
                                     }
 
@@ -549,11 +506,7 @@ class Authentication extends Cl_Controller {
                                                 $outlet_session['default_waiter'] =$outlet_info->default_waiter;
                                             endif;
                                             $this->session->set_userdata($outlet_session);
-                                            if ($user_information->designation == 'Chef') {
-                                                redirect("Kitchen/kitchens");
-                                            }else{
-                                                redirect("Sale/POS");
-                                            }
+                                            redirect("Dashboard/dashboard");
                                         endif;
                                      }
 
@@ -646,32 +599,8 @@ class Authentication extends Cl_Controller {
      */
     public function userProfile() {
         
-        $is_self_order = $this->session->userdata('is_self_order');
-        $is_online_order = $this->session->userdata('is_online_order');
-        $outlet_id = $this->session->userdata('outlet_id');
-        if($is_self_order=="Yes" && $is_online_order==''){
-            //if system detect self order then redirect to POS screen
-            $table_id = $this->session->userdata('self_order_table_id');
-            unset($_SESSION['exception_er']);
-            redirect('Sale/POS/2/'.$outlet_id.'/'.$table_id);
-        }else if($is_self_order=="Yes" && $is_online_order=='Yes'){
-            //if system detect online order then redirect to POS screen
-            unset($_SESSION['exception_er']);
-            redirect('Sale/POS/2/'.$outlet_id);
-        }
- 
         if (!$this->session->has_userdata('user_id')) {
             redirect('Authentication/index');
-        }
-        if($this->session->userdata('role') == 'Kitchen User'){
-            redirect("Kitchen/panel");
-        }
-
-        if($this->session->userdata('role') == 'Waiter User'){
-            redirect("Waiter/panel");
-        }
-        if($this->session->userdata('role') == 'POS User'){
-            redirect("Sale/POS");
         }
         $login_session['active_menu_tmp'] = 1;
         $this->session->set_userdata($login_session);
@@ -709,15 +638,6 @@ class Authentication extends Cl_Controller {
         $data['attendances'] = $this->db->query("select * from tbl_attendance where employee_id=$user_id and del_status='Live' order by id desc")->result();
         $data['main_content'] = $this->load->view('authentication/check_in_out', $data, TRUE);
         $this->load->view('userHome', $data);
-    }
-    public function reservation() {
-        $company = getMainCompany();
-        if($company->reservation_status=="disable"){
-            $this->session->set_flashdata('exception_1', lang('reservation_disable_msg'));
-            redirect('Authentication/index');
-        }
-        $data['companies'] = $this->Common_model->getAllByTableAsc("tbl_companies");
-        $this->load->view('saas/reservation',$data);
     }
 
     public function checkOut()
@@ -1085,29 +1005,6 @@ class Authentication extends Cl_Controller {
 
         redirect('Authentication/index');
     }
-    public function logout_online_order() {
-        $this->session->unset_userdata('online_customer_id');
-        $this->session->unset_userdata('online_customer_name');
-        $this->session->unset_userdata('mobile_responsive_checker_self_order');
-        $this->session->unset_userdata('short_name');
-        $this->session->unset_userdata('online_selected_outlet_updated');
-        $this->session->unset_userdata('go_online_status');
-        $this->session->unset_userdata('is_front_signup');
-        $this->session->unset_userdata('online_selected_company');  
-        redirect($_SERVER["HTTP_REFERER"]);
-    }
-    public function backtomainpage(){
-        $this->session->unset_userdata('customer_id');
-        $this->session->unset_userdata('customer_name');
-        $this->session->unset_userdata('customer_phone');
-        $this->session->unset_userdata('customer_email');
-        $this->session->unset_userdata('customer_address');
-        $this->session->unset_userdata('online_selected_outlet_updated');
-        $this->session->unset_userdata('go_online_status');
-        $this->session->unset_userdata('is_front_signup');
-        $this->session->unset_userdata('online_selected_company'); 
-        redirect(base_url());
-    }
     /**
      * sms setting data
      * @access public
@@ -1379,27 +1276,6 @@ class Authentication extends Cl_Controller {
    }
 
     /**
-     * set language on session from POS screen
-     * @access public
-     * @return void
-     * @param string
-     */
-    public function setlanguagePOS($lng){
-    $id=$this->session->userdata('user_id');
-    $language=$lng;
-    if ($language == "") {
-        $language = "english";
-    }
-        if(!checkAvailableLang($lng)){
-            $language = "english";
-        }
-    $data['language']=$language;
-    $this->session->set_userdata('language', $language);
-    $this->db->WHERE('id',$id);
-    $this->db->update('tbl_users',$data);
-    redirect("Sale/POS");
-   }
-    /**
      * check In
      * @access public
      * @return void
@@ -1411,7 +1287,7 @@ class Authentication extends Cl_Controller {
         $this->db->update("tbl_companies");
     }
     /**
-     * set language on session from POS screen
+     * Set the active outlet on session.
      * @access public
      * @return void
      * @param string
@@ -1499,9 +1375,9 @@ class Authentication extends Cl_Controller {
                           
 
                             $business =htmlspecialcharscustom($this->input->post($this->security->xss_clean('business_name')));
-                            $txt = 'Congratulations, "'.$business.'" restaurant sign-up has been successful.
+                            $txt = 'Congratulations, "'.$business.'" business sign-up has been successful.
                             For active your account- <a href="'.base_url().'authentication/active_company/'.$active_code.'">Active Now</a>';
-                            //send success message for restaurant admin
+                            // Send the success message to the business administrator.
                             $send_to = htmlspecialcharscustom($this->input->post($this->security->xss_clean('email')));
 
                             $smtp =  getCompanySMTPAndStatus($main_company->id);
@@ -1510,13 +1386,13 @@ class Authentication extends Cl_Controller {
                                 if($emailSetting->enable_status == 1){
                                     $mail_data = [];
                                     $mail_data['to'] = ["$send_to"];
-                                    $mail_data['subject'] = 'Restaurant Signup Varification';
+                                    $mail_data['subject'] = 'Business Signup Verification';
                                     $mail_data['file_name'] = '';
                                     $mail_data['company_id'] = 1;
                                     $mail_data['company_info'] = $main_company;
                                     $mail_data['message'] = $txt;
                                     $mail_data['user_name'] = $user_name;
-                                    $mail_data['body_title'] = "Restaurant Signup Varification!";
+                                    $mail_data['body_title'] = "Business Signup Verification!";
                                     $mail_data['template'] = $this->load->view('mail-template/signup-template', $mail_data, TRUE);
                                     sendEmailOnlyAZ($mail_data['subject'],$mail_data['template'],$send_to,'',$mail_data['file_name'], $main_company->id);
                                 }
@@ -1583,67 +1459,7 @@ class Authentication extends Cl_Controller {
      * @return object
      * @param int
      */
-    public function get_all_information_of_a_sale($sales_id){
-        $sales_information = $this->Sale_model->getSaleBySaleId($sales_id);
-        $company_id = $sales_information[0]->company_id;
-        $sales_information[0]->sub_total = getAmtPublic($company_id,(isset($sales_information[0]->sub_total) && $sales_information[0]->sub_total?$sales_information[0]->sub_total:0));
-        $sales_information[0]->paid_amount = getAmtPublic($company_id,(isset($sales_information[0]->paid_amount) && $sales_information[0]->paid_amount?$sales_information[0]->paid_amount:0));
-        $sales_information[0]->due_amount = getAmtPublic($company_id,(isset($sales_information[0]->due_amount) && $sales_information[0]->due_amount?$sales_information[0]->due_amount:0));
-        $sales_information[0]->vat = getAmtPublic($company_id,(isset($sales_information[0]->vat) && $sales_information[0]->vat?$sales_information[0]->vat:0));
-        $sales_information[0]->total_payable = getAmtPublic($company_id,(isset($sales_information[0]->total_payable) && $sales_information[0]->total_payable?$sales_information[0]->total_payable:0));
-        $sales_information[0]->total_item_discount_amount = getAmtPublic($company_id,(isset($sales_information[0]->total_item_discount_amount) && $sales_information[0]->total_item_discount_amount?$sales_information[0]->total_item_discount_amount:0));
-        $sales_information[0]->sub_total_with_discount = getAmtPublic($company_id,(isset($sales_information[0]->sub_total_with_discount) && $sales_information[0]->sub_total_with_discount?$sales_information[0]->sub_total_with_discount:0));
-        $sales_information[0]->sub_total_discount_amount = getAmtPublic($company_id,(isset($sales_information[0]->sub_total_discount_amount) && $sales_information[0]->sub_total_discount_amount?$sales_information[0]->sub_total_discount_amount:0));
-        $sales_information[0]->total_discount_amount = getAmtPublic($company_id,(isset($sales_information[0]->total_discount_amount) && $sales_information[0]->total_discount_amount?$sales_information[0]->total_discount_amount:0));
-        $sales_information[0]->delivery_charge = (isset($sales_information[0]->delivery_charge) && $sales_information[0]->delivery_charge?$sales_information[0]->delivery_charge:0);
-        $this_value = $sales_information[0]->sub_total_discount_value;
-        $disc_fields = explode('%',$this_value);
-        $discP = isset($disc_fields[1]) && $disc_fields[1]?$disc_fields[1]:'';
-        if ($discP == "") {
-        } else {
-            $sales_information[0]->sub_total_discount_value = getAmtPublic($company_id,(isset($sales_information[0]->sub_total_discount_value) && $sales_information[0]->sub_total_discount_value?$sales_information[0]->sub_total_discount_value:0));
-        }
 
-
-        $items_by_sales_id = $this->Sale_model->getAllItemsFromSalesDetailBySalesId($sales_id);
-
-        foreach($items_by_sales_id as $single_item_by_sale_id){
-            $modifier_information = $this->Sale_model->getModifiersBySaleAndSaleDetailsId($sales_id,$single_item_by_sale_id->sales_details_id);
-            $single_item_by_sale_id->modifiers = $modifier_information;
-        }
-        $sales_details_objects = $items_by_sales_id;
-        $sales_details_objects[0]->menu_price_without_discount = getAmtPublic($company_id,(isset($sales_details_objects[0]->menu_price_without_discount) && $sales_details_objects[0]->menu_price_without_discount?$sales_details_objects[0]->menu_price_without_discount:0));
-        $sales_details_objects[0]->menu_price_with_discount = getAmtPublic($company_id,(isset($sales_details_objects[0]->menu_price_with_discount) && $sales_details_objects[0]->menu_price_with_discount?$sales_details_objects[0]->menu_price_with_discount:0));
-        $sales_details_objects[0]->menu_unit_price = getAmtPublic($company_id,(isset($sales_details_objects[0]->menu_unit_price) && $sales_details_objects[0]->menu_unit_price?$sales_details_objects[0]->menu_unit_price:0));
-        $sales_details_objects[0]->menu_vat_percentage = getAmtPublic($company_id,(isset($sales_details_objects[0]->menu_vat_percentage) && $sales_details_objects[0]->menu_vat_percentage?$sales_details_objects[0]->menu_vat_percentage:0));
-        $sales_details_objects[0]->discount_amount = getAmtPublic($company_id,(isset($sales_details_objects[0]->discount_amount) && $sales_details_objects[0]->discount_amount?$sales_details_objects[0]->discount_amount:0));
-
-        $this_value = $sales_details_objects[0]->menu_discount_value;
-        $disc_fields = explode('%',$this_value);
-        $discP = isset($disc_fields[1]) && $disc_fields[1]?$disc_fields[1]:'';
-        if ($discP == "") {
-        } else {
-            $sales_details_objects[0]->menu_discount_value = getAmtPublic($company_id,(isset($sales_details_objects[0]->menu_discount_value) && $sales_information[0]->menu_discount_value?$sales_details_objects[0]->menu_discount_value:0));
-        }
-
-        $sale_object = $sales_information[0];
-        $sale_object->items = $sales_details_objects;
-        $sale_object->tables_booked = $this->Sale_model->get_all_tables_of_a_sale_items($sales_id);
-        return $sale_object;
-    }
-
-    public function checkQty()
-    {
-        $curr_qty = htmlspecialcharscustom($this->input->post('curr_qty'));
-        $product_id = htmlspecialcharscustom($this->input->post('item_id'));
-        $value = $this->Inventory_model->checkInventory($product_id);
-        $totalStock = $value->total_transfer_plus_2  -  $value->total_transfer_minus_2 - $value->sale_total;
-        if ($curr_qty <= $totalStock) {
-            echo json_encode('available->'.$totalStock);
-        } else {
-            echo json_encode('');
-        }
-    }
     public function active_company($code)
     {
         $companies_info = $this->Common_model->getCustomDataByParams("active_code",$code, "tbl_companies");
@@ -1707,172 +1523,35 @@ class Authentication extends Cl_Controller {
             $companies_info = $this->Common_model->getDataById($last_added_company_id, "tbl_companies");
 
             $business = $companies_info->business_name;
-            $txt = 'Congratulations, "'.$business.'" restaurant sign-up has been successful.';
-            sendEmailOnly($txt,trim_checker($send_to),$attached='',$business,"Restaurant SignUp Success");
+            $txt = 'Congratulations, "'.$business.'" business sign-up has been successful.';
+            sendEmailOnly($txt,trim_checker($send_to),$attached='',$business,"Business Signup Success");
 
-            $txt = 'Congratulations, "'.$business.'" restaurant sign-up has been successful.
+            $txt = 'Congratulations, "'.$business.'" business sign-up has been successful.
             For active your account- <a target="_blank" href="'.base_url().'authentication/active_company/'.$companies_info->active_code.'">Active Now</a>';
-            //send success message for restaurant admin
+            // Send the success message to the business administrator.
             $restaurantAdminUser = $this->Common_model->getRestaurantAdminUser($last_added_company_id);
             $send_to = $restaurantAdminUser->email_address;
-            sendEmailOnly($txt,trim_checker($send_to),$attached='',$business,"Restaurant SignUp Success");
+            sendEmailOnly($txt,trim_checker($send_to),$attached='',$business,"Business Signup Success");
         }
         echo json_encode($return_data);
     }
 
-    public function qr_code_invoice($code){
-        $sale = getSaleDetailsByCode($code);
-            if(isset($sale) && $sale){
-                //generate qrcode
-                $url_patient = base_url().'invoice/'.$sale->random_code;
-                $rand_id = $sale->id;
-                $this->load->library('phpqrcode/qrlib');
-                $qr_codes_path = "qr_code/";
-                $folder = $qr_codes_path;
-                $file_name1 = $folder.$rand_id.".png";
-                $file_name = $file_name1;
-                QRcode::png($url_patient,$file_name,'',4,1);
-
-                $data['sale_object'] = $this->get_all_information_of_a_sale($sale->id);
-                $company_info = $this->Common_model->getDataById($data['sale_object']->company_id,'tbl_companies');
-                $outlet_info = $this->Common_model->getDataById($data['sale_object']->outlet_id,'tbl_outlets');
-                $data['company_info'] = $company_info;
-                $data['outlet_info'] = $outlet_info;
-                $this->load->view('sale/print_invoice_56mm_public', $data);
-            }else{
-                    echo "<h1 style='color:red;text-align: center;margin-top:10%'>Your scanned QR-code is not valid!</h1>";
-            }
-
-    }
     /**
      * customer_panel
      * @access public
      * @return void
      */
-    public function customer_panel() {
-
-        if (!$this->session->has_userdata('user_id')) {
-            redirect('Authentication/index');
-        }
-        $this->load->view('authentication/customer_panel');
-    } 
     /**
      * customer_panel
      * @access public
      * @return void
      */
-    public function put_customer_panel_data() {
-        $order_details = json_decode(json_decode($this->input->post('order')));
-        $data_main = array();
-        $data_item_con = array();
-        if(count($order_details->items)>0){
-            foreach($order_details->items as $item){
-                $data_item = array();
-                $data_item['row_type'] = $item->row_type;
-                $data_item['item_name'] = $item->item_name;
-                $data_item['item_note'] = $item->item_note;
-                $data_item['item_price'] = $item->item_unit_price;
-                $data_item['item_qty'] =  $item->item_quantity;
-                $data_item['percentage_table'] =  $item->percentage_table;
-                $data_item['item_discount_table'] =  $item->item_discount_table;
-                $data_item['modifiers_name'] =  $item->modifiers_name;
-                $data_item['modifiers_price'] =  $item->modifiers_price;
-                $data_item['total_price'] =  $item->total_price;
-                $data_item_con[] = $data_item;
-            }
-        }
-
-        $data_main['items'] =$data_item_con;
-        $data_item_other = array();
-        $data_item_other['total_item'] = trim_checker($order_details->total_items_in_cart);
-        $data_item_other['total_item_1'] = trim_checker($order_details->total_items_with_qty_in_cart);
-        $data_item_other['total_sub_total'] = trim_checker($order_details->sub_total);;
-        $data_item_other['total_discount'] = trim_checker($order_details->actual_discount);
-        $data_item_other['total_tax'] = trim_checker($order_details->total_vat);
-        $data_item_other['total_charge'] = trim_checker($order_details->delivery_charge);
-        $data_item_other['total_tips'] = trim_checker($order_details->total_tips);
-        $data_item_other['total_payable'] = trim_checker($order_details->total_payable);
-        $data_main['others'] =$data_item_other;
-        $user_id = $this->session->userdata('user_id');
-        $file_name = "cart_data_".$user_id.".json";
-        $fp = fopen('assets/'.$file_name, 'w');
-        fwrite($fp, json_encode($data_main));
-        fclose($fp);
-
-
-        $seller_name   = escape_output($this->session->userdata('outlet_name'));
-        $vat_number    = $this->session->userdata('tax_registration_no');
-        $timestamp     = date('Y-m-d\TH:i:s');    // Invoice Timestamp in ISO 8601  
-        $invoice_total = $order_details->total_payable;
-        $vat_amount    = $order_details->total_vat;
-        
-        $qr_code_data = generate_qr_code($seller_name, $vat_number, $timestamp, $invoice_total, $vat_amount);  
-        
-        echo json_encode($qr_code_data);
-    }
 
     /**
      * customer_panel
      * @access public
      * @return void
      */
-    public function customer_panel_data() {
-        $user_id = $this->session->userdata('user_id');
-        $file_name = "cart_data_".$user_id.".json";
-        $str = file_get_contents("assets/".$file_name);
-        $json_a = json_decode($str);
-
-        $html = '';
-        $total_row = 0;
-        $total_row_qty = 0;
-
-        foreach ($json_a->items as $value){
-            $total_row++;
-            $total_row_qty+=$value->item_qty;
-            $total_price = isset($value->total_price) && $value->total_price?$value->total_price:0;
-            $total_amount = getAmtPCustom($total_price);
-            $html.='<tr>
-                        <td class="w-30">'.($value->row_type==4?"&nbsp;&nbsp;<b>".lang('free_item')." </b>":'').$value->item_name;
-                                if($value->modifiers_name){
-                                    $separator = explode('|||',$value->modifiers_name);
-                                    foreach ($separator as $value1){
-                                        $html.='<br>&nbsp;&nbsp;<b>'.lang('modifier').' : </b>'.$value1;
-                                    }
-                                }
-                                if($value->item_note){
-                                    $html.='<br>&nbsp;&nbsp;<b>'.lang('note').' : </b>'.$value->item_note;
-                                }
-                         $html.='</td>
-                         <td class="w-20 text-center">'.getAmtPCustom($value->item_price).'</td>
-                        <td class="w-15 text-center">'.$value->item_qty.'</td>
-                        <td class="w-15 text-center">'.getDiscountSymbolCP($value->item_discount_table).'</td>
-                           <td class="w-20 text-center">'.$total_amount;
-                                if($value->modifiers_price){
-                                    $separator = explode('|||',$value->modifiers_price);
-                                    foreach ($separator as $value1){
-                                        $html.='<br>'.getAmtPCustom($value1);
-                                    }
-                                }
-                         $html.='</td>
-                    </tr>';
-             if($value->item_note){
-
-             }
-        }
-
-        $return_arr ['items_html'] = $html;
-        $return_arr['total_item'] = $total_row;
-        $return_arr['total_item_1'] = $total_row_qty;
-        $return_arr['total_sub_total'] = getAmtMachine(isset($json_a->others->total_sub_total) && $json_a->others->total_sub_total?$json_a->others->total_sub_total:0);
-        $return_arr['total_discount'] = getAmtMachine(isset($json_a->others->total_discount) && $json_a->others->total_discount?$json_a->others->total_discount:0);
-        $return_arr['total_tax'] = getAmtMachine(isset($json_a->others->total_tax) && $json_a->others->total_tax?$json_a->others->total_tax:0);
-        $return_arr['total_charge'] = getAmtMachine(isset($json_a->others->total_charge) && $json_a->others->total_charge?$json_a->others->total_charge:0);
-        $return_arr['total_tips'] = getAmtMachine(isset($json_a->others->total_tips) && $json_a->others->total_tips?$json_a->others->total_tips:0);
-        $return_arr['total_payable'] = getAmtMachine(isset($json_a->others->total_payable) && $json_a->others->total_payable?$json_a->others->total_payable:0);
-
-        echo json_encode($return_arr);
-
-    }
 
     public function securityQuestion(){
         if (!$this->session->has_userdata('user_id')) {
@@ -2040,540 +1719,8 @@ class Authentication extends Cl_Controller {
         $this->session->set_userdata('is_collapse',$value);
         echo json_encode('success');
     }
-    public function get_prom_details() {
-        $data = getTodayPromoDetails();
-        $html = '';
 
-        foreach ($data as $value){
-            if($value->type==1){
-                $html.='<tr >
-                          <td>'.$value->title.'</td>
-                          <td>'.escape_output($value->type==1?'Discount':'Free Item').'</td>
-                          <td>'.getFoodMenuNameById($value->food_menu_id)."(".getFoodMenuCodeById($value->food_menu_id).")".'</td>
-                          <td>'.(getDiscountSymbol($value->discount)).(isset($value->discount) && $value->discount?$value->discount:0).'</td>
-                      </tr>';
-            }else{
-                $html.='<tr >
-                          <td>'.escape_output($value->title).'</td>
-                          <td>'.escape_output($value->type==1?'Discount':'Free Item').'</td>
-                          <td>
-                            '."<b>Buy: </b>".getFoodMenuNameById($value->food_menu_id)."(".getFoodMenuCodeById($value->food_menu_id).") - ".$value->qty."(qty) <br><b>Get: </b>".getFoodMenuNameById($value->get_food_menu_id)."(".getFoodMenuCodeById($value->get_food_menu_id).") - ".$value->get_qty."(qty)".';
-                           </td>
-                          <td>-</td>
-                      </tr>';
-            }
 
-        }
-        echo json_encode($html);
-    }
-    public function sortingPayment() {
-        //this is an array field that's why we skip the escape
-        $payments = $this->input->get('payments');
-        $i = 1;
-        foreach ($payments as $key=>$value){
-            $data = array();
-            $data['order_by'] = $i;
-            $this->Common_model->updateInformation($data,$payments[$key], "tbl_payment_methods");
-            $i++;
-        }
-        //for payment method cash always showing on the top
-        $data = array();
-        $data['order_by'] = 1;
-        $this->Common_model->updateInformation($data,1, "tbl_payment_methods");
-
-        //for payment method loyalty point always showing on the bottom
-        $data = array();
-        $data['order_by'] = 555;
-        $this->Common_model->updateInformation($data,5, "tbl_payment_methods");
-
-        echo json_encode('success');
-    }
-    public function is_online(){
-        echo "Success";
-    }
-
-    public function selectedKitchenPrinting(){
-        $selected_order_no = htmlspecialcharscustom($this->input->post($this->security->xss_clean('selected_order_no')));
-        //this is an array field that's why we skip the escape
-        $kitchen_id = $this->input->post($this->security->xss_clean('kitchen_id'));
-        $kot_print = $this->input->post($this->security->xss_clean('kot_print'));
-
-        $printers_popup_print = $this->Common_model->getSelectedPrinters($selected_order_no,$kitchen_id,1);
-
-        $printers_direct_print = $this->Common_model->getSelectedPrinters($selected_order_no,$kitchen_id,2);
-      
-        
-        $is_printing_return = 1;
-     
-            $sale_details = getKitchenSaleDetailsBySaleNo($selected_order_no);
-           
-            foreach ($printers_popup_print as $ky=>$value){
-                if(isset($value->id) && $value->id){
-                    $is_printing_return++;
-                    $sale_items = $this->Common_model->getAllKitchenItemsAuto($sale_details->id,$value->id,$kot_print);
-                    foreach($sale_items as $single_item_by_sale_id){
-                        $modifier_information = $this->Sale_model->getModifiersBySaleAndSaleDetailsIdKitchen($sale_details->id,$single_item_by_sale_id->sales_details_id);
-                        
-                        $modifiers_id = '';
-                        $modifiers_name = '';
-                        $modifiers_price = '';
-                        foreach($modifier_information as $ky1=>$val){
-                            $modifiers_id.=$val->modifier_id;
-                            $modifiers_name.=$val->name;
-                            $modifiers_price.=$val->modifier_price;
-
-                            if($ky1<(sizeof($modifier_information))-1){
-                                $modifiers_id.=",";
-                                $modifiers_name.=",";
-                                $modifiers_price.=",";
-                            }
-                        }
-                        $single_item_by_sale_id->modifiers_id = $modifiers_id;
-                        $single_item_by_sale_id->modifiers_name = $modifiers_name;
-                        $single_item_by_sale_id->modifiers_price = $modifiers_price;
-
-                        $single_item_by_sale_id->modifiers = $modifier_information;
-                    }
-                    if($sale_items){
-                        $printers_popup_print[$ky]->ipvfour_address = "Yes";
-                        $order_type = '';
-                        if($sale_details->order_type==1){
-                            $order_type = lang('dine');
-                        }else if($sale_details->order_type==2){
-                            $order_type = lang('take_away');
-                        }else if($sale_details->order_type==3){
-                            $order_type = lang('delivery');
-                        }
-                        $printers_popup_print[$ky]->store_name = lang('KOT').":".($value->kitchen_name);
-                        $printers_popup_print[$ky]->sale_type = $order_type;
-                        $printers_popup_print[$ky]->sale_no_p = $sale_details->sale_no;
-                        $printers_popup_print[$ky]->date = escape_output(date($this->session->userdata('date_format'), strtotime($sale_details->sale_date)));
-                        $printers_popup_print[$ky]->time_inv = $sale_details->order_time;
-                        $printers_popup_print[$ky]->sales_associate = userName($sale_details->user_id);
-                        $printers_popup_print[$ky]->customer_name = getCustomerName($sale_details->customer_id);
-                        $printers_popup_print[$ky]->customer_address = getCustomerAddress($sale_details->customer_id);
-                        $printers_popup_print[$ky]->waiter_name = userName($sale_details->waiter_id);
-                        $printers_popup_print[$ky]->customer_table = $sale_details->orders_table_text;
-                        $printers_popup_print[$ky]->lang_order_type = lang('order_type');
-                        $printers_popup_print[$ky]->lang_Invoice_No = lang('Invoice_No');
-                        $printers_popup_print[$ky]->lang_date = lang('date');
-                        $printers_popup_print[$ky]->lang_Sales_Associate = lang('Sales_Associate');
-                        $printers_popup_print[$ky]->lang_customer = lang('customer');
-                        $printers_popup_print[$ky]->lang_address = lang('address');
-                        $printers_popup_print[$ky]->lang_gst_number = lang('gst_number');
-                        $printers_popup_print[$ky]->lang_waiter = lang('waiter');
-                        $printers_popup_print[$ky]->lang_table = lang('table');
-                        $printers_popup_print[$ky]->items = $sale_items;
-                    }else{
-                        $printers_popup_print[$ky]->ipvfour_address = "";
-                    }
-                }
-            }
-
-            foreach ($printers_direct_print as $ky=>$value){
-                if(isset($value->id) && $value->id){
-                    $is_printing_return++;
-                    $sale_items = $this->Common_model->getAllKitchenItemsAuto($sale_details->id,$value->id,$kot_print);
-                     
-                    foreach($sale_items as $single_item_by_sale_id){
-                        $modifier_information = $this->Sale_model->getModifiersBySaleAndSaleDetailsIdKitchen($sale_details->id,$single_item_by_sale_id->sales_details_id);
-                        $single_item_by_sale_id->modifiers = $modifier_information;
-                    }
-                    if($sale_items){
-                        $printers_direct_print[$ky]->ipvfour_address = getIPv4WithFormat($value->ipvfour_address);
-                        $order_type = '';
-                        if($sale_details->order_type==1){
-                            $order_type = lang('dine');
-                        }else if($sale_details->order_type==2){
-                            $order_type = lang('take_away');
-                        }else if($sale_details->order_type==3){
-                            $order_type = lang('delivery');
-                        }
-                        $printers_direct_print[$ky]->store_name = lang('KOT').":".($value->title);
-                        $printers_direct_print[$ky]->sale_type = $order_type;
-                        $printers_direct_print[$ky]->sale_no_p = $sale_details->sale_no;
-                        $printers_direct_print[$ky]->date = escape_output(date($this->session->userdata('date_format'), strtotime($sale_details->sale_date)));
-                        $printers_direct_print[$ky]->time_inv = $sale_details->order_time;
-                        $printers_direct_print[$ky]->sales_associate = userName($sale_details->user_id);
-                        $printers_direct_print[$ky]->customer_name = getCustomerName($sale_details->customer_id);
-                        $printers_direct_print[$ky]->customer_address = getCustomerAddress($sale_details->customer_id);
-                        $printers_direct_print[$ky]->waiter_name = userName($sale_details->waiter_id);
-                        $printers_direct_print[$ky]->customer_table = $sale_details->orders_table_text;
-                        $printers_direct_print[$ky]->lang_order_type = lang('order_type');
-                        $printers_direct_print[$ky]->lang_Invoice_No = lang('Invoice_No');
-                        $printers_direct_print[$ky]->lang_date = lang('date');
-                        $printers_direct_print[$ky]->lang_Sales_Associate = lang('Sales_Associate');
-                        $printers_direct_print[$ky]->lang_customer = lang('customer');
-                        $printers_direct_print[$ky]->lang_address = lang('address');
-                        $printers_direct_print[$ky]->lang_gst_number = lang('gst_number');
-                        $printers_direct_print[$ky]->lang_waiter = lang('waiter');
-                        $printers_direct_print[$ky]->lang_table = lang('table');
-                        $items = "\n";
-                        $count = 1;
-                        foreach ($sale_items as $item){
-                            $qty = $item->qty;
-                            if($kot_print==2){
-                                $qty = $item->tmp_qty;
-                            }
-
-                            if($qty):
-                                $items.= printLine(("#".$count." ".(getPlanData($item->menu_name.(getAlternativeNameById($item->food_menu_id))))).": " .($qty), $value->characters_per_line)."\n";
-                                if($item->menu_combo_items && $item->menu_combo_items!=null){
-                                    $items.= (printText(lang('combo_txt').': '.$item->menu_combo_items,$value->characters_per_line)."\n");
-                                }
-                                if($item->menu_note && $item->menu_note!=null){  
-                                    $items.= (printText("   ".lang('note').': '.$item->menu_note,$value->characters_per_line)."\n");
-                                }
-                                if(count($item->modifiers)>0){
-                                    foreach($item->modifiers as $modifier){
-                                        $items.= "   ".printLine((getPlanData($modifier->name)).": " .($qty), ($value->characters_per_line - 3))."\n";
-                                    }
-                                }
-                                $count++;
-                            endif;
-                        }
-                        $printers_direct_print[$ky]->items = $items;
-                        
-                        if($items=="\n"){ 
-                            unset($printers_direct_print[$ky]);
-                        }
-                    }else{
-                        $printers_direct_print[$ky]->ipvfour_address = '';
-                    }
-                }
-            }
-                //update printing item
-                $update_kitchen['is_print'] = 2;
-                $this->db->where('sales_id', $sale_details->id);
-                $this->db->update('tbl_kitchen_sales_details', $update_kitchen);
-                $this->db->update('tbl_kitchen_sales_details_modifiers', $update_kitchen);
-                //end
-
-            $getCompanyInfo = getCompanyInfo();
-            $web_type = isset($getCompanyInfo->printing_kot) && $getCompanyInfo->printing_kot?$getCompanyInfo->printing_kot:'';;
-            if($web_type==1){
-
-            }else{
-                if($is_printing_return!=1){
-                    $company_id = $this->session->userdata('company_id');
-                    $company = $this->Common_model->getDataById($company_id, "tbl_companies");
-
-                    $return_data['printer_server_url'] = getIPv4WithFormat($company->print_server_url_kot);
-                    $return_data['print_type'] = "KOT";
-                    $return_data['content_data_popup_print'] = $printers_popup_print;
-                    $return_data['content_data_direct_print'] = $printers_direct_print;
-                    echo json_encode($return_data);
-                }
-            }
-    }
-    public function printSaleBillByAjax(){
-        $sale_no = $this->input->post('sale_no');
-        $sale = json_decode(($this->input->post('data_order')));
-        if($sale_no){
-            $company_id = $this->session->userdata('company_id');
-            $outlet_id = $this->session->userdata('outlet_id');
-            $company = $this->Common_model->getDataById($company_id, "tbl_companies");
-            $outlet = $this->Common_model->getDataById($outlet_id, "tbl_outlets");
-            $printer_id = $this->session->userdata('printer_id');
-            
-            if(isset($printer_id) && $printer_id){
-                $data = array();
-                $data['logo'] = $company->invoice_logo;
-                $data['store_name'] = $outlet->outlet_name;
-                $data['address'] = $outlet->address;
-                $data['phone'] = $outlet->phone;
-                $data['collect_tax'] = $company->collect_tax;
-                $data['tax_registration_no'] = $company->tax_registration_no;
-                $data['invoice_footer'] = $company->invoice_footer;
-                //printer config
-                $printer = getPrinterInfo(isset($printer_id) && $printer_id?$printer_id:'');
-                $data['type'] = $printer->type;
-                $data['printer_ip_address'] = $printer->printer_ip_address;
-                $data['printer_port'] = $printer->printer_port;
-                $data['path'] = $printer->path;
-                $data['characters_per_line'] = $printer->characters_per_line;
-                $data['profile_'] = $printer->profile_;
-               
-                $data['date'] = date($company->date_format, strtotime($sale->sale_date));
-                $data['time_inv'] = date('h:i A',strtotime($sale->order_time));
-                $order_type = '';
-                if($sale->order_type == 1){
-                    $order_type = lang('dine');
-                }elseif($sale->order_type == 2){
-                    $order_type = lang('take_away');
-                }elseif($sale->order_type == 3){
-                    $order_type = lang('delivery');
-                }
-
-                $data['sale_type'] = $order_type;
-
-                $data['sales_associate'] = $sale->user_name;
-                //added_by_Zakir
-                $customer_details = getCustomerData($sale->customer_id);
-                
-                //end;
-                $data['customer_name'] = (isset($sale->customer_name) && $sale->customer_name?$sale->customer_name:'---');
-                $data['customer_address'] = '';
-                if(isset($customer_details->address) &&  $customer_details->address!=NULL  && $customer_details->address!=""){
-                    $data['customer_address'] = (isset($customer_details->address) && $customer_details->address?$customer_details->address:'---');
-                }
-                $data['waiter_name'] = '';
-                if($sale->waiter_name){
-                    $data['waiter_name']= $sale->waiter_name;
-                }
-                $data['customer_table'] = $sale->orders_table_text;
-
-                $items = "\n";
-                $count  = 1;
-                $totalItems = 0;
-                foreach((Object)$sale->items as $r=>$value){
-                    $totalItems++;
-                    $menu_unit_price = getAmtP($value->menu_unit_price);
-                    $items .= printText(("#".$count." ".($value->menu_name.(getAlternativeNameById($value->food_menu_id)))), $printer->characters_per_line)."\n";
-                    $items .= printLine("   ".($value->qty." x ".$menu_unit_price. ":  ". ((getAmt($value->menu_price_with_discount)))), $printer->characters_per_line, ' ')."\n";
-                    if($value->item_note && $value->item_note!=null){
-                        $items.= (printText("   ".lang('note').': '.$value->item_note,$printer->characters_per_line)."\n");
-                    }
-                    if($value->discount_reason && $value->discount_reason!=null){
-                        $items.= (printText("   ".lang('discount_reason').': '.$value->discount_reason,$printer->characters_per_line)."\n");
-                    }
-                    if($value->menu_combo_items && $value->menu_combo_items!=null){
-                        $items.= (printText("   ".lang('combo_txt').' '.$value->menu_combo_items,$printer->characters_per_line)."\n");
-                    }
-                    $count++;
-                    if($value->modifiers_name){
-                        $modifier_names = explode(",",$value->modifiers_name);
-                        $modifiers_price = explode(",",$value->modifiers_price);
-                        foreach($modifier_names as $ky=>$modifier){
-                            $items.= "   ".printLine((getPlanData(trim_checker($modifier_names[$ky]))).": " .(getAmt($modifiers_price[$ky])), ($printer->characters_per_line - 3))."\n";
-                        }
-                    }
-                }
-                $data['sale_no_p'] = $sale->sale_no;
-                $data['date_format_p'] = $company->date_format;;
-                $data['items'] = $items;
-                $totals = "";
-                $totals.= printLine("".lang("Total_Item_s"). ": " .  $totalItems, $printer->characters_per_line, ' ')."\n";
-                if($sale->sub_total && $sale->sub_total!="0.00"):
-                    $totals.= printLine(lang("sub_total"). ": " .(getAmt($sale->sub_total)), $printer->characters_per_line, ' ')."\n";
-                endif;
-                if($sale->total_discount_amount && $sale->total_discount_amount!="0.00"):
-                    $totals.= printLine(lang("Disc_Amt_p"). ": " .(getAmt($sale->total_discount_amount)), $printer->characters_per_line, ' ')."\n";
-                endif;
-                if($sale->delivery_charge_actual_charge && $sale->delivery_charge_actual_charge!="0.00"):
-                    $totals.= printLine(lang("Service_Delivery_Charge"). ": " .(($sale->delivery_charge_actual_charge)), $printer->characters_per_line, ' ')."\n";
-                endif;
-                if($sale->tips_amount_actual_charge && $sale->tips_amount_actual_charge!="0.00"):
-                    $totals.= printLine(lang("tips"). ": " .(($sale->tips_amount_actual_charge)), $printer->characters_per_line)."\n";
-                endif;
-                if ($company->collect_tax=='Yes' && ($sale->sale_vat_objects!=NULL)):
-                    foreach(((Object)$sale->sale_vat_objects) as $single_tax) {
-                        if(setReadonly(5,$single_tax->tax_field_type)):
-                            if ($single_tax->tax_field_amount && $single_tax->tax_field_amount != "0.00"):
-                                $totals .= printLine(" " . ($single_tax->tax_field_type) . ":  " . (getAmt($single_tax->tax_field_amount)), $printer->characters_per_line, ' ') . "\n";
-                            endif;
-                        endif;
-                    }
-                endif;
-
-                if($sale->total_payable && $sale->total_payable!="0.00"):
-                    $totals.= printLine(lang("total_payable"). ": " .(getAmt($sale->total_payable)), $printer->characters_per_line, ' ')."\n";
-                endif;
-
-                $data['totals'] = $totals;
-                
-                $return_data['printer_server_url'] = getIPv4WithFormat($printer->ipvfour_address);
-                $return_data['content_data'] = $data;
-                $return_data['print_type'] = "Bill";
-                echo json_encode($return_data);
-            }
-
-        }
-    }
-    public function printSaleByAjax(){
-        $sale_id = $this->input->post('sale_id');
-        $sale = json_decode(($this->input->post('data_order')));
-        if($sale_id){
-            $company_id = $this->session->userdata('company_id');
-            $outlet_id = $this->session->userdata('outlet_id');
-            $company = $this->Common_model->getDataById($company_id, "tbl_companies");
-            $outlet = $this->Common_model->getDataById($outlet_id, "tbl_outlets");
-            $printer_id = $this->session->userdata('printer_id');
-            if(isset($printer_id) && $printer_id){
-                //printer config
-                $printer = getPrinterInfo(isset($printer_id) && $printer_id?$printer_id:'');
-                $data = array();
-                $data['print_type'] = "invoice";
-                $data['logo'] = $company->invoice_logo;
-                $data['open_cash_drawer_when_printing_invoice'] = $printer->open_cash_drawer_when_printing_invoice;
-                $data['inv_qr_code_enable_status'] = $printer->inv_qr_code_enable_status;
-                $data['store_name'] = $outlet->outlet_name;
-                $data['address'] = $outlet->address;
-                $data['phone'] = $outlet->phone;
-                $data['collect_tax'] = $company->collect_tax;
-                $data['tax_registration_no'] = $company->tax_registration_no;
-                $data['invoice_footer'] = $company->invoice_footer;
-                $data['type'] = $printer->type;
-                $data['printer_ip_address'] = $printer->printer_ip_address;
-                $data['printer_port'] = $printer->printer_port;
-                $data['path'] = $printer->path;
-                $data['characters_per_line'] = $printer->characters_per_line;
-                $data['profile_'] = $printer->profile_;
-                
-                $data['date'] = date($company->date_format, strtotime($sale->open_invoice_date_hidden));
-                $data['time_inv'] = date('h:i A',strtotime($sale->order_time));
-                if($printer->inv_qr_code_enable_status=="Zatca"){
-                    $data['random_code'] = $sale->zatca_invoice_value;
-                }else{
-                    $data['random_code'] = base_url()."invoice/".$sale->random_code;
-                }
-                
-
-                $order_type = '';
-                if($sale->order_type == 1){
-                    $order_type = lang('dine');
-                }elseif($sale->order_type == 2){
-                    $order_type = lang('take_away');
-                }elseif($sale->order_type == 3){
-                    $order_type = lang('delivery');
-                }
-
-                $data['sale_type_invoice'] = lang('order_type');
-                $data['sale_type'] = $order_type;
-                $data['sales_associate'] = $sale->user_name;
-                //added_by_Zakir
-                $customer_details = getCustomerData($sale->customer_id);
-                //end;
-                $data['customer_name'] = (isset($sale->customer_name) && $sale->customer_name?$sale->customer_name:'---');
-                $data['customer_address'] = '';
-                if(isset($customer_details->address) &&  $customer_details->address!=NULL  && $customer_details->address!=""){
-                    $data['customer_address'] = (isset($customer_details->address) && $customer_details->address?$customer_details->address:'---');
-                }
-                $data['waiter_name'] = '';
-                if($sale->waiter_name){
-                    $data['waiter_name']= $sale->waiter_name;
-                }
-                $data['customer_table'] = $sale->orders_table_text;
-
-                $items = "\n";
-                $count  = 1;
-                $totalItems = 0;
-                foreach((Object)$sale->items as $r=>$value){
-                    $totalItems++;
-                    $menu_unit_price = getAmtP($value->menu_unit_price);
-                    $items .= printText(("#".$count." ".($value->menu_name.(getAlternativeNameById($value->food_menu_id)))), $printer->characters_per_line)."\n";
-                    $items .= printLine("   ".($value->qty." x ".$menu_unit_price. ":  ". ((getAmt($value->menu_price_with_discount)))), $printer->characters_per_line, ' ')."\n";
-                    if($value->item_note && $value->item_note!=null){
-                        $items.= (printText("   ".lang('note').': '.$value->item_note,$printer->characters_per_line)."\n");
-                    }
-                    if($value->discount_reason && $value->discount_reason!=null){
-                        $items.= (printText("   ".lang('discount_reason').': '.$value->discount_reason,$printer->characters_per_line)."\n");
-                    }
-                    if($value->menu_combo_items && $value->menu_combo_items!=null){
-                        $items.= (printText("   ".lang('combo_txt').' '.$value->menu_combo_items,$printer->characters_per_line)."\n");
-                    }
-                    $count++;
-                    if($value->modifiers_name){
-                        $modifier_names = explode(",",$value->modifiers_name);
-                        $modifiers_price = explode(",",$value->modifiers_price);
-                        foreach($modifier_names as $ky=>$modifier){
-                            $items.= "   ".printLine((getPlanData(trim_checker($modifier_names[$ky]))).": " .(getAmt($modifiers_price[$ky])), ($printer->characters_per_line - 3))."\n";
-                        }
-                    }
-                }
-
-                $data['sale_no_p'] = $sale->sale_no;
-                $data['date_format_p'] = $company->date_format;;
-                $data['items'] = $items;
-                $totals = "";
-                $totals.= printLine("".lang("Total_Item_s"). ": " .  $totalItems, $printer->characters_per_line)."\n";
-                if($sale->sub_total && $sale->sub_total!="0.00"):
-                    $totals.= printLine(lang("sub_total"). ": " .(getAmt($sale->sub_total)), $printer->characters_per_line)."\n";
-                endif;
-                if($sale->total_discount_amount && $sale->total_discount_amount!="0.00"):
-                    $totals.= printLine(lang("Disc_Amt_p"). ": " .(getAmt($sale->total_discount_amount)), $printer->characters_per_line)."\n";
-                endif;
-                if($sale->delivery_charge_actual_charge && $sale->delivery_charge_actual_charge!="0.00"):
-                    $totals.= printLine(lang("Service_Delivery_Charge"). ": " .(($sale->delivery_charge_actual_charge)), $printer->characters_per_line)."\n";
-                endif;
-
-                if($sale->tips_amount_actual_charge && $sale->tips_amount_actual_charge!="0.00"):
-                    $totals.= printLine(lang("tips"). ": " .(($sale->tips_amount_actual_charge)), $printer->characters_per_line)."\n";
-                endif;
-
-                if ($company->collect_tax=='Yes' && ($sale->sale_vat_objects!=NULL)):
-                    foreach(((Object)$sale->sale_vat_objects) as $single_tax) {
-                        if(setReadonly(5,$single_tax->tax_field_type)):
-                            if ($single_tax->tax_field_amount && $single_tax->tax_field_amount != "0.00"):
-                                $totals .= printLine(" " . ($single_tax->tax_field_type) . ":  " . (getAmt($single_tax->tax_field_amount)), $printer->characters_per_line, ' ') . "\n";
-                            endif;
-                        endif;
-                    }
-                endif;
-
-                if($sale->total_payable && $sale->total_payable!="0.00"):
-                    $totals.= printLine(lang("total_payable"). ": " .(getAmt($sale->total_payable)), $printer->characters_per_line)."\n";
-                endif;
-                if($sale->paid_amount && $sale->paid_amount!="0.00"):
-                    $totals.= printLine(lang("paid_amount"). ": " .(getAmt($sale->paid_amount)), $printer->characters_per_line)."\n";
-                endif;
-
-                if($sale->due_amount && $sale->due_amount!="0.00"):
-                    $totals.= printLine(lang("due_amount"). ": " .(getAmt($sale->due_amount)), $printer->characters_per_line)."\n";
-                endif;
-                if($sale->hidden_given_amount && $sale->hidden_given_amount!="0.00"):
-                    $totals.= printLine(lang("given_amount"). ": " .(getAmt($sale->hidden_given_amount)), $printer->characters_per_line)."\n";
-                endif;
-                if($sale->hidden_change_amount && $sale->hidden_change_amount!="0.00"):
-                    $totals.= printLine(lang("change_amount"). ": " .(getAmt($sale->hidden_change_amount)), $printer->characters_per_line)."\n";
-                endif;
-                $data['totals'] = $totals;
-                //payment details
-                $payments = "";
-
-                    if(isset($sale->split_sale_id) && $sale->split_sale_id){
-                        $payment_details = json_decode(($sale->payment_object));
-                    }else{
-                        $payment_details = json_decode(json_decode($sale->payment_object));
-                    }
-
-                    $currency_type = trim_checker($sale->is_multi_currency);
-                    $multi_currency = trim_checker($sale->multi_currency);
-                    $multi_currency_rate = trim_checker($sale->multi_currency_rate);
-                    $multi_currency_amount = trim_checker($sale->multi_currency_amount);
-                    if($currency_type==1){
-                        $txt_multi_currency = "Paid in ".$multi_currency." ".$multi_currency_amount." where 1".$company->currency." = ".$multi_currency_rate." ".$multi_currency;
-                        $payments .= printLine( ($txt_multi_currency) . ":  ", $printer->characters_per_line, ' ') . "\n";
-                    }else{
-                        foreach ($payment_details as $value){
-                            $payment_name = $value->payment_name;
-                            $amount = $value->amount;
-                            if($value->payment_id==5){
-                                $payment_name = $value->payment_name;
-                            }
-                            $payments .= printLine(($payment_name) . ":  ".($amount), $printer->characters_per_line, ' ') . "\n";
-                        }
-                    }
-                $data['payments'] = $payments;
-
-                $return_data['printer_server_url'] = getIPv4WithFormat($printer->ipvfour_address);
-                $return_data['content_data'] = $data;
-                $return_data['print_type'] = "Invoice";
-                echo json_encode($return_data);
-            }
-
-        }
-    }
-
-    public function order_display_screen() {
-        if (!$this->session->has_userdata('user_id')) {
-            redirect('Authentication/index');
-        }
-        if (!$this->session->has_userdata('outlet_id')) {
-            redirect('Authentication/index');
-        }
-        $this->load->view('authentication/order_display_screen');
-    }
     public function mc(){
         $ms = exec('getmac'); 
         $ms = strtok($ms, ' ');
@@ -2585,410 +1732,17 @@ class Authentication extends Cl_Controller {
         }
         echo $msorhost;
     }
-    public function order_display_screen_data() {
-        $data_order_status = array();
-        $ready_div = '';
-        $preparing_div = '';
-        $sales = getStatusOrders();
-        $company_id = $this->session->userdata('company_id');
-        $company = getCompanyInfoById($company_id);
-      
-        foreach ($sales as $value){
-            $sale_no = $value->sale_no;
-            if($company->show_order_full_short==1){
-                $sale_no_parts = explode('-', $value->sale_no);
-                $sale_no = end($sale_no_parts);
-            }
 
-            $order_type = "";
-            $order_type_color = "";
-            if($value->order_type=='1'){
-                $order_type = lang('dine');
-                $order_type_color = "#2196f3";
-            }elseif($value->order_type=='2'){
-                $order_type = lang('take_away');
-            }elseif($value->order_type=='3'){
-                $order_type = lang('delivery');
-                $order_type_color = "#b40c0c";
-            }
-            if($value->status==2){
-                $ready_div.='<div class="box_ready">
-                                <i style="cursor:pointer;font-size:35px;float:right;color:#FF503D;opacity:.3" data-sale_no="'.$sale_no.'" class="fa fa-times cancel_status"></i>
-                            <div class="content1">
-                                <div class="cart_item">
-                                    <img src="'.base_url().'assets/media/prepare.png" widht="60" height="60">
-                                    <div class="cart_item_inner_part">
-                                        <h2 style="font-weight: bold;text-align: center;">'.$sale_no.'</h2>
-                                        <p style="font-weight: bold;float: right;" class="order_type_screen_p">
-                                            <span>'.$order_type.'</span>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="header1">
-                                '.$value->customer_name.'
-                            </div>
-                        </div>';
-            }else if($value->status==3){
-                $preparing_div.='<div class="box_started">
-                <i style="cursor:pointer;font-size:35px;float:right;color:#FF503D;opacity:.3" data-sale_no="'.$sale_no.'" class="fa fa-times cancel_status"></i>
-                            <div class="content1">
-                                <div class="cart_item">
-                                    <img src="'.base_url().'assets/media/Group.png" widht="60" height="60">
-                                    <div class="cart_item_inner_part">
-                                        <h2 style="font-weight: bold;text-align: center;">'.$sale_no.'</h2>
-                                        <p class="order_type_screen_p">
-                                            <span style="font-weight: bold;float: right    ;">'.$order_type.'</span>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="header1">
-                               '.$value->customer_name.'
-                            </div>
-                        </div>';
-            }
-        }
-        $data_order_status['ready_div'] =$ready_div;
-        $data_order_status['preparing_div'] =$preparing_div;
-        echo json_encode($data_order_status);
-    }
-    public function setCloseSaleEndOfDay(){
-        $sale_no = $_POST['sale_no'];
-        $select_kitchen_row = getKitchenSaleDetailsBySaleNo($sale_no);
-        if($select_kitchen_row){
-            $data_kitchen['is_pickup_sale'] = 2;
-            $this->Common_model->updateInformation($data_kitchen, $select_kitchen_row->id, "tbl_kitchen_sales");
-        }
-        echo "Success";
-    }
-    public function remove_kitchen_data(){
-        $sale_no = $_POST['sale_no'];
-        $select_kitchen_row = getKitchenSaleDetailsBySaleNo($sale_no);
-        if($select_kitchen_row){
-            $data_kitchen['is_kitchen'] = 2;
-            $this->Common_model->updateInformation($data_kitchen, $select_kitchen_row->id, "tbl_kitchen_sales");
-        }
-        echo "Success";
-    }
-    public function getOutlets() {
-        $company_id = htmlspecialcharscustom($this->input->post('company_id'));
-        $outlets = $this->Common_model->getDataCustomName("tbl_outlets",'company_id',$company_id);
-        $html = '<option>'.lang('select').'</option>';
-        foreach ($outlets as $value){
-            $html.='<option data-outlet_address="'.$value->address.'" data-outlet_phone="'.$value->phone.'" data-outlet_email="'.$value->email.'" value="'.$value->id.'">'.$value->outlet_name.'</option>';
-        }
-        $return['outlets'] = $html;
-        if($company_id){
-            $company = getCompanyInfoById($company_id);
-        }else{
-            $company = getCompanyInfo();
-        }
-
-
-        $reservation_times = json_decode($company->reservation_times);
-        $html = '';
-        if(isset($company->reservation_times) && $company->reservation_times):
-        foreach ($reservation_times as $value):
-            $txt_check = "fa fa-times reservation_times";
-            if($value->status==1){
-                $txt_check = "fa fa-check";
-            }
-            $html.='<li class="available">
-                <i class="'.$txt_check.' available_check" data-title="'.escape_output(isset($value->counter_name) && $value->counter_name?$value->counter_name:'').'"></i>
-                <span>'.escape_output(isset($value->counter_name) && $value->counter_name?$value->counter_name:'').'
-                <b>('.(isset($value->start_time) && $value->start_time?$value->start_time:'-').' - '.(isset($value->end_time) && $value->end_time?$value->end_time:'-').')</b></span>
-            </li>';
-        endforeach;
-        endif;
-        $return['times'] = $html;
-        echo json_encode($return);
-    }
-    public function add_reservation() {
-        $data = array();
-        $data['company_id'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('company_id')));
-        $data['outlet_id'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('outlet_id')));
-        $data['name'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('name')));
-        $data['phone'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('phone')));
-        $data['email'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('email')));
-        $data['number_of_guest'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('number_of_guest')));
-        $data['reservation_date'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('reservation_date')));
-        $data['reservation_type'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('reservation_type')));
-        $data['special_request'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('special_request')));
-        $data['reservation_order_receiving_id']  = getReservationOrderReceivingId($data['outlet_id']);
-        $this->Common_model->insertInformation($data, "tbl_reservations");
-
-        $notification = "a new reservation has been placed";
-        $notification_data = array();
-        $notification_data['notification'] = $notification;
-        $notification_data['sale_id'] = '';
-        $notification_data['waiter_id'] = '';
-        $notification_data['outlet_id'] =  $data['outlet_id'];
-        $this->db->insert('tbl_notifications', $notification_data);
-
-        $this->session->set_flashdata('exception', "Your reservation has been successfully added, we will contact with you soon. Thanks");
-        redirect('Authentication/reservation');
-    }
-    public function setTableDesign() {
-        $area_id =escape_output($_POST['area_id']);
-        $data = array();
-        $reset_layout = escape_output($_POST['reset_layout']);
-        if($reset_layout==1){
-            $data['table_design_content'] = '';
-        }else{
-            // This variable could not be escaped because this is html content
-            $data['table_design_content'] = base64_decode($_POST['table_design_content']);
-        }
-        $this->Common_model->updateInformation($data, $area_id, "tbl_areas");
-
-        $data_old['is_setting'] = 1;
-        $this->db->where('area', $area_id);
-        $this->db->update('tbl_tables', $data_old);
-
-        echo json_encode("Success");
-    }
-
-    public function updateTableLoyoutBG() {
-        //update background color of layout.
-        $company_id = $this->session->userdata('company_id');
-        $data = array();
-        $data['table_bg_color'] =escape_output($_POST['table_bg_color']);
-        $this->Common_model->updateInformation($data, $company_id, "tbl_companies");
-        $this->session->set_userdata($data);
-        echo json_encode("Success");
-    }
-    public function getTableDesign(){
-        $tables = $this->Common_model->getTables();
-        $area_id = escape_output($_POST['id']);
-        $area = $this->Common_model->getDataById($area_id, "tbl_areas");
-        $new_added_table = $this->Common_model->getNewAddedTable();
-        
-
-        $html_content = '';
-        $i = 1;
-        foreach ($tables as $key=>$value){
-            $left = $i*55;
-            $top = $i*15;
-            $i++;
-            $html_content .= '<div style="left: '.$left.'px;top: '.$top.'px;" class="drag element parent-container  text-element table_box default_box_style_default">
-                                    <div class="div_rectangular img_bg_'.$value->sit_capacity.'">
-                                        <div class="trigger_to_select_other get_table_details table_data_'.$value->id.'" data-name="'.$value->name.'" data-id="'.$value->id.'" data-hidden_table_capacity="'.$value->sit_capacity.'">'.$value->name.'</div>
-                                    </div>
-                                </div>';
-        }
-
-
-        $html_content.='</tbody>
-                    </table>';
-
-        $html_content_new = '';
-        $i = 1;
-        foreach ($new_added_table as $key=>$value){
-            $left = $i*55;
-            $top = $i*15;
-            $i++;
-            $html_content_new .= '<div style="left: '.$left.'px;top: '.$top.'px;" class="drag element parent-container  text-element table_box default_box_style_default">
-                                    <div class="div_rectangular img_bg_'.$value->sit_capacity.'">
-                                        <div class="trigger_to_select_other get_table_details table_data_'.$value->id.'" data-name="'.$value->name.'" data-id="'.$value->id.'" data-hidden_table_capacity="'.$value->sit_capacity.'">'.$value->name.'</div>
-                                    </div>
-                                </div>';
-        }
-
-
-        $html_content_new.='</tbody>
-                    </table>';
-
-
-        $register_detail = array(
-            'opening_date_time' => '',
-            'closing_date_time' => '',
-            'new_html_table' => $html_content_new,
-            'html_table' => $html_content,
-            'html_design_content' => $area->table_design_content,
-        );
-        echo json_encode($register_detail);
-    }
-    public function changeReservation() {
-        $id = htmlspecialcharscustom($this->input->post($this->security->xss_clean('id')));
-        $status = htmlspecialcharscustom($this->input->post($this->security->xss_clean('status')));
-
-        $data = array();
-        $data['status'] =$status;
-        $this->Common_model->updateInformation($data, $id, "tbl_reservations");
-        $return_data['msg'] = lang('reservation_status_change');
-
-        echo json_encode($return_data);
-    }
-    public function removeReservation() {
-        $id = htmlspecialcharscustom($this->input->post($this->security->xss_clean('id')));
-        $this->Common_model->deleteStatusChange($id, "tbl_reservations");
-        $return_data['msg'] = lang('remove_reservation_status');
-
-        echo json_encode($return_data);
-    }
-    public function getReservations(){
-
-        $reservations = $this->Common_model->getReservations();
-        $html_content = '<table id="datatable111111" class="table_register_details top_margin_15"> <thead><tr>
-                        <th class="ir_w_12">'.lang('name').'</th>
-                        <th class="ir_w_9">'.lang('phone').'</th>
-                        <th class="ir_w_11">'.lang('email').'</th>
-                        <th class="ir_w_9">'.lang('number_of_guest').'</th>
-                        <th class="ir_w_9">'.lang('reservation_date').'</th>
-                        <th class="ir_w_1">'.lang('reservation_type').'</th>
-                        <th>'.lang('special_request').'</th>
-                        <th class="ir_w_1">'.lang('status').'</th>
-                        <th class="ir_w_1">'.lang('actions').'</th>
-                    </tr> </thead>
-                    <tbody>';
-
-
-        foreach ($reservations as $key=>$value){
-            $options = '<option data-id="'.$value->id.'" '.($value->status=="Pending"?'selected':'').' value="Pending">Pending</option>';
-            $options .= '<option data-id="'.$value->id.'" '.($value->status=="Accept"?'selected':'').' value="Accept">Accept</option>';
-            $options .= '<option data-id="'.$value->id.'" '.($value->status=="Decline"?'selected':'').' value="Decline">Decline</option>';
-            $options .= '<option data-id="'.$value->id.'" '.($value->status=="Done"?'selected':'').' value="Done">Done &nbsp;&nbsp;&nbsp;&nbsp;.</option>';
-            $bg_color = '';
-            if($value->status=="Accept"){
-                $bg_color = '#b6feb6';
-            }else if($value->status=="Pending"){
-                $bg_color = '#ffc3c3';
-            }else if($value->status=="Done"){
-                $bg_color = '#b6feb6';
-            }else if($value->status=="Decline"){
-                $bg_color = '#ffb28e';
-            }
-            $html_content .= '<tr">
-                                <td>'.$value->name.'</td>
-                                <td>'.$value->phone.'</td>
-                                <td>'.$value->email.'</td>
-                                <td>'.$value->number_of_guest.'</td>
-                                <td>'.$value->reservation_date.'</td>
-                                <td>'.$value->reservation_type.'</td>
-                                <td>'.$value->special_request.'</td>
-                                <td><select style="    border: none;
-    background-color: '.$bg_color.';
-    color: white;
-    padding: 6px;
-    border-radius: 11px; " class="form-control change_status_reservation">'.$options.'</select></td>
-                                <td style="text-align: center"><i data-id="'.$value->id.'" class="fa fa-trash remove_reservation_row" style="color:red;cursor: pointer"></i> </td>
-                        </tr>';
-        }
-
-
-        $html_content.='</tbody>
-                    </table>';
-
-
-        $register_detail = array(
-            'opening_date_time' => '',
-            'closing_date_time' => '',
-            'html_content_for_div' => $html_content,
-        );
-        echo json_encode($register_detail);
-    }
-    public function reservationSetting($id = '') {
-        if (!$this->session->has_userdata('user_id')) {
-            redirect('Authentication/index');
-        }
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            $status = $this->input->post($this->security->xss_clean('status'));
-            $start_time = $this->input->post($this->security->xss_clean('start_time'));
-            $end_time = $this->input->post($this->security->xss_clean('end_time'));
-            $text_header = $this->input->post($this->security->xss_clean('text_header'));
-            $main_array = array();
-            $i =1;
-            foreach ($start_time as $key=>$value){
-                $end_time1 = explode(":",$end_time[$key]);
-                $end_time2 = explode(" ",$end_time[$key]);
-                if($end_time1[0]==12 && $end_time2[1]=="am"){
-                    $end_time_int = 24;
-                }else{
-                    $end_time_int = date("G:i", strtotime($end_time[$key]));
-                }
-                $status_name = "status_".$i;
-                $tmp_array = array();
-                $tmp_array['counter'] = getCounter($text_header[$key]);
-                $tmp_array['status'] = isset($_POST[$status_name]) && $_POST[$status_name]?$_POST[$status_name]:'';
-                $tmp_array['counter_name'] = ($text_header[$key]);
-                $tmp_array['start_time'] = $value;
-                $tmp_array['end_time'] = $end_time[$key];
-                $tmp_array['start_time_int'] = date("G:i", strtotime($value));
-                $tmp_array['end_time_int'] = $end_time_int;
-                $main_array[] = $tmp_array;
-                $i++;
-            }
-
-            $outlet_info = array();
-            $outlet_info['reservation_status'] = $this->input->post($this->security->xss_clean('reservation_status'));;
-            $outlet_info['reservation_times'] = json_encode($main_array);
-            $this->Common_model->updateInformation($outlet_info, $id, "tbl_companies");
-            $this->session->set_flashdata('exception',lang('update_success'));
-
-            redirect('authentication/reservationSetting');
-
-        } else {
-            $data = array();
-            $data['company'] = getCompanyInfo();
-            $data['main_content'] = $this->load->view('authentication/reservationSetting', $data, TRUE);
-            $this->load->view('userHome', $data);
-        }
-    }
-    public function hst(){
-        $MAC = exec('getmac');
-        $MAC = strtok($MAC, ' ');
-
-        $macorhost = '';
-
-        if ($MAC) {
-            $macorhost = $MAC;
-        }else{
-            $macorhost = gethostname();
-        }
-
-        echo escape_output($macorhost);
-    }
-    public function remove_item_checking(){
-        $food_menu_id = $_POST['food_menu_id'];
-        $sale_no = escape_output($_POST['sale_no']);
-        $reason = escape_output($_POST['reason']);
-        $qty = $_POST['qty'];
-        $event_txt = "<b>Item remove from Sale No: ".$sale_no.", Reason: ".$reason."</b><br>";
-        $event_txt .= getFoodMenuNameById($food_menu_id)."(".getFoodMenuNameById($food_menu_id).") - ".$qty."qty";
-        putAuditLog($this->session->userdata('user_id'),$event_txt,"Remove Item",date('Y-m-d H:i:s'));
-        echo json_encode("success");
-    }
     /**
      * sorting category table by ajax
      * @access public
      * @return array
      */
-    public function sortingCategory() {
-        // This variable could not be escaped because this is array content
-        $cats = $this->input->get('cats');
-        $i = 1;
-        foreach ($cats as $key=>$value){
-            $data = array();
-            $data['order_by'] = $i;
-            $this->Common_model->updateInformation($data,$cats[$key], "tbl_food_menu_categories");
-            $i++;
-        }
-        echo json_encode('success');
-    }
     /**
      * sorting category table by ajax
      * @access public
      * @return array
      */
-    public function setPickupClose() {
-        $sale_no = escape_output($this->input->post('sale_no'));
-
-        $select_kitchen_row = getKitchenSaleDetailsBySaleNo($sale_no);
-        $this->db->delete("tbl_kitchen_sales_details", array("sales_id" => $select_kitchen_row->id));
-        $this->db->delete("tbl_kitchen_sales_details_modifiers", array("sales_id" => $select_kitchen_row->id));
-        $this->db->delete("tbl_kitchen_sales", array("id" => $select_kitchen_row->id));
-        echo json_encode('success');
-    }
     /**
      * database Backup
      * @access public
@@ -3293,9 +2047,6 @@ class Authentication extends Cl_Controller {
                                             $outlet_session['default_waiter'] =$outlet_info->default_waiter;
                                         endif;
                                         $this->session->set_userdata($outlet_session);
-                                        if ($user_information->designation == 'Waiter') {
-                                            redirect("Sale/POS");
-                                        }
                                     endif;
 
                                     
@@ -3690,5 +2441,3 @@ class Authentication extends Cl_Controller {
  
   
 }
-
-

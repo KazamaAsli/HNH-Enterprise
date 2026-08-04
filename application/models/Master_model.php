@@ -127,21 +127,6 @@ class Master_model extends CI_Model {
         }
     }
      /**
-     * get Image Upload Configuration
-     * @access public
-     * @return object
-     * @param no
-     */
-    public function getImageUploadConfiguaration(){
-        // $config['upload_path']       =       $this->gallery_path.'/upload';
-        $config['upload_path']      =       realpath(APPPATH.'../assets').'POS';
-        $config['allowed_types']    =       'gif|png|jpg|jpeg';
-        $config['max_size']         =       '6000';
-        $config['max_width']        =       '0';
-        $config['max_height']       =       '0';
-        return $config;
-    }
-     /**
      * upload Image
      * @access public
      * @return object
@@ -173,4 +158,3 @@ class Master_model extends CI_Model {
     
 
 }
-

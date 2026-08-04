@@ -1,7 +1,7 @@
 <!-- ============================================================
   HNH ENTERPRISE CORE DASHBOARD (Phase 1)
   Welcome / Company Profile / Total Users / Total Roles / System Status
-  No POS or food-service data is shown.
+  ERP shell: company profile, master data counters, users, and system status.
 ============================================================ -->
 <section class="main-content-wrapper dashboard_content">
 

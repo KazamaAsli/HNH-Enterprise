@@ -1,19 +1,8 @@
 <section class="main-content-wrapper">
     <?php
-    if ($this->session->flashdata('exception')) {
-        echo '<section class="alert-wrapper"><div class="alert alert-success alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button><div class="alert-body"><p class="m-0"><i class="icon fa fa-check"></i> ';
-        echo escape_output($this->session->flashdata('exception'));
-        unset($_SESSION['exception']);
-        echo '</p></div></div></section>';
-    }
-    if ($this->session->flashdata('exception_er')) {
-        echo '<section class="alert-wrapper"><div class="alert alert-danger alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button><div class="alert-body"><p class="m-0"><i class="icon fa fa-exclamation-triangle"></i> ';
-        echo escape_output($this->session->flashdata('exception_er'));
-        unset($_SESSION['exception_er']);
-        echo '</p></div></div></section>';
-    }
+    $this->load->view('sales_document/alerts');
     $company = getCompanyInfo();
-    $status_classes = array('Draft' => 'bg-secondary', 'Confirmed' => 'bg-primary', 'In Progress' => 'bg-info', 'Completed' => 'bg-success', 'Cancelled' => 'bg-danger');
+    $status_meta = salesDocumentStatusMeta('sales_order', $item->status);
     ?>
 
     <section class="content-header">
@@ -21,7 +10,7 @@
             <div class="col-sm-12 col-md-8">
                 <h3 class="top-left-header"><?php echo lang('sales_order_details'); ?></h3>
             </div>
-            <div class="col-sm-12 col-md-4 d-flex gap-2 justify-content-md-end">
+            <div class="col-sm-12 col-md-4 sales-document-header-actions">
                 <a href="<?php echo base_url(); ?>SalesOrder/addEdit/<?php echo escape_output($this->custom->encrypt_decrypt($item->id, 'encrypt')); ?>" class="btn bg-blue-btn"><i data-feather="edit"></i> <?php echo lang('edit'); ?></a>
                 <a href="<?php echo base_url(); ?>SalesOrder/index" class="btn btn-default"><i data-feather="arrow-left"></i> <?php echo lang('back'); ?></a>
             </div>
@@ -35,7 +24,7 @@
                     <h4 class="box-title mb-0"><i data-feather="file-text"></i> <?php echo lang('sales_order_number'); ?>: <b><?php echo escape_output($item->sales_order_no); ?></b></h4>
                 </div>
                 <div class="col-sm-12 col-md-4 text-md-end">
-                    <span class="badge <?php echo escape_output(isset($status_classes[$item->status]) ? $status_classes[$item->status] : 'bg-secondary'); ?>"><?php echo escape_output($item->status); ?></span>
+                    <span class="badge sales-document-badge <?php echo escape_output($status_meta['class']); ?>"><?php echo escape_output($status_meta['label']); ?></span>
                 </div>
             </div>
             <div class="row m-2">
@@ -81,16 +70,19 @@
                             <td><b><?php echo escape_output(formatAmountForCompany($line->subtotal, $company)); ?></b></td>
                         </tr>
                     <?php endforeach; ?>
+                    <?php if (empty($items)): ?>
+                        <?php $this->load->view('sales_document/empty_table', array('colspan' => 8, 'title' => lang('no_items_title'), 'message' => lang('no_items_message'))); ?>
+                    <?php endif; ?>
                     </tbody>
                 </table>
             </div>
             <div class="row m-2"><div class="col-sm-12 col-lg-5 offset-lg-7">
-                <table class="table">
+                <table class="table sales-document-summary">
                     <tbody>
                     <tr><td class="text-muted"><?php echo lang('subtotal'); ?></td><td class="text-end"><?php echo escape_output(formatAmountForCompany($item->subtotal, $company)); ?></td></tr>
                     <tr><td class="text-muted"><?php echo lang('discount'); ?></td><td class="text-end"><?php echo escape_output(formatAmountForCompany($item->total_discount, $company)); ?></td></tr>
                     <tr><td class="text-muted"><?php echo lang('ppn'); ?> (<?php echo escape_output(number_format((float)$item->ppn_percent, 2)); ?>%)</td><td class="text-end"><?php echo escape_output(formatAmountForCompany($item->tax_amount, $company)); ?></td></tr>
-                    <tr class="fw-bold"><td><?php echo lang('grand_total'); ?></td><td class="text-end text-primary"><?php echo escape_output(formatAmountForCompany($item->grand_total, $company)); ?></td></tr>
+                    <tr class="fw-bold sales-document-grand-total"><td><?php echo lang('grand_total'); ?></td><td class="text-end text-primary"><?php echo escape_output(formatAmountForCompany($item->grand_total, $company)); ?></td></tr>
                     </tbody>
                 </table>
             </div></div>
@@ -119,15 +111,18 @@
                     <?php foreach ($timeline as $event): ?>
                         <tr>
                             <td><?php echo escape_output(date('d M Y H:i', strtotime($event->changed_date))); ?></td>
-                            <td><span class="badge <?php echo escape_output(isset($status_classes[$event->new_status]) ? $status_classes[$event->new_status] : 'bg-secondary'); ?>"><?php echo escape_output($event->new_status); ?></span></td>
+                            <?php $event_meta = salesDocumentStatusMeta('sales_order', $event->new_status); ?>
+                            <td><span class="badge sales-document-badge <?php echo escape_output($event_meta['class']); ?>"><?php echo escape_output($event_meta['label']); ?></span></td>
                             <td><?php echo escape_output($event->notes ?: '-'); ?></td>
                             <td><?php echo escape_output($event->changed_by_name ?: '-'); ?></td>
                         </tr>
                     <?php endforeach; ?>
+                    <?php if (empty($timeline)): ?>
+                        <?php $this->load->view('sales_document/empty_table', array('colspan' => 4, 'title' => lang('no_timeline_title'), 'message' => lang('no_timeline_message'), 'icon' => 'clock')); ?>
+                    <?php endif; ?>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 </section>
-

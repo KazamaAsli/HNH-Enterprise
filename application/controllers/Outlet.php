@@ -24,7 +24,6 @@ class Outlet extends Cl_Controller {
         $this->load->model('Authentication_model');
         $this->load->model('Common_model');
         $this->load->model('Outlet_model');
-        $this->load->model('Sale_model');
         $this->load->library('form_validation');
         $this->Common_model->setDefaultTimezone();
         $this->config->load('zatca_config', TRUE);
@@ -137,7 +136,6 @@ class Outlet extends Cl_Controller {
             $this->form_validation->set_rules('address',lang('address'), 'required|max_length[200]');
             $this->form_validation->set_rules('phone', lang('phone'), 'required');
             if(str_rot13($language_manifesto)=="eriutoeri"):
-                $this->form_validation->set_rules('default_waiter', lang('Default_Waiter'), 'max_length[11]');
             endif;
             
             // If Connect ZATCA button clicked OR Enable ZATCA checkbox is checked, validate ZATCA fields as required
@@ -166,7 +164,6 @@ class Outlet extends Cl_Controller {
                 $outlet_info['email'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('email')));
                 $outlet_info['online_order_module'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('online_order_module')));
                 if(str_rot13($language_manifesto)=="eriutoeri"):
-                    $outlet_info['default_waiter'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('default_waiter')));
                     $outlet_info['active_status'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('active_status')));
                 endif;
                 
@@ -264,7 +261,6 @@ class Outlet extends Cl_Controller {
                     $data['deliveryPartners'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_delivery_partners");
                     $data['items'] = $this->Common_model->getFoodMenuForOutlet($company_id, "tbl_food_menus");
                     $data['outlet_code'] = $this->Outlet_model->generateOutletCode();
-                    $data['waiters'] = $this->Sale_model->getWaitersForThisCompanyForOutlet1($company_id,'tbl_users');
                     $data['main_content'] = $this->load->view('outlet/addOutlet', $data, TRUE);
                     $this->load->view('userHome', $data);
                 } else {
@@ -273,7 +269,6 @@ class Outlet extends Cl_Controller {
                     $data['deliveryPartners'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_delivery_partners");
                     $data['items'] = $this->Common_model->getFoodMenuForOutlet($company_id, "tbl_food_menus");
                     $data['outlet_information'] = $this->Common_model->getDataById($id, "tbl_outlets");
-                    $data['waiters'] = $this->Sale_model->getWaitersForThisCompanyForOutlet1($company_id,'tbl_users');
                     $data['main_content'] = $this->load->view('outlet/editOutlet', $data, TRUE);
                     $this->load->view('userHome', $data);
                 }
@@ -292,7 +287,6 @@ class Outlet extends Cl_Controller {
                 $data['deliveryPartners'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_delivery_partners");
                 $data['items'] = $this->Common_model->getFoodMenuForOutlet($company_id, "tbl_food_menus");
                 $data['outlet_code'] = $this->Outlet_model->generateOutletCode();
-                $data['waiters'] = $this->Sale_model->getWaitersForThisCompanyForOutlet1($company_id,'tbl_users');
                 $data['main_content'] = $this->load->view('outlet/addOutlet', $data, TRUE);
                 $this->load->view('userHome', $data);
             } else {
@@ -301,7 +295,6 @@ class Outlet extends Cl_Controller {
                 $data['deliveryPartners'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_delivery_partners");
                 $data['items'] = $this->Common_model->getFoodMenuForOutlet($company_id, "tbl_food_menus");
                 $data['outlet_information'] = $this->Common_model->getDataById($id, "tbl_outlets");
-                $data['waiters'] = $this->Sale_model->getWaitersForThisCompanyForOutlet1($company_id,'tbl_users');
                 $selected_modules =  explode(',',$data['outlet_information']->food_menus);
                 $selected_modules_arr = array();
                 foreach ($selected_modules as $value) {
@@ -332,22 +325,14 @@ class Outlet extends Cl_Controller {
         $outlet_session['email'] = $outlet_details->email;
         $outlet_session['online_order_module'] = $outlet_details->online_order_module;
 
-        if(str_rot13($language_manifesto)=="eriutoeri"):
-            $outlet_session['default_waiter'] = $outlet_details->default_waiter;
-        else:
-            $setting = getCompanyInfo();
-            $outlet_session['default_waiter'] = $setting->default_waiter;
-        endif;
         $this->session->set_userdata($outlet_session);
         
         if (!$this->session->has_userdata('clicked_controller')) {
             
             if ($this->session->userdata('role') == 'Admin') {
                 redirect('Dashboard/dashboard');
-            } else if($this->session->userdata('role') == 'Chef') {
-                redirect('Kitchen/kitchens');
             } else {
-               redirect('POSChecker/posAndWaiterMiddleman');
+               redirect('Dashboard/dashboard');
             }
         } else {
             $clicked_controller = $this->session->userdata('clicked_controller');
@@ -356,7 +341,7 @@ class Outlet extends Cl_Controller {
             $this->session->unset_userdata('clicked_controller');
             $this->session->unset_userdata('clicked_method');
             if($clicked_method=="get_new_notifications_ajax"){
-                redirect('POSChecker/posAndWaiterMiddleman');
+                redirect('Dashboard/dashboard');
             }else{
                 redirect($clicked_controller . '/' . $clicked_method);
             }

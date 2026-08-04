@@ -52,7 +52,6 @@ $controller_entities = array(
         'inventory_adjustment_void',
     ),
     'Production.php' => array('production', 'production_void'),
-    'Sale.php' => array('sale', 'sale_refund'),
 );
 foreach ($controller_entities as $file => $entities) {
     $source = file_get_contents($root . '/application/controllers/' . $file);
@@ -61,16 +60,6 @@ foreach ($controller_entities as $file => $entities) {
             failJurnalCoverageTest($file . ' belum mengantrekan ' . $entity_type . '.');
         }
     }
-}
-
-$sale_source = file_get_contents($root . '/application/controllers/Sale.php');
-$split_start = strpos($sale_source, 'public function add_sale_by_ajax_split');
-$split_end = strpos($sale_source, 'public function push_online', $split_start);
-$split_source = $split_start !== false && $split_end !== false
-    ? substr($sale_source, $split_start, $split_end - $split_start)
-    : '';
-if (strpos($split_source, "enqueueEntity(\n                'sale'") === false) {
-    failJurnalCoverageTest('split sale belum masuk antrean Jurnal.');
 }
 
 echo 'Jurnal transaction coverage test passed.' . PHP_EOL;

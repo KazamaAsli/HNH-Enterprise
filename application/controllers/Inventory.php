@@ -25,7 +25,6 @@ class Inventory extends Cl_Controller {
         $this->load->model('Common_model');
         $this->load->model('Inventory_model');
         $this->load->model('Master_model');
-        $this->load->model('Sale_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
         
@@ -82,7 +81,7 @@ class Inventory extends Cl_Controller {
         $data['ingredient_categories'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_ingredient_categories");
         $data['ingredients'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_ingredients");
 
-        $data['foodMenus'] = $this->Sale_model->getAllFoodMenus();
+        $data['foodMenus'] = $this->Common_model->getAllFoodMenus();
         $data['inventory'] = $this->Inventory_model->getInventory($category_id, $ingredient_id, $food_id);
         $data['main_content'] = $this->load->view('inventory/inventory', $data, TRUE);
         $this->load->view('userHome', $data);
@@ -117,7 +116,7 @@ class Inventory extends Cl_Controller {
         $data = array();
         $food_id = $this->input->post('food_id');
         $company_id = $this->session->userdata('company_id');
-        $data['foodMenus'] = $this->Sale_model->getAllFoodMenus();
+        $data['foodMenus'] = $this->Common_model->getAllFoodMenus();
         $category_id = $this->input->post('category_id');
         $data['ingredient_categories'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_food_menu_categories");
         $data['inventory'] = $this->Inventory_model->getInventoryFoodMenu($food_id,$category_id);

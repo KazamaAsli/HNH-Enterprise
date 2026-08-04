@@ -64,10 +64,7 @@
                                         <select name="designation" class="form-control select2">
                                     <option value=""><?php echo lang('select'); ?></option>
                                     <option <?php echo set_select('designation','Admin')?> <?php echo isset($user_details->designation) &&  $user_details->designation=="Admin"?'selected':''?> value="Admin"><?php echo lang('Admin'); ?></option>
-                                    <option <?php echo set_select('designation','Cashier')?> <?php echo isset($user_details->designation) &&  $user_details->designation=="Cashier"?'selected':''?> value="Cashier"><?php echo lang('Cashier'); ?></option>
                                     <option <?php echo set_select('designation','Manager')?> <?php echo isset($user_details->designation) &&  $user_details->designation=="Manager"?'selected':''?> value="Manager"><?php echo lang('Manager'); ?></option>
-                                    <option <?php echo set_select('designation','Waiter')?> <?php echo isset($user_details->designation) &&  $user_details->designation=="Waiter"?'selected':''?> value="Waiter"><?php echo lang('Waiter'); ?></option>
-                                    <option <?php echo set_select('designation','Chef')?> <?php echo isset($user_details->designation) &&  $user_details->designation=="Chef"?'selected':''?> value="Chef"><?php echo lang('Chef'); ?></option>
                                     <option <?php echo set_select('designation','Normal User')?> <?php echo isset($user_details->designation) &&  $user_details->designation=="Normal User"?'selected':''?> value="Normal User"><?php echo lang('Normal_Users'); ?></option>
                                     <option <?php echo set_select('designation','Others')?> <?php echo isset($user_details->designation) &&  $user_details->designation=="Others"?'selected':''?> value="Others"><?php echo lang('Others'); ?></option>
                                 </select>
@@ -122,30 +119,6 @@
                             <?php
                         endif;
                         ?>
-                        <div class="col-sm-12 mb-2 col-md-6">
-                            <div class="form-group">
-                                <label><?php echo lang('kitchens'); ?><small>(<?php echo lang('user_tooltip_kitchens'); ?>)</small></label>
-                                <br>
-                                <?php
-                                foreach ($kitchens as $value) {
-                                    $kitchens_tmp = explode(",",$user_details->kitchens);
-                                    $checked = '';
-                                    if(isset($kitchens_tmp) && $kitchens_tmp){
-                                        foreach ($kitchens_tmp as $ky=>$v){
-                                            if ($v == $value->id) {
-                                                $checked=  "checked";
-                                            }
-                                        }
-                                    }
-
-                                    ?>
-                                    <label class="container mt-2">
-                                        <input class="outlet_class" <?=escape_output($checked)?>  type="checkbox" name="kitchens[]" <?php echo set_checkbox('kitchens[]', $value->id); ?> value="<?php echo escape_output($value->id) ?>"> <?php echo escape_output($value->name) ?>
-                                        <span class="checkmark"></span>
-                                    </label>
-                                <?php } ?>
-                            </div>
-                        </div>
                     </div>
                     <p>&nbsp;</p>
                     <div class="row">
@@ -175,30 +148,6 @@
                     <div id="will_login_section"
                         style="display:<?php if($user_details->will_login=="Yes"){echo "block;";}else{echo "none;";}?>">
                         <div class="row">
-                            <div class="col-sm-12 mb-2 col-md-3">
-                                <div class="form-group">
-                                    <label> <?php echo lang('order_receiving'); ?></label>
-                                    <select  class="form-control select2" name="order_receiving_id" id="order_receiving_id">
-                                        <option value=""><?php echo lang('select'); ?></option>
-                                        <?php
-                                        foreach ($waiters as $value):
-                                            if($value->designation=="Cashier"):
-                                                if($user_details->id!=$value->id):
-                                                ?>
-                                                <option <?php echo ($user_details->order_receiving_id==$value->id)?'selected':''?>  <?php echo set_select('order_receiving_id',$value->id)?> value="<?=$value->id?>"><?=$value->full_name?></option>
-                                                <?php
-                                                endif;
-                                            endif;
-                                        endforeach;
-                                        ?>
-                                    </select>
-                                </div>
-                                <?php if (form_error('order_receiving_id')) { ?>
-                                    <div class="callout callout-danger my-2">
-                                        <?php echo form_error('order_receiving_id'); ?>
-                                    </div>
-                                <?php } ?>
-                            </div>
                             <div class="clearfix"></div>
                             <div class="col-sm-12 mb-2 col-md-3">
                                 <div class="form-group">

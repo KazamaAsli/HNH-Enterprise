@@ -409,33 +409,6 @@ if ($this->session->flashdata('exception')) {
                             $check_walk_in_customer = 1;
                             if(str_rot13($language_manifesto)!="eriutoeri"):
                             ?>
-                            <div class="mb-3 col-sm-12 col-md-4 col-lg-3">
-
-                                <div class="form-group">
-                                    <label> <?php echo lang('Default_Waiter'); ?>  </label>
-                                    <select tabindex="9" class="form-control select2" name="default_waiter"
-                                        id="default_waiter">
-                                        <option value=""><?php echo lang('select'); ?></option>
-                                        <?php
-                                    foreach ($waiters as $value):
-                                        if($value->designation=="Waiter"):
-                                        ?>
-                                        <option
-                                            <?=($outlet_information->default_waiter==$value->id?'selected':($value->id==1?'selected':''))?>
-                                            value="<?=escape_output($value->id)?>"><?=escape_output($value->full_name)?>
-                                        </option>
-                                        <?php
-                                        endif;
-                                    endforeach;
-                                    ?>
-                                    </select>
-                                </div>
-                                <?php if (form_error('default_waiter')) { ?>
-                                <div class="callout callout-danger my-2">
-                                    <?php echo form_error('default_waiter'); ?>
-                                </div>
-                                <?php } ?>
-                            </div>
                             <?php endif; ?>
 
                             <div class="mb-3 col-sm-12 col-md-4 col-lg-3">

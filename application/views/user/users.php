@@ -57,7 +57,6 @@
                                 <th class="ir_w_8"><?php echo lang('designation'); ?></th>
                                 <th class="ir_w_8"><?php echo lang('email'); ?></th>
                                 <th class="ir_w_7"><?php echo lang('status'); ?></th>
-                                <th class="ir_w_20"><?php echo lang('kitchens'); ?></th>
                                 <th class="ir_w_20 <?=isset($language_manifesto) && $language_manifesto!="eriutoeri"?'txt_11':''?>"><?php echo lang('outlets'); ?></th>
                                 <th class="ir_w_20"><?php echo lang('role'); ?></th>
                                 <th class="ir_w_1 ir_txt_center not-export-col"><?php echo lang('actions'); ?></th>
@@ -85,7 +84,6 @@
                                 <td><?php echo escape_output($usrs->designation) ?></td>
                                 <td><?php echo escape_output($usrs->email_address) ?></td>
                                 <td><?php echo escape_output($usrs->active_status) ?></td>
-                                <td><?php echo getKitchens($usrs->kitchens); ?></td>
                                 <td class="<?=isset($language_manifesto) && $language_manifesto!="eriutoeri"?'txt_11':''?>"><?php echo getOutlets($usrs->outlets); ?></td>
                                 <td><?php echo getRole($usrs->role_id); ?></td>
 

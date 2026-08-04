@@ -126,6 +126,4 @@
         </div>
     </div>
 </section>
-<script type="text/javascript" src="<?php echo base_url(); ?>assets/POS/js/lib/tippy/popper.min.js"></script>
-<script type="text/javascript" src="<?php echo base_url(); ?>assets/POS/js/lib/tippy/tippy-bundle.umd.min.js"></script>
 <script src="<?php echo base_url(); ?>frequent_changing/js/add_role.js"></script>

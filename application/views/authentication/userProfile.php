@@ -10,67 +10,12 @@
         echo '</p></section>';
     }
     ?>
-    <?php
-        $is_display_1 = '';
-        $is_display_2 = '';
-        $is_display_3 = '';
-        $is_display_4 = '';
-        $role = $this->session->userdata('role');
-        $outlet_id = $this->session->userdata('outlet_id');
-        if($role!="Admin"){
-            $segment_2 = $this->uri->segment(2);
-            $segment_3 = $this->uri->segment(3);
-
-            $controller = "73";
-            $function = "pos_1";
-            if(!checkAccess($controller,$function)){
-                $is_display_1 = "none";
-            }
-            $controller = "104";
-            $function = "view";
-            if(!checkAccess($controller,$function)){
-                $is_display_2 = "none";
-            }
-            $controller = "98";
-            $function = "view";
-            if(!checkAccess($controller,$function)){
-                $is_display_3 = "none";
-            }
-            $controller = "1";
-            $function = "view";
-            if(!checkAccess($controller,$function)){
-                $is_display_4 = "none";
-            }
-        }
-        if(!$outlet_id){
-            $is_display_1 = "none";
-            $is_display_2 = "none";
-            $is_display_3 = "none";
-            $is_display_4 = "none";
-        }
-    ?>
     <div class="row">
-        <div class="col-md-3 mb-2" style="display: <?php echo escape_output($is_display_4)?>">
+        <div class="col-md-3 mb-2">
             <a class="btn new-btn w-100" href="<?php echo base_url() ?>Dashboard/dashboard">
                 <?php echo lang('dashboard'); ?>
             </a>
         </div>
-        <div class="col-md-3 mb-2" style="display: <?php echo escape_output($is_display_1)?>">
-            <a class="btn new-btn w-100" href="<?php echo base_url() ?>POSChecker/posAndWaiterMiddleman">
-                <?php echo lang('pos_screen'); ?>
-            </a>
-        </div>
-        <div class="col-md-3 mb-2" style="display: <?php echo escape_output($is_display_2)?>">
-            <a class="btn new-btn w-100" href="<?php echo base_url() ?>Waiter/panel">
-                <?php echo lang('waiter_screen'); ?>
-            </a>
-        </div>
-        <div class="col-md-3 mb-2" style="display: <?php echo escape_output($is_display_3)?>">
-            <a class="btn new-btn w-100" href="<?php echo base_url() ?>Kitchen/kitchens">
-                <?php echo lang('kitchen_panel'); ?>
-            </a>
-        </div>
-
     </div>
     <!-- general form elements -->
     <div class="row">

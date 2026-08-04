@@ -107,13 +107,10 @@
             <div class="table-box">
             
                 <?php
-                $attributes = array('id' => 'restaurant_setting_form');
+                $attributes = array('id' => 'white_label_setting_form');
                 $outlet_information = isset($outlet_information->white_label) && $outlet_information->white_label
                     ? json_decode($outlet_information->white_label)
                     : (object) array();
-                $pos_font_size = isset($outlet_information->pos_font_size)
-                    ? max(12, min(24, (int) $outlet_information->pos_font_size))
-                    : 16;
                 $theme_color = normalizeWhiteLabelThemeColor(
                     isset($outlet_information->theme_color) ? $outlet_information->theme_color : ''
                 );
@@ -187,28 +184,6 @@
                             <?php } ?>
                         </div>
                         <div class="clearfix"></div>
-                        <div class="col-sm-12 mb-2 col-md-4">
-                            <div class="form-group">
-                                <label for="pos_font_size">Ukuran Font POS <span class="required_star">*</span></label>
-                                <input
-                                    type="number"
-                                    id="pos_font_size"
-                                    name="pos_font_size"
-                                    class="form-control"
-                                    min="12"
-                                    max="24"
-                                    step="1"
-                                    value="<?php echo escape_output(set_value('pos_font_size', $pos_font_size)); ?>"
-                                    required
-                                >
-                                <small class="form-text text-muted">Berlaku pada POS utama dan self-order (12–24 px).</small>
-                            </div>
-                            <?php if (form_error('pos_font_size')) { ?>
-                                <div class="callout callout-danger my-2">
-                                    <?php echo form_error('pos_font_size'); ?>
-                                </div>
-                            <?php } ?>
-                        </div>
                         <div class="col-sm-12 mb-2 col-md-4">
                             <?php $theme_color_error = form_error('theme_color'); ?>
                             <div class="form-group">
@@ -310,7 +285,7 @@
         var picker = document.getElementById("theme_color");
         var valueOutput = document.getElementById("theme_color_value");
         var resetButton = document.getElementById("reset_theme_color");
-        var form = document.getElementById("restaurant_setting_form");
+        var form = document.getElementById("white_label_setting_form");
         var defaultColor = "#1E3A5F";
         var contrastError = <?php echo json_encode(lang('theme_color_contrast_error')); ?>;
 

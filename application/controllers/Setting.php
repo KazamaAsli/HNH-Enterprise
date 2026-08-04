@@ -16,12 +16,6 @@
  */
 
 defined('BASEPATH') OR exit('No direct script access allowed');
-require APPPATH.'third_party/endroid_qrcode/autoload.php';
-
-use Endroid\QrCode\ErrorCorrectionLevel;
-use Endroid\QrCode\QrCode;
-
-
 class Setting extends Cl_Controller {
 
     public function __construct() {
@@ -30,7 +24,6 @@ class Setting extends Cl_Controller {
         $this->load->model('Common_model');
         $this->load->model('Outlet_model');
         $this->load->model('User_model');
-        $this->load->model('Sale_model');
         $this->load->library('form_validation');
         $this->Common_model->setDefaultTimezone();
         if (!$this->session->has_userdata('user_id')) {
@@ -47,15 +40,6 @@ class Setting extends Cl_Controller {
         }else if($segment_2=="tax"){
             $controller = "52";
             $function = "update_tax";
-        }else if($segment_2=="selfOrderEnableDisable" || $segment_2=="downloadQRcode" || $segment_2=="tableQrcodeGenerator" || $segment_2=="orderReceivingUserSelfOrder"){
-            $controller = "364";
-            $function = "all_setting_sel_order";
-        }else if($segment_2=="reservationEnableDisable" || $segment_2=="orderReceivingUserReservation"){
-            $controller = "368";
-            $function = "all_setting_reservation_order";
-        }else if($segment_2=="onlineOrderEnableDisable" || $segment_2=="orderReceivingUserOnlineOrder" || $segment_2=="urlGenerator"  || $segment_2=="onlineOrder"){
-            $controller = "368";
-            $function = "all_setting_online_order";
         }else if($segment_2=="resetTransactionalData" || $segment_2=="resettransactionaldata"){
                $controller = "350";
             $function = "reset";
@@ -96,7 +80,6 @@ class Setting extends Cl_Controller {
             $this->form_validation->set_rules('invoice_footer', lang('invoice_footer'), 'max_length[250]');
             $this->form_validation->set_rules('zatca_otp', 'ZATCA API OTP', 'max_length[6]|numeric');
             if(str_rot13($language_manifesto)!="eriutoeri"):
-                $this->form_validation->set_rules('default_waiter', lang('Default_Waiter'), 'max_length[11]');
             endif;
             $this->form_validation->set_rules('default_customer', lang('Default_Customer'), 'required|max_length[11]');
             $this->form_validation->set_rules('default_payment', lang('Default_Payment_Method'), 'required|max_length[11]');
@@ -132,7 +115,6 @@ class Setting extends Cl_Controller {
                     $outlet_info['saas_landing_page'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('saas_landing_page')));
                 endif;
                 if(str_rot13($language_manifesto)!="eriutoeri"):
-                    $outlet_info['default_waiter'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('default_waiter')));
                 endif;
 
                 $outlet_info['default_customer'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('default_customer')));
@@ -194,9 +176,8 @@ class Setting extends Cl_Controller {
                 $data['customers'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_customers");
                 $data['printers'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_printers");
                 if(str_rot13($language_manifesto)!="eriutoeri"):
-                    $data['waiters'] = $this->Sale_model->getWaitersForThisCompany($company_id,'tbl_users');
                 endif;
-                $data['paymentMethods'] = $this->Sale_model->getAllPaymentMethodsFinalize();
+                $data['paymentMethods'] = $this->Common_model->getAllPaymentMethodsFinalize();
                 $data['main_content'] = $this->load->view('authentication/setting', $data, TRUE);
                 $this->load->view('userHome', $data);
             }
@@ -209,10 +190,9 @@ class Setting extends Cl_Controller {
             $data['customers'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_customers");
             $data['printers'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_printers");
             if(str_rot13($language_manifesto)!="eriutoeri"):
-                $data['waiters'] = $this->Sale_model->getWaitersForThisCompany($company_id,'tbl_users');
             endif;
             $data['deliveryPartners'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_delivery_partners");
-            $data['paymentMethods'] = $this->Sale_model->getAllPaymentMethodsFinalize();
+            $data['paymentMethods'] = $this->Common_model->getAllPaymentMethodsFinalize();
             $data['main_content'] = $this->load->view('authentication/setting', $data, TRUE);
             $this->load->view('userHome', $data);
         }
@@ -408,387 +388,6 @@ class Setting extends Cl_Controller {
             $data['main_content'] = $this->load->view('authentication/tax', $data, TRUE);
             $this->load->view('userHome', $data);
         }
-    }
-    public function onlineOrderEnableDisable($id = '') {
-        //start check access function
-        $segment_2 = $this->uri->segment(2);
-        $segment_3 = $this->uri->segment(3);
-        $controller = "6";
-        $function = "";
-
-        if($segment_2=="index" || $segment_2==""){
-            $function = "update";
-        }else if($segment_2=="tax"){
-            $controller = "52";
-            $function = "update_tax";
-        }else if($segment_2=="onlineOrderEnableDisable" || $segment_2=="onlineOrder" || $segment_2=="onlineOrderEnableDisable" || $segment_2=="orderReceivingUserReservation" || $segment_2=="tableQrcodeGenerator"  || $segment_2=="orderReceivingUserSelfOrder" || $segment_2=="orderReceivingUserOnlineOrder" || $segment_2=="urlGenerator" || $segment_2=="downloadQRcode"){
-            $controller = "64";
-            $function = "update";
-        }else if($segment_2=="resetTransactionalData" || $segment_2=="resettransactionaldata"){
-               $controller = "350";
-            $function = "reset";
-        }else{
-           $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
-            redirect('Authentication/userProfile');
-        }
-
-        if(!checkAccess($controller,$function)){
-            $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
-            redirect('Authentication/userProfile');
-        }
-        //end check access function
-
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            $this->form_validation->set_rules('sos_enable_online_order_frontend_website', lang('sos_enable_online_order_frontend_website'), 'required|max_length[10]');
-            
-            $this->form_validation->set_rules('sos_enable_online_order', lang('sos_enable_online_order'), 'required|max_length[10]');
-            if ($this->form_validation->run() == TRUE) {
-                $outlet_info = array();
-                $outlet_info['sos_enable_online_order_frontend_website'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('sos_enable_online_order_frontend_website')));
-                $outlet_info['sos_enable_online_order'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('sos_enable_online_order')));
-                $this->Common_model->updateInformation($outlet_info, $id, "tbl_companies");
-                $this->session->set_flashdata('exception', 'Information has been updated successfully!');
-                redirect('setting/onlineOrderEnableDisable');
-            } else {
-                $data = array();
-                $data['company'] = getCompanyInfo();
-                $data['main_content'] = $this->load->view('authentication/onlineOrderSetting', $data, TRUE);
-                $this->load->view('userHome', $data);
-            }
-        } else {
-            $data = array();
-            $data['company'] = getCompanyInfo();
-            $data['main_content'] = $this->load->view('authentication/onlineOrderSetting', $data, TRUE);
-            $this->load->view('userHome', $data);
-        }
-    }
-    public function reservationEnableDisable($id = '') {
-        //start check access function
-        $segment_2 = $this->uri->segment(2);
-        $segment_3 = $this->uri->segment(3);
-        $controller = "6";
-        $function = "";
-
-        if($segment_2=="index" || $segment_2==""){
-            $function = "update";
-        }else if($segment_2=="tax"){
-            $controller = "52";
-            $function = "update_tax";
-        }else if($segment_2=="reservationEnableDisable" || $segment_2=="onlineOrder" || $segment_2=="onlineOrderEnableDisable" || $segment_2=="orderReceivingUserReservation" || $segment_2=="tableQrcodeGenerator"  || $segment_2=="orderReceivingUserSelfOrder" || $segment_2=="orderReceivingUserOnlineOrder" || $segment_2=="urlGenerator" || $segment_2=="downloadQRcode"){
-            $controller = "64";
-            $function = "update";
-        }else if($segment_2=="resetTransactionalData" || $segment_2=="resettransactionaldata"){
-               $controller = "350";
-            $function = "reset";
-        }else{
-           $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
-            redirect('Authentication/userProfile');
-        }
-
-        if(!checkAccess($controller,$function)){
-            $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
-            redirect('Authentication/userProfile');
-        }
-        //end check access function
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            $this->form_validation->set_rules('sos_enable_reservation', lang('sos_enable_reservation'), 'required|max_length[10]');
-            if ($this->form_validation->run() == TRUE) {
-                $outlet_info = array();
-                $start_time = $this->input->post($this->security->xss_clean('start_time'));
-                $end_time = $this->input->post($this->security->xss_clean('end_time'));
-                $text_header = $this->input->post($this->security->xss_clean('text_header'));
-                $main_array = array();
-                $i =1;
-                foreach ($start_time as $key=>$value){
-                    $end_time1 = explode(":",$end_time[$key]);
-                    $end_time2 = explode(" ",$end_time[$key]);
-                    if($end_time1[0]==12 && $end_time2[1]=="am"){
-                        $end_time_int = 24;
-                    }else{
-                        $end_time_int = date("G:i", strtotime($end_time[$key]));
-                    }
-                    $status_name = "status_".$i;
-                    $tmp_array = array();
-                    $tmp_array['counter'] = getCounter($text_header[$key]);
-                    $tmp_array['status'] = isset($_POST[$status_name]) && $_POST[$status_name]?$_POST[$status_name]:'';
-                    $tmp_array['counter_name'] = ($text_header[$key]);
-                    $tmp_array['start_time'] = $value;
-                    $tmp_array['end_time'] = $end_time[$key];
-                    $tmp_array['start_time_int'] = date("G:i", strtotime($value));
-                    $tmp_array['end_time_int'] = $end_time_int;
-                    $main_array[] = $tmp_array;
-                    $i++;
-                }
-    
-                $outlet_info = array(); 
-                $outlet_info['reservation_times'] = json_encode($main_array);
-                $outlet_info['sos_enable_reservation'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('sos_enable_reservation')));
-                
-                $this->Common_model->updateInformation($outlet_info, $id, "tbl_companies");
-                $this->session->set_flashdata('exception', 'Information has been updated successfully!');
-                redirect('setting/reservationEnableDisable');
-            } else {
-                $data = array();
-                $data['company'] = getCompanyInfo();
-                $data['main_content'] = $this->load->view('authentication/reservationOrderSetting', $data, TRUE);
-                $this->load->view('userHome', $data);
-            }
-        } else {
-            $data = array();
-            $data['company'] = getCompanyInfo();
-            $data['main_content'] = $this->load->view('authentication/reservationOrderSetting', $data, TRUE);
-            $this->load->view('userHome', $data);
-        }
-    }
- 
-    public function selfOrderEnableDisable($id = '') {
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            $this->form_validation->set_rules('sos_enable_self_order', lang('sos_enable_self_order'), 'required|max_length[10]');
-            if ($this->form_validation->run() == TRUE) {
-                $outlet_info = array();
-                $outlet_info['sos_enable_self_order'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('sos_enable_self_order')));
-                $this->Common_model->updateInformation($outlet_info, $id, "tbl_companies");
-                $this->session->set_flashdata('exception', 'Information has been updated successfully!');
-
-                redirect('setting/selfOrderEnableDisable');
-            } else {
-                $data = array();
-                $data['company'] = getCompanyInfo();
-                $data['main_content'] = $this->load->view('authentication/selfOrderSetting', $data, TRUE);
-                $this->load->view('userHome', $data);
-            }
-
-        } else {
-            $data = array();
-            $data['company'] = getCompanyInfo();
-            $data['main_content'] = $this->load->view('authentication/selfOrderSetting', $data, TRUE);
-            $this->load->view('userHome', $data);
-        }
-    }
-    public function tableQrcodeGenerator($id = '') {
-        
-        $outlet_id_post = htmlspecialcharscustom($this->input->post($this->security->xss_clean('outlet_id')));
-        $outlet_id = isset($outlet_id_post) && $outlet_id_post?$outlet_id_post:$this->session->userdata('outlet_id');
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            if(isLMni()):
-                $this->form_validation->set_rules('outlet_id', lang('outlet'), 'required|max_length[10]');
-            endif;
-
-            if ($this->form_validation->run() == TRUE) {
-                $data = array();
-                if($outlet_id){
-                    $tables = $this->Common_model->getAllByCustomId($outlet_id,"outlet_id","tbl_tables",$order='');
-                    $company_id = $this->session->userdata("company_id");
-                    foreach ($tables as $value){
-                        $url_qrcode = base_url().'self-order/'.$value->id.'/'.$outlet_id.'/'.$company_id.'/Yes/';
-                        $save_path = "qr_code/";
-                        $file_name = $save_path."table-qrcode-".$value->id.".png";
-                        $footer_text = "Table: ".$value->name;
-                        $this->create_qr($url_qrcode,$file_name,$footer_text);
-                    }
-                    $data['tables'] = $tables;
-                }
-                $data['main_content'] = $this->load->view('authentication/generate_qrcode', $data, TRUE);
-                $this->load->view('userHome', $data);
-
-            } else {
-
-                $data = array();
-                $data['company'] = getCompanyInfo();
-                $data['main_content'] = $this->load->view('authentication/generate_qrcode', $data, TRUE);
-                $this->load->view('userHome', $data);
-            }
-
-        } else {
-            $data = array();
-            if($outlet_id){
-                $tables = $this->Common_model->getAllByCustomId($outlet_id,"outlet_id","tbl_tables",$order='');
-                $company_id = $this->session->userdata("company_id");
-                foreach ($tables as $value){
-                    $url_qrcode = base_url().'self-order/'.$value->id.'/'.$outlet_id.'/'.$company_id.'/Yes/';
-                    $save_path = "qr_code/";
-                    $file_name = $save_path."table-qrcode-".$value->id.".png";
-                    $footer_text = "Table: ".$value->name;
-                    $this->create_qr($url_qrcode,$file_name,$footer_text);
-                }
-                $data['tables'] = $tables;
-            }
-            $data['company'] = getCompanyInfo();
-            $data['main_content'] = $this->load->view('authentication/generate_qrcode', $data, TRUE);
-            $this->load->view('userHome', $data);
-
-        }
-    }
-    public function orderReceivingUserSelfOrder() {
-        $company_id = $this->session->userdata("company_id");
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            //due to array data, we skip the escape
-            $outlets = ($this->input->post($this->security->xss_clean('outlet_id')));
-            $online_self_order_receiving_id = ($this->input->post($this->security->xss_clean('online_self_order_receiving_id')));
-            foreach($outlets as $key=>$value){
-                        $data_food_menus = array();
-                        $data_food_menus['online_self_order_receiving_id'] = $online_self_order_receiving_id[$key];
-                        $this->Common_model->updateInformation($data_food_menus, $value, "tbl_outlets");
-            }
-            
-            $this->session->set_flashdata('exception', 'Information has been updated successfully!');
-            redirect('setting/orderReceivingUserSelfOrder');
-
-        } else {
-            $data = array();
-            $data['waiters'] = $this->User_model->getUsersByCompanyId($company_id, "tbl_users");
-            $data['main_content'] = $this->load->view('authentication/orderReceivingUserSelfOrder', $data, TRUE);
-            $this->load->view('userHome', $data);
-
-        }
-    }
-    public function orderReceivingUserOnlineOrder() {
-        $company_id = $this->session->userdata("company_id");
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            //due to array data, we skip the escape
-            $outlets = ($this->input->post($this->security->xss_clean('outlet_id')));
-            $online_order_receiving_id = ($this->input->post($this->security->xss_clean('online_order_receiving_id')));
-            foreach($outlets as $key=>$value){
-                        $data_food_menus = array();
-                        $data_food_menus['online_order_receiving_id'] = $online_order_receiving_id[$key];
-                        $this->Common_model->updateInformation($data_food_menus, $value, "tbl_outlets");
-            }
-            
-            $this->session->set_flashdata('exception', 'Information has been updated successfully!');
-            redirect('setting/orderReceivingUserOnlineOrder');
-
-        } else {
-            $data = array();
-            $data['waiters'] = $this->User_model->getUsersByCompanyId($company_id, "tbl_users");
-            $data['main_content'] = $this->load->view('authentication/orderReceivingUserOnlineOrder', $data, TRUE);
-            $this->load->view('userHome', $data);
-
-        }
-    }
-    public function orderReceivingUserReservation() {
-        $company_id = $this->session->userdata("company_id");
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            //due to array data, we skip the escape
-            $outlets = ($this->input->post($this->security->xss_clean('outlet_id')));
-            $reservation_order_receiving_id = ($this->input->post($this->security->xss_clean('reservation_order_receiving_id')));
-            foreach($outlets as $key=>$value){
-                        $data_food_menus = array();
-                        $data_food_menus['reservation_order_receiving_id'] = $reservation_order_receiving_id[$key];
-                        $this->Common_model->updateInformation($data_food_menus, $value, "tbl_outlets");
-            }
-            
-            $this->session->set_flashdata('exception', 'Information has been updated successfully!');
-            redirect('setting/orderReceivingUserReservation');
-
-        } else {
-            $data = array();
-            $data['waiters'] = $this->User_model->getUsersByCompanyId($company_id, "tbl_users");
-            $data['main_content'] = $this->load->view('authentication/orderReceivingUserReservation', $data, TRUE);
-            $this->load->view('userHome', $data);
-
-        }
-    }
-    public function onlineOrder($id = '') {
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            $this->form_validation->set_rules('sos_enable_online_order', lang('sos_enable_online_order'), 'required|max_length[10]');
-            if ($this->form_validation->run() == TRUE) {
-                $outlet_info = array();
-                $outlet_info['sos_enable_online_order'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('sos_enable_online_order')));
-                $this->Common_model->updateInformation($outlet_info, $id, "tbl_companies");
-                $this->session->set_flashdata('exception', 'Information has been updated successfully!');
-
-                redirect('setting/onlineOrder');
-            } else {
-                $data = array();
-                $data['company'] = getCompanyInfo();
-                $data['main_content'] = $this->load->view('authentication/onlineOrderSetting', $data, TRUE);
-                $this->load->view('userHome', $data);
-            }
-
-        } else {
-            $data = array();
-            $data['company'] = getCompanyInfo();
-            $data['main_content'] = $this->load->view('authentication/onlineOrderSetting', $data, TRUE);
-            $this->load->view('userHome', $data);
-        }
-    }
-    public function urlGenerator($id = '') {
-        $outlet_id_post = htmlspecialcharscustom($this->input->post($this->security->xss_clean('outlet_id')));
-        $outlet_id = isset($outlet_id_post) && $outlet_id_post?$outlet_id_post:$this->session->userdata('outlet_id');
-        if (htmlspecialcharscustom($this->input->post('submit'))) {
-            if(isLMni()):
-                $this->form_validation->set_rules('outlet_id', lang('outlet'), 'required|max_length[10]');
-            endif;
-
-            if ($this->form_validation->run() == TRUE) {
-                $data = array();
-                if($outlet_id){
-                    $tables = $this->Common_model->getAllByCustomId($outlet_id,"outlet_id","tbl_tables",$order='');
-                    $company_id = $this->session->userdata("company_id");
-                    foreach ($tables as $value){
-                        $url_qrcode = base_url().'self-order/'.$value->id.'/'.$outlet_id.'/'.$company_id.'/Yes/';
-                        $save_path = "qr_code/";
-                        $file_name = $save_path."table-qrcode-".$value->id.".png";
-                        $footer_text = "Table: ".$value->name;
-                        $this->create_qr($url_qrcode,$file_name,$footer_text);
-                    }
-                    $data['tables'] = $tables;
-                }
-                $data['main_content'] = $this->load->view('authentication/generate_url', $data, TRUE);
-                $this->load->view('userHome', $data);
-
-            } else {
-
-                $data = array();
-                $data['company'] = getCompanyInfo();
-                $data['main_content'] = $this->load->view('authentication/generate_url', $data, TRUE);
-                $this->load->view('userHome', $data);
-            }
-
-        } else {
-            $data = array();
-            if($outlet_id){
-                $tables = $this->Common_model->getAllByCustomId($outlet_id,"outlet_id","tbl_tables",$order='');
-                $company_id = $this->session->userdata("company_id");
-                foreach ($tables as $value){
-                    $url_qrcode = base_url().'self-order/'.$value->id.'/'.$outlet_id.'/'.$company_id.'/Yes/';
-                    $save_path = "qr_code/";
-                    $file_name = $save_path."table-qrcode-".$value->id.".png";
-                    $footer_text = "Table: ".$value->name;
-                    $this->create_qr($url_qrcode,$file_name,$footer_text);
-                }
-                $data['tables'] = $tables;
-            }
-            $data['company'] = getCompanyInfo();
-            $data['main_content'] = $this->load->view('authentication/generate_url', $data, TRUE);
-            $this->load->view('userHome', $data);
-
-        }
-    }
-    public function downloadQRcode($file = "") {
-        // load ci download helder
-        $this->load->helper('download');
-        $data = file_get_contents("qr_code/" . $file); // Read the file's
-        $name = $file;
-        force_download($name, $data);
-    }
-    function create_qr($datanya,$filename,$footer_text){
-        // Create a basic QR code
-        $data = $datanya;
-        $qrCode = new QrCode($data);
-        $qrCode->setSize(230);
-
-        // Set advanced options
-        $qrCode->setWriterByName('png');
-        $qrCode->setMargin(15);
-        $qrCode->setEncoding('UTF-8');
-        $qrCode->setLabel($footer_text,'18');
-        $qrCode->setErrorCorrectionLevel(ErrorCorrectionLevel::HIGH);
-        $qrCode->setForegroundColor(['r' => 0, 'g' => 0, 'b' => 0, 'a' => 0]);
-        $qrCode->setBackgroundColor(['r' => 255, 'g' => 255, 'b' => 255, 'a' => 0]);
-        $qrCode->setValidateResult(false);
-        $qrCode->writeFile($filename);
-        return $filename;
     }
      /**
      * save Outlet Taxes

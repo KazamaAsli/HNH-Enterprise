@@ -52,13 +52,11 @@ class Sales_invoice_model extends CI_Model {
     }
 
     public function getSalesInvoiceById($id, $company_id) {
-        $this->db->select('i.*, so.sales_order_no, so.quotation_id, q.quotation_no, c.company_name as customer_name, c.customer_code, u1.full_name as created_by_name, u2.full_name as updated_by_name');
+        $this->db->select('i.*, so.sales_order_no, so.quotation_id, q.quotation_no, c.company_name as customer_name, c.customer_code');
         $this->db->from('tbl_sales_invoices i');
         $this->db->join('tbl_sales_orders so', 'so.id = i.sales_order_id', 'left');
         $this->db->join('tbl_quotations q', 'q.id = so.quotation_id', 'left');
         $this->db->join('tbl_customers_master c', 'c.id = i.customer_id', 'left');
-        $this->db->join('tbl_users u1', 'u1.id = i.created_by', 'left');
-        $this->db->join('tbl_users u2', 'u2.id = i.updated_by', 'left');
         $this->db->where('i.id', $id);
         $this->db->where('i.company_id', $company_id);
         $this->db->where('i.del_status', 'Live');
@@ -127,16 +125,6 @@ class Sales_invoice_model extends CI_Model {
         $this->db->where('so.company_id', $company_id);
         $this->db->where('so.del_status', 'Live');
         return $this->db->get()->row();
-    }
-
-    public function getSalesOrderItems($sales_order_id) {
-        $this->db->select('soi.*, ps.name as product_name');
-        $this->db->from('tbl_sales_order_items soi');
-        $this->db->join('tbl_products_services ps', 'ps.id = soi.product_service_id', 'left');
-        $this->db->where('soi.sales_order_id', $sales_order_id);
-        $this->db->where('soi.del_status', 'Live');
-        $this->db->order_by('soi.id', 'ASC');
-        return $this->db->get()->result();
     }
 
     /** Reserve INV-YYYYMM-000001 atomically inside the caller transaction. */

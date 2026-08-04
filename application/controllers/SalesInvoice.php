@@ -15,6 +15,7 @@ class SalesInvoice extends Cl_Controller {
         parent::__construct();
         $this->load->model('Common_model');
         $this->load->model('Sales_invoice_model');
+        $this->load->model('Sales_order_model');
         $this->load->model('Customer_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
@@ -24,20 +25,15 @@ class SalesInvoice extends Cl_Controller {
         }
 
         $method = $this->uri->segment(2);
-        if ($method === '' || $method === 'index' || $method === 'details' || $method === 'printInvoice') {
-            $function = 'view';
-        } elseif ($method === 'add') {
-            $function = 'add';
-        } elseif ($method === 'issue') {
-            $function = 'update';
-        } elseif ($method === 'cancel') {
-            $function = 'cancel';
-        } else {
+        $permissions = array(
+            '' => 'view', 'index' => 'view', 'details' => 'view', 'printInvoice' => 'view',
+            'add' => 'add', 'issue' => 'update', 'cancel' => 'cancel',
+        );
+        if (!isset($permissions[$method])) {
             $this->denyAccess();
             return;
         }
-
-        if (!checkAccess($this->access_controller, $function)) {
+        if (!checkAccess($this->access_controller, $permissions[$method])) {
             $this->denyAccess();
         }
     }
@@ -167,7 +163,7 @@ class SalesInvoice extends Cl_Controller {
         $data = array();
         $data['eligible_sales_orders'] = $this->Sales_invoice_model->getEligibleSalesOrders($company_id);
         $data['source'] = $source;
-        $data['source_items'] = $source ? $this->Sales_invoice_model->getSalesOrderItems($source->id) : array();
+        $data['source_items'] = $source ? $this->Sales_order_model->getSalesOrderItems($source->id) : array();
         $data['additional_error'] = $additional_error;
         $data['main_content'] = $this->load->view('sales_invoice/add', $data, true);
         $this->load->view('userHome', $data);
@@ -185,21 +181,16 @@ class SalesInvoice extends Cl_Controller {
     private function validateDates() {
         $invoice_date = htmlspecialcharscustom($this->input->post('invoice_date'));
         $due_date = htmlspecialcharscustom($this->input->post('due_date'));
-        if ($invoice_date !== '' && !$this->isValidDate($invoice_date)) {
+        if ($invoice_date !== '' && !isValidIsoDate($invoice_date)) {
             return lang('invalid_invoice_date');
         }
-        if ($due_date !== '' && !$this->isValidDate($due_date)) {
+        if ($due_date !== '' && !isValidIsoDate($due_date)) {
             return lang('invalid_due_date');
         }
         if ($invoice_date && $due_date && strtotime($due_date) < strtotime($invoice_date)) {
             return lang('due_date_must_follow_invoice_date');
         }
         return '';
-    }
-
-    private function isValidDate($value) {
-        $date = DateTime::createFromFormat('Y-m-d', $value);
-        return $date && $date->format('Y-m-d') === $value;
     }
 
     private function readFilters() {

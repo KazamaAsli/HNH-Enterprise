@@ -23,14 +23,14 @@ $lines = array(
 );
 $payload = Jurnal_mekari::makeJournalEntryPayload(
     '28-07-2026',
-    'POS-1-EXPENSE-17',
+    'ERP-1-EXPENSE-17',
     'Expense listrik #17',
     $lines
 );
 
 if (!isset($payload['journal_entry']['transaction_account_lines_attributes'])
     || $payload['journal_entry']['transaction_date'] !== '28-07-2026'
-    || $payload['journal_entry']['transaction_no'] !== 'POS-1-EXPENSE-17') {
+    || $payload['journal_entry']['transaction_no'] !== 'ERP-1-EXPENSE-17') {
     failAccountingPayloadTest('struktur journal_entry tidak sesuai.');
 }
 

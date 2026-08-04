@@ -23,7 +23,6 @@ class Transfer extends Cl_Controller {
         parent::__construct();
         $this->load->model('Authentication_model');
         $this->load->model('Transfer_model');
-        $this->load->model('Sale_model');
         $this->load->model('Master_model');
         $this->load->model('Common_model');
         $this->Common_model->setDefaultTimezone();

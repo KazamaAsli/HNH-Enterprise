@@ -171,15 +171,6 @@ class User extends Cl_Controller {
                       else:
                           $ids = $outlet_id;
                           endif;
-                $kitchens = '';
-                $kitchens_tmp =$this->input->post($this->security->xss_clean('kitchens'));
-                if(isset($kitchens_tmp) && $kitchens_tmp){
-                    foreach ($kitchens_tmp as $k1 => $kitchen):
-                        $kitchens.= $kitchen;
-                        $kitchens.=",";
-                    endforeach;
-                }
-
                 $user_info = array();
                 $user_info['full_name'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('full_name')));
                 $user_info['email_address'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('email_address')));
@@ -188,8 +179,6 @@ class User extends Cl_Controller {
                 $user_info['login_pin'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('login_pin')));
                 $user_info['will_login'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('will_login')));
                 $user_info['role_id'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('role_id')));
-                $user_info['order_receiving_id'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('order_receiving_id')));
-                $user_info['kitchens'] = $kitchens;
                 if($this->input->post($this->security->xss_clean('will_login'))=='Yes' && $this->input->post($this->security->xss_clean('password'))){
                     $user_info['password'] = md5($this->input->post($this->security->xss_clean('password')));
                     if($id==''){
@@ -223,8 +212,6 @@ class User extends Cl_Controller {
                 if ($id == "") {
                     $data = array();
                     $data['roles'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_roles");
-                     $data['waiters'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_users");
-                    $data['kitchens'] = $this->Common_model->getAllViaPanel();
                     $data['outlets'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_outlets");
                     $data['main_content'] = $this->load->view('user/addUser', $data, TRUE);
                     $this->load->view('userHome', $data);
@@ -234,8 +221,6 @@ class User extends Cl_Controller {
                     $data['roles'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_roles");
                     $data['user_details'] = $this->Common_model->getDataById($id, "tbl_users");
                     $data['outlets'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_outlets");
-                     $data['waiters'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_users");
-                    $data['kitchens'] = $this->Common_model->getAllViaPanel();
                     $data['main_content'] = $this->load->view('user/editUser', $data, TRUE);
                     $this->load->view('userHome', $data);
                 }
@@ -245,8 +230,6 @@ class User extends Cl_Controller {
                 $data = array();
                 $data['roles'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_roles");
                 $data['outlets'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_outlets");
-                $data['kitchens'] = $this->Common_model->getAllViaPanel();
-                 $data['waiters'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_users");
                 $data['main_content'] = $this->load->view('user/addUser', $data, TRUE);
                 $this->load->view('userHome', $data);
             } else {
@@ -255,8 +238,6 @@ class User extends Cl_Controller {
                 $data['roles'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_roles");
                 $data['user_details'] = $this->Common_model->getDataById($id, "tbl_users");
                 $data['outlets'] = $this->Common_model->getAllByCompanyIdForDropdown($company_id, "tbl_outlets");
-                $data['kitchens'] = $this->Common_model->getAllViaPanel();
-                 $data['waiters'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_users");
                 $data['main_content'] = $this->load->view('user/editUser', $data, TRUE);
                 $this->load->view('userHome', $data);
             }

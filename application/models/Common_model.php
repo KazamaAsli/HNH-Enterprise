@@ -493,13 +493,56 @@ class Common_model extends CI_Model {
         $this->db->where('del_status', 'Live');
         return $this->db->get()->row();
     }
-    public function getDenomination($company_id) {
-        $this->db->select("*");
-        $this->db->from("tbl_denominations");
-        $this->db->where("del_status", 'Live');
-        $this->db->where("company_id", $company_id);
-        $this->db->order_by("amount", 'asc');
-        return $this->db->get()->result();
+    /**
+     * get All Payment Methods (company + fallback Cash)
+     * Moved from the retired Sale_model (HNH ERP cleanup).
+     * @access public
+     * @return object|boolean
+     */
+    public function getAllPaymentMethodsFinalize()
+    {
+        $company_id = $this->session->userdata('company_id');
+
+        $this->db->select('*');
+        $this->db->from('tbl_payment_methods');
+        $this->db->group_start();
+            $this->db->group_start();
+                $this->db->where("company_id", $company_id);
+                $this->db->where("del_status", 'Live');
+            $this->db->group_end();
+            $this->db->or_group_start();
+                $this->db->where("name", "Cash");
+                $this->db->where("del_status", 'Live');
+            $this->db->group_end();
+        $this->db->group_end();
+
+        $this->db->order_by("order_by", 'ASC');
+
+        $result = $this->db->get();
+
+        if ($result->num_rows() > 0) {
+            return $result->result();
+        } else {
+            return false;
+        }
+    }
+    /**
+     * get All Food Menus (dropdown source for retained reports/inventory pages)
+     * Moved from the retired Sale_model (HNH ERP cleanup).
+     * @access public
+     * @return object|boolean
+     */
+    public function getAllFoodMenus()
+    {
+        $outlet_id = $this->session->userdata('outlet_id');
+        $getFM = getFMIds($outlet_id);
+        $result = $this->db->query("SELECT fm.*,fmc.category_name, COUNT(sd.food_menu_id) as item_sold,kitchen_id 
+        FROM tbl_food_menus fm  LEFT JOIN (select * from tbl_food_menu_categories where del_status='Live') fmc ON fmc.id = fm.category_id LEFT JOIN (select * from tbl_sales_details where del_status='Live') sd ON sd.food_menu_id = fm.id LEFT JOIN (select kitchen_id,cat_id from tbl_kitchen_categories where del_status='Live') kt_cat ON kt_cat.cat_id = fm.category_id WHERE FIND_IN_SET(fm.id, '$getFM') AND fm.del_status='Live' GROUP BY fm.id order BY name ASC")->result();
+        if ($result != false) {
+            return $result;
+        } else {
+            return false;
+        }
     }
     public function getOrderDetailsWithKitchenStatus($sales_id){
         $this->db->select("tbl_kitchen_categories.kitchen_id");
@@ -1370,28 +1413,6 @@ class Common_model extends CI_Model {
         $this->db->where('outlet_id', $outlet_id);
         $this->db->where('del_status', 'Live');
         $this->db->order_by('status',"DESC");
-        return $this->db->get()->result();
-    }
-    /**
-     * check get Sorting For POS
-     * @access public
-     * @param no
-     */
-    public function getSortingForPOS() {
-        $company_id = $this->session->userdata('company_id');
-        $this->db->select('*');
-        $this->db->from('tbl_food_menu_categories');
-        $this->db->where('company_id', $company_id);
-        $this->db->where('del_status', 'Live');
-        $this->db->order_by('order_by',"ASC");
-        return $this->db->get()->result();
-    }
-    public function getSortingForPOSApi($company_id) { 
-        $this->db->select('*');
-        $this->db->from('tbl_food_menu_categories');
-        $this->db->where('company_id', $company_id);
-        $this->db->where('del_status', 'Live');
-        $this->db->order_by('order_by',"ASC");
         return $this->db->get()->result();
     }
     /**

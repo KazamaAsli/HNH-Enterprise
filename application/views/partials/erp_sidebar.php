@@ -1,0 +1,74 @@
+<li data-access="view-1" class="menu_assign_class menu__cidirp_5 common_use" data-menu__cid="irp_5">
+    <a href="<?php echo base_url(); ?>Dashboard/dashboard">
+        <i data-feather="bar-chart"></i>
+        <span><?php echo lang('dashboard'); ?></span>
+    </a>
+</li>
+<li data-access="view-372" class="menu_assign_class menu__cidirp_50 common_use" data-menu__cid="irp_50">
+    <a href="<?php echo base_url(); ?>Company/index">
+        <i data-feather="briefcase"></i>
+        <span><?php echo lang('company'); ?></span>
+    </a>
+</li>
+<li data-access="view-375" class="menu_assign_class menu__cidirp_51 common_use" data-menu__cid="irp_51">
+    <a href="<?php echo base_url(); ?>Products_services/index">
+        <i data-feather="package"></i>
+        <span><?php echo lang('products_services'); ?></span>
+    </a>
+</li>
+<li class="treeview menu__cidirp_33 common_use">
+    <a href="javascript:void(0)"><i data-feather="users"></i><span><?php echo lang('crm'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-380" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Crm/index"><?php echo lang('crm_dashboard'); ?></a></li>
+        <li data-access="view-382" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Crm_leads/index"><?php echo lang('leads'); ?></a></li>
+        <li data-access="view-446" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Customer/index"><?php echo lang('customers'); ?></a></li>
+        <li data-access="view-387" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Crm_companies/index"><?php echo lang('crm_companies'); ?></a></li>
+        <li data-access="view-392" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Crm_contacts/index"><?php echo lang('contacts'); ?></a></li>
+        <li data-access="view-397" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Crm_activities/index"><?php echo lang('activities'); ?></a></li>
+        <li data-access="view-402" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Crm_follow_ups/index"><?php echo lang('follow_up'); ?></a></li>
+        <li data-access="view-407" class="menu_assign_class" data-menu__cid="irp_33"><a class="child-menu" href="<?php echo base_url(); ?>Crm_timeline/index"><?php echo lang('timeline'); ?></a></li>
+    </ul>
+</li>
+<li class="treeview menu__cidirp_34 common_use">
+    <a href="javascript:void(0)"><i data-feather="credit-card"></i><span><?php echo lang('finance'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-425" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url(); ?>Finance/index"><?php echo lang('finance_dashboard'); ?></a></li>
+        <li data-access="view-427" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url(); ?>Finance/kas"><?php echo lang('cash_dashboard'); ?></a></li>
+        <li data-access="view-429" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url(); ?>Finance_income/index"><?php echo lang('income'); ?></a></li>
+        <li data-access="view-434" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url(); ?>Finance_expense/index"><?php echo lang('expense'); ?></a></li>
+        <li data-access="view-439" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url(); ?>Finance_mutation/index"><?php echo lang('mutation'); ?></a></li>
+        <li data-access="view-441" class="menu_assign_class" data-menu__cid="irp_34"><a class="child-menu" href="<?php echo base_url(); ?>Finance_category/index"><?php echo lang('categories'); ?></a></li>
+    </ul>
+</li>
+<li class="treeview menu__cidirp_35 common_use">
+    <a href="javascript:void(0)"><i data-feather="file-text"></i><span><?php echo lang('sales'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-451" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url(); ?>Quotation/index"><?php echo lang('quotation'); ?></a></li>
+        <li data-access="view-456" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url(); ?>SalesOrder/index"><?php echo lang('sales_order'); ?></a></li>
+        <li data-access="view-461" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url(); ?>SalesInvoice/index"><?php echo lang('sales_invoice'); ?></a></li>
+    </ul>
+</li>
+<li class="treeview menu__cidirp_32 common_use">
+    <a href="javascript:void(0)"><i data-feather="settings"></i><span><?php echo lang('Settings'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="update-6" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>Setting/index"><?php echo lang('Settings'); ?></a></li>
+        <li data-access="view-291" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>User/users"><?php echo lang('manage_users'); ?></a></li>
+        <li data-access="view-285" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>Role/roles"><?php echo lang('role_permission'); ?></a></li>
+        <li data-access="update-298" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>Authentication/changeProfile"><?php echo lang('change_profile'); ?></a></li>
+        <li data-access="update-300" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>Authentication/changePassword"><?php echo lang('change_password'); ?></a></li>
+        <li data-access="update_tax-52" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>Setting/tax"><?php echo lang('Tax_Setting'); ?></a></li>
+        <li data-access="view-55" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>MultipleCurrency/MultipleCurrencies"><?php echo lang('Multiple_Currency'); ?></a></li>
+        <li data-access="view-260" class="menu_assign_class" data-menu__cid="irp_32"><a class="child-menu" href="<?php echo base_url(); ?>paymentMethod/paymentMethods"><?php echo lang('payment_method'); ?></a></li>
+        <?php if ((int)$this->session->userdata('user_id') === 1 && (int)$this->session->userdata('company_id') === 1 && $this->session->userdata('role') === 'Admin'): ?>
+            <li><a class="child-menu" href="<?php echo base_url(); ?>integration/settings">Integrasi Midtrans &amp; Jurnal</a></li>
+        <?php endif; ?>
+    </ul>
+</li>
+<li class="treeview menu__cidirp_1515 common_use">
+    <a href="javascript:void(0)"><i data-feather="message-square"></i><span><?php echo lang('communication_settings'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-321" class="menu_assign_class" data-menu__cid="irp_1515"><a class="child-menu" href="<?php echo base_url(); ?>Short_message_service/smsService"><?php echo lang('sms_settings'); ?></a></li>
+        <li data-access="all_setting-358" class="menu_assign_class" data-menu__cid="irp_1515"><a class="child-menu" href="<?php echo base_url(); ?>Frontend/emailSetting"><?php echo lang('email_setting'); ?></a></li>
+        <li data-access="view-332" class="menu_assign_class" data-menu__cid="irp_1515"><a class="child-menu" href="<?php echo base_url(); ?>Frontend/whatsappSetting"><?php echo lang('whatsapp_setting'); ?></a></li>
+    </ul>
+</li>

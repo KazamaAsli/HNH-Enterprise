@@ -2174,30 +2174,6 @@ FROM tbl_food_menus_ingredients i  LEFT JOIN (select * from tbl_ingredients wher
      * @param string
      * @param int
      */
-    public function kitchenPerformanceReport($start_date='',$end_date='',$outlet_id=''){
-        if ($start_date || $end_date):
-            $this->db->select('tbl_sales_details.outlet_id,tbl_sales_details.menu_name,tbl_sales.sale_date,tbl_sales.sale_no,tbl_sales.order_type,tbl_sales.order_time,tbl_sales_details.cooking_start_time,tbl_sales_details.cooking_done_time');
-            $this->db->from('tbl_sales_details');
-            $this->db->join('tbl_sales', 'tbl_sales.id = tbl_sales_details.sales_id', 'left');
-           
-            if ($start_date != '' && $end_date != '') {
-                $this->db->where('sale_date>=', $start_date);
-                $this->db->where('sale_date <=', $end_date);
-            }
-            if ($start_date != '' && $end_date == '') {
-                $this->db->where('sale_date', $start_date);
-            }
-            if ($start_date == '' && $end_date != '') {
-                $this->db->where('sale_date', $end_date);
-            }
-            $this->db->where('tbl_sales_details.outlet_id', $outlet_id);
-            $this->db->where('tbl_sales_details.del_status', 'Live');
-            $this->db->where('tbl_sales.order_status', '3');
-            $query_result = $this->db->get();
-            $result = $query_result->result();
-            return $result;
-        endif;
-    }
     /**
      * attendanceReport
      * @access public

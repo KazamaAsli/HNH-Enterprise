@@ -1,16 +1,7 @@
 <section class="main-content-wrapper">
     <?php
-    if ($this->session->flashdata('exception_er')) {
-        echo '<section class="alert-wrapper"><div class="alert alert-danger alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button><div class="alert-body"><p class="m-0"><i class="icon fa fa-exclamation-triangle"></i> ';
-        echo escape_output($this->session->flashdata('exception_er'));
-        unset($_SESSION['exception_er']);
-        echo '</p></div></div></section>';
-    }
-    if (!empty($item_error)) {
-        echo '<section class="alert-wrapper"><div class="alert alert-danger alert-dismissible fade show"><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button><div class="alert-body"><p class="m-0"><i class="icon fa fa-exclamation-triangle"></i> ';
-        echo escape_output($item_error);
-        echo '</p></div></div></section>';
-    }
+    $inline_error = isset($item_error) ? $item_error : '';
+    $this->load->view('sales_document/alerts', compact('inline_error'));
     ?>
 
     <section class="content-header">
@@ -19,7 +10,7 @@
 
     <div class="box-wrapper">
         <div class="table-box">
-            <?php echo form_open(base_url('SalesOrder/addEdit/' . $encrypted_id)); ?>
+            <?php echo form_open(base_url('SalesOrder/addEdit/' . $encrypted_id), array('data-sales-document-form' => '')); ?>
             <div class="box-body">
                 <div class="row mb-2">
                     <div class="col-sm-12">
@@ -34,7 +25,7 @@
                     <div class="col-sm-12 col-md-3 mb-2">
                         <div class="form-group">
                             <label><?php echo lang('sales_order_date'); ?> <span class="required_star">*</span></label>
-                            <input type="text" name="sales_order_date" class="form-control customDatepicker" placeholder="yyyy-mm-dd" value="<?php echo escape_output(set_value('sales_order_date', $item->sales_order_date)); ?>">
+                            <input type="text" name="sales_order_date" class="form-control customDatepicker" placeholder="yyyy-mm-dd" required value="<?php echo escape_output(set_value('sales_order_date', $item->sales_order_date)); ?>">
                         </div>
                         <?php if (form_error('sales_order_date')): ?><div class="callout callout-danger my-2"><?php echo form_error('sales_order_date'); ?></div><?php endif; ?>
                     </div>
@@ -105,11 +96,11 @@
                                     <input type="hidden" name="source_quotation_item_id[]" value="<?php echo escape_output($line->source_quotation_item_id); ?>">
                                     <input type="text" class="form-control" value="<?php echo escape_output($line->product_name ?: $line->item_name); ?>" readonly>
                                 </td>
-                                <td><input type="text" name="item_name[]" class="form-control" value="<?php echo escape_output($line->item_name); ?>"></td>
-                                <td><input type="text" name="item_description[]" class="form-control" value="<?php echo escape_output($line->description); ?>"></td>
-                                <td><input type="number" min="0.01" step="0.01" name="qty[]" class="form-control sales-order-qty" value="<?php echo escape_output($line->qty); ?>"></td>
-                                <td><input type="number" min="0" step="0.01" name="price[]" class="form-control sales-order-price" value="<?php echo escape_output($line->price); ?>"></td>
-                                <td><input type="number" min="0" step="0.01" name="discount[]" class="form-control sales-order-discount" value="<?php echo escape_output($line->discount); ?>"></td>
+                                <td><input type="text" name="item_name[]" class="form-control" maxlength="255" required value="<?php echo escape_output($line->item_name); ?>"></td>
+                                <td><input type="text" name="item_description[]" class="form-control" maxlength="500" value="<?php echo escape_output($line->description); ?>"></td>
+                                <td><input type="number" min="0.01" step="0.01" name="qty[]" class="form-control sales-order-qty" required value="<?php echo escape_output($line->qty); ?>"></td>
+                                <td><input type="number" min="0" step="0.01" name="price[]" class="form-control sales-order-price" required value="<?php echo escape_output($line->price); ?>"></td>
+                                <td><input type="number" min="0" step="0.01" name="discount[]" class="form-control sales-order-discount" data-invalid-discount="<?php echo lang('discount_cannot_exceed_line_total'); ?>" required value="<?php echo escape_output($line->discount); ?>"></td>
                                 <td><span class="form-control-plaintext fw-bold sales-order-line-subtotal"><?php echo escape_output(number_format((float)$line->subtotal, 2)); ?></span></td>
                             </tr>
                         <?php endforeach; ?>
@@ -119,12 +110,12 @@
 
                 <div class="row mt-3">
                     <div class="col-sm-12 col-lg-5 offset-lg-7">
-                        <table class="table">
+                        <table class="table sales-document-summary">
                             <tbody>
                             <tr><td class="text-muted"><?php echo lang('subtotal'); ?></td><td class="text-end sales-order-total-subtotal">0.00</td></tr>
                             <tr><td class="text-muted"><?php echo lang('discount'); ?></td><td class="text-end sales-order-total-discount">0.00</td></tr>
                             <tr>
-                                <td class="text-muted"><?php echo lang('ppn'); ?> <span class="small">(placeholder)</span></td>
+                                <td class="text-muted"><?php echo lang('ppn'); ?></td>
                                 <td>
                                     <div class="input-group input-group-sm">
                                         <input type="number" min="0" max="100" step="0.01" name="ppn_percent" id="sales-order-ppn-percent" class="form-control text-end" value="<?php echo escape_output(set_value('ppn_percent', $item->ppn_percent)); ?>">
@@ -133,7 +124,7 @@
                                 </td>
                             </tr>
                             <tr><td class="text-muted"><?php echo lang('tax_amount'); ?></td><td class="text-end sales-order-total-tax">0.00</td></tr>
-                            <tr class="fw-bold"><td><?php echo lang('grand_total'); ?></td><td class="text-end sales-order-total-grand">0.00</td></tr>
+                            <tr class="fw-bold sales-document-grand-total"><td><?php echo lang('grand_total'); ?></td><td class="text-end sales-order-total-grand">0.00</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -148,12 +139,14 @@
                             <label><?php echo lang('start_date'); ?></label>
                             <input type="text" name="start_date" class="form-control customDatepicker" placeholder="yyyy-mm-dd" value="<?php echo escape_output(set_value('start_date', $item->start_date)); ?>">
                         </div>
+                        <?php if (form_error('start_date')): ?><div class="invalid-feedback d-block"><?php echo form_error('start_date'); ?></div><?php endif; ?>
                     </div>
                     <div class="col-sm-12 col-md-3 mb-2">
                         <div class="form-group">
                             <label><?php echo lang('target_completion_date'); ?></label>
                             <input type="text" name="target_completion_date" class="form-control customDatepicker" placeholder="yyyy-mm-dd" value="<?php echo escape_output(set_value('target_completion_date', $item->target_completion_date)); ?>">
                         </div>
+                        <?php if (form_error('target_completion_date')): ?><div class="invalid-feedback d-block"><?php echo form_error('target_completion_date'); ?></div><?php endif; ?>
                     </div>
                     <div class="col-sm-12 col-md-3 mb-2">
                         <div class="form-group">
@@ -174,8 +167,8 @@
                     </div>
                 </div>
             </div>
-            <div class="box-footer">
-                <button type="submit" name="submit" value="submit" class="btn bg-blue-btn me-2"><i data-feather="upload"></i> <?php echo lang('submit'); ?></button>
+            <div class="box-footer sales-document-form-actions">
+                <button type="submit" name="submit" value="submit" class="btn bg-blue-btn me-2" data-loading-text="<?php echo lang('processing'); ?>"><i data-feather="upload"></i> <?php echo lang('submit'); ?></button>
                 <a href="<?php echo base_url(); ?>SalesOrder/details/<?php echo escape_output($encrypted_id); ?>" class="btn btn-default"><i data-feather="x"></i> <?php echo lang('cancel'); ?></a>
             </div>
             <?php echo form_close(); ?>
@@ -199,18 +192,19 @@
                 var lineDiscount = numberValue($(this).find('.sales-order-discount').val());
                 var gross = quantity * price;
                 subtotal += gross;
+                var discountInput = $(this).find('.sales-order-discount').get(0);
+                discountInput.setCustomValidity(lineDiscount > gross ? discountInput.getAttribute('data-invalid-discount') : '');
                 discount += lineDiscount;
-                $(this).find('.sales-order-line-subtotal').text((gross - lineDiscount).toFixed(2));
+                $(this).find('.sales-order-line-subtotal').text(formatAppAmount(gross - lineDiscount));
             });
             var ppn = Math.min(100, Math.max(0, numberValue($('#sales-order-ppn-percent').val())));
             var tax = (subtotal - discount) * ppn / 100;
-            $('.sales-order-total-subtotal').text(subtotal.toFixed(2));
-            $('.sales-order-total-discount').text(discount.toFixed(2));
-            $('.sales-order-total-tax').text(tax.toFixed(2));
-            $('.sales-order-total-grand').text((subtotal - discount + tax).toFixed(2));
+            $('.sales-order-total-subtotal').text(formatAppAmount(subtotal));
+            $('.sales-order-total-discount').text(formatAppAmount(discount));
+            $('.sales-order-total-tax').text(formatAppAmount(tax));
+            $('.sales-order-total-grand').text(formatAppAmount(subtotal - discount + tax));
         }
         $(document).on('input', '.sales-order-qty, .sales-order-price, .sales-order-discount, #sales-order-ppn-percent', calculateSalesOrderTotals);
         $(document).ready(calculateSalesOrderTotals);
     })(jQuery);
 </script>
-

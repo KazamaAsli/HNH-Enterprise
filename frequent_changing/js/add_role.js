@@ -5,13 +5,6 @@ $(function () {
     let required_roll_name = $(".required_roll_name").val();
     let at_least_one_check_access = $(".at_least_one_check_access").val();
 
-    "use strict";
-    tippy(".commission_tooltip", {
-        animation: "scale",
-        content:
-            `<div style="text-align:center"></div>`,
-        allowHTML: true,
-    });
     $(".parent_class").each(function(){
         let this_parent_name=$(this).attr('data-name');
         if($(".child_"+this_parent_name).length == $(".child_"+this_parent_name+":checked").length) {

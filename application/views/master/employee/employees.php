@@ -55,7 +55,6 @@ if ($this->session->flashdata('exception')) {
                                 <td><?php if ($empls->description != NULL) echo escape_output($empls->description) ?></td>
                                 <td><?php echo escape_output(userName($empls->user_id)); ?></td>
                                 <td class="ir_txt_center">
-                                    <?php if ($empls->name != "<?php echo lang('Default_Waiter'); ?>") { ?>
                                     <div class="btn-group  actionDropDownBtn">
                                         <button type="button" class="btn bg-blue-color dropdown-toggle"
                                             id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
@@ -72,7 +71,6 @@ if ($this->session->flashdata('exception')) {
                                             </li>
                                         </ul>
                                     </div>
-                                    <?php } ?>
                                 </td>
                             </tr>
                             <?php

@@ -25,20 +25,15 @@ class SalesOrder extends Cl_Controller {
         }
 
         $method = $this->uri->segment(2);
-        if ($method === '' || $method === 'index' || $method === 'details' || $method === 'export') {
-            $function = 'view';
-        } elseif ($method === 'convert') {
-            $function = 'add';
-        } elseif ($method === 'addEdit') {
-            $function = 'update';
-        } elseif ($method === 'delete') {
-            $function = 'delete';
-        } else {
+        $permissions = array(
+            '' => 'view', 'index' => 'view', 'details' => 'view', 'export' => 'view',
+            'convert' => 'add', 'addEdit' => 'update', 'delete' => 'delete',
+        );
+        if (!isset($permissions[$method])) {
             $this->denyAccess();
             return;
         }
-
-        if (!checkAccess($this->access_controller, $function)) {
+        if (!checkAccess($this->access_controller, $permissions[$method])) {
             $this->denyAccess();
         }
     }
@@ -102,6 +97,7 @@ class SalesOrder extends Cl_Controller {
             $this->denyToList();
         }
         $items = $this->Sales_order_model->getSalesOrderItems($id);
+        $users = $this->User_model->getUsersByCompanyId($company_id);
 
         if (htmlspecialcharscustom($this->input->post('submit'))) {
             $this->form_validation->set_rules('sales_order_date', lang('sales_order_date'), 'required|max_length[20]');
@@ -115,7 +111,7 @@ class SalesOrder extends Cl_Controller {
             $this->form_validation->set_rules('ppn_percent', lang('ppn'), 'numeric|greater_than_equal_to[0]|less_than_equal_to[100]');
 
             $item_result = $this->buildLineItems($items);
-            $additional_error = $this->validateExecutionFields($company_id);
+            $additional_error = $this->validateExecutionFields($users);
 
             if ($this->form_validation->run() === true && $item_result['success'] && $additional_error === '') {
                 $ppn_percent = (float)htmlspecialcharscustom($this->input->post('ppn_percent'));
@@ -153,11 +149,11 @@ class SalesOrder extends Cl_Controller {
             if (!$item_result['success']) {
                 $additional_error = $item_result['error'];
             }
-            $this->renderForm($encrypted_id, $sales_order, $items, $additional_error);
+            $this->renderForm($encrypted_id, $sales_order, $items, $users, $additional_error);
             return;
         }
 
-        $this->renderForm($encrypted_id, $sales_order, $items);
+        $this->renderForm($encrypted_id, $sales_order, $items, $users);
     }
 
     public function details($encrypted_id) {
@@ -243,13 +239,12 @@ class SalesOrder extends Cl_Controller {
         exit;
     }
 
-    private function renderForm($encrypted_id, $sales_order, $items, $item_error = '') {
-        $company_id = $this->session->userdata('company_id');
+    private function renderForm($encrypted_id, $sales_order, $items, $users, $item_error = '') {
         $data = array();
         $data['encrypted_id'] = $encrypted_id;
         $data['item'] = $sales_order;
         $data['items'] = $items;
-        $data['users'] = $this->User_model->getUsersByCompanyId($company_id);
+        $data['users'] = $users;
         $data['status_options'] = $this->getStatusOptions($sales_order->status);
         $data['item_error'] = $item_error;
         $data['main_content'] = $this->load->view('sales_order/add_edit', $data, true);
@@ -314,9 +309,19 @@ class SalesOrder extends Cl_Controller {
         );
     }
 
-    private function validateExecutionFields($company_id) {
+    private function validateExecutionFields($users) {
+        $sales_order_date = htmlspecialcharscustom($this->input->post('sales_order_date'));
         $start_date = htmlspecialcharscustom($this->input->post('start_date'));
         $target_date = htmlspecialcharscustom($this->input->post('target_completion_date'));
+        if ($sales_order_date !== '' && !isValidIsoDate($sales_order_date)) {
+            return lang('invalid_sales_order_date');
+        }
+        if ($start_date !== '' && !isValidIsoDate($start_date)) {
+            return lang('invalid_start_date');
+        }
+        if ($target_date !== '' && !isValidIsoDate($target_date)) {
+            return lang('invalid_target_completion_date');
+        }
         if ($start_date && $target_date && strtotime($target_date) < strtotime($start_date)) {
             return lang('target_date_must_follow_start_date');
         }
@@ -324,7 +329,7 @@ class SalesOrder extends Cl_Controller {
         $internal_pic_id = htmlspecialcharscustom($this->input->post('internal_pic_id'));
         if ($internal_pic_id !== '') {
             $valid_user = false;
-            foreach ($this->User_model->getUsersByCompanyId($company_id) as $user) {
+            foreach ($users as $user) {
                 if ((string)$user->id === (string)$internal_pic_id) {
                     $valid_user = true;
                     break;

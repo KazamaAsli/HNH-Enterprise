@@ -69,7 +69,6 @@ class WhiteLabel extends CI_Controller {
             $this->form_validation->set_rules('system_logo', lang('system_logo'), 'callback_validate_system_logo|max_length[500]');
             $this->form_validation->set_rules('favicon', lang('favicon'), 'callback_validate_favicon|max_length[500]');
             $this->form_validation->set_rules('theme_color', lang('system_theme_color'), 'required|trim|callback_validate_theme_color');
-            $this->form_validation->set_rules('pos_font_size', 'POS Font Size', 'required|integer|greater_than_equal_to[12]|less_than_equal_to[24]');
             if ($this->form_validation->run() == TRUE) {
                 $outlet_info = array();
                 $outlet_info['site_name'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('site_name')));
@@ -88,10 +87,6 @@ class WhiteLabel extends CI_Controller {
                 }
                 $outlet_info['footer'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('footer')));
                 $outlet_info['theme_color'] = normalizeWhiteLabelThemeColor($this->input->post('theme_color', TRUE));
-                $outlet_info['pos_font_size'] = max(
-                    12,
-                    min(24, (int) $this->input->post('pos_font_size', TRUE))
-                );
                 $return['white_label']  = json_encode($outlet_info);
 
                 $this->Common_model->updateInformation($return, $id, "tbl_companies");
