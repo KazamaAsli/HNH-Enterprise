@@ -27,49 +27,61 @@ jqry(document).ready(function () {
   let title = $(".datatable_name").attr("data-title");
   let TITLE = title + "" +
     "" + today;
-  jqry(`#${datatable_name},#datatable2`).DataTable({
-    autoWidth: false,
-    ordering: true,
-    order: [[0, "desc"]],
-    // dom: "Bfrtip",
-    dom: '<"top-left-item col-sm-12 col-md-6"lf> <"top-right-item col-sm-12 col-md-6"B> t <"bottom-left-item col-sm-12 col-md-6 "i><"bottom-right-item col-sm-12 col-md-6 "p>',
-    buttons: [
-      {
-        extend: "print",
-        title: TITLE,
-        text: '<i class="fa-solid fa-print"></i> Print',
-        titleAttr: "print",
+  let dt_selector = datatable_name ? `#${datatable_name},#datatable2` : "#datatable2";
+  jqry(dt_selector).each(function () {
+    // HNH: skip DataTables when the table only contains the empty-state row
+    // (a single <td colspan>). DataTables throws "_DT_CellIndex" errors on
+    // such tables, and an empty table has nothing to sort/search/export.
+    let has_data_rows = jqry(this).find("tbody tr").filter(function () {
+      return jqry(this).find("td").not("[colspan]").length > 0;
+    }).length > 0;
+    if (!has_data_rows) {
+      return;
+    }
+    jqry(this).DataTable({
+      autoWidth: false,
+      ordering: true,
+      order: [[0, "desc"]],
+      // dom: "Bfrtip",
+      dom: '<"top-left-item col-sm-12 col-md-6"lf> <"top-right-item col-sm-12 col-md-6"B> t <"bottom-left-item col-sm-12 col-md-6 "i><"bottom-right-item col-sm-12 col-md-6 "p>',
+      buttons: [
+        {
+          extend: "print",
+          title: TITLE,
+          text: '<i class="fa-solid fa-print"></i> Print',
+          titleAttr: "print",
+        },
+        {
+          extend: "copyHtml5",
+          title: TITLE,
+          text: '<i class="fa-solid fa-copy"></i> Copy',
+          titleAttr: "Copy",
+        },
+        {
+          extend: "excelHtml5",
+          title: TITLE,
+          text: '<i class="fa-solid fa-file-excel"></i> Excel',
+          titleAttr: "Excel",
+        },
+        {
+          extend: "csvHtml5",
+          title: TITLE,
+          text: '<i class="fa-solid fa-file-csv"></i> CSV',
+          titleAttr: "CSV",
+        },
+        {
+          extend: "pdfHtml5",
+          title: TITLE,
+          text: '<i class="fa-solid fa-file-pdf"></i> PDF',
+          titleAttr: "PDF",
+        },
+      ],
+      language: {
+        paginate: {
+          previous: "Previous",
+          next: "Next",
+        },
       },
-      {
-        extend: "copyHtml5",
-        title: TITLE,
-        text: '<i class="fa-solid fa-copy"></i> Copy',
-        titleAttr: "Copy",
-      },
-      {
-        extend: "excelHtml5",
-        title: TITLE,
-        text: '<i class="fa-solid fa-file-excel"></i> Excel',
-        titleAttr: "Excel",
-      },
-      {
-        extend: "csvHtml5",
-        title: TITLE,
-        text: '<i class="fa-solid fa-file-csv"></i> CSV',
-        titleAttr: "CSV",
-      },
-      {
-        extend: "pdfHtml5",
-        title: TITLE,
-        text: '<i class="fa-solid fa-file-pdf"></i> PDF',
-        titleAttr: "PDF",
-      },
-    ],
-    language: {
-      paginate: {
-        previous: "Previous",
-        next: "Next",
-      },
-    },
+    });
   });
 });

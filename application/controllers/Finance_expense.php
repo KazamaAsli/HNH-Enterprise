@@ -23,6 +23,7 @@ class Finance_expense extends Cl_Controller {
         $this->load->model('Authentication_model');
         $this->load->model('Common_model');
         $this->load->model('Finance_model');
+        $this->load->model('Project_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
 
@@ -95,11 +96,14 @@ class Finance_expense extends Cl_Controller {
             $this->form_validation->set_rules('amount', lang('amount'), 'required|numeric|greater_than[0]');
             $this->form_validation->set_rules('transaction_date', lang('transaction_date'), 'required|max_length[20]');
             $this->form_validation->set_rules('note', lang('note'), 'max_length[500]');
+            $this->form_validation->set_rules('project_id', lang('project'), 'integer');
 
             if ($this->form_validation->run() == TRUE) {
                 $data = array();
                 $data['type'] = 'expense';
                 $data['category_id'] = htmlspecialcharscustom($this->input->post($this->security->xss_clean('category_id')));
+                $project_id = htmlspecialcharscustom($this->input->post($this->security->xss_clean('project_id')));
+                $data['project_id'] = ($project_id != '') ? $project_id : null;
                 $data['amount'] = htmlspecialcharscustom($this->input->post($this->security->xss_clean('amount')));
                 $data['note'] = htmlspecialcharscustom($this->input->post($this->security->xss_clean('note')));
                 $tx_date = htmlspecialcharscustom($this->input->post($this->security->xss_clean('transaction_date')));
@@ -113,10 +117,19 @@ class Finance_expense extends Cl_Controller {
                     $data['updated_date'] = date('Y-m-d H:i:s');
                     $data['del_status'] = 'Live';
                     $this->Finance_model->insertTransaction($data);
+                    if (!empty($data['project_id'])) {
+                        $this->Project_model->refreshSpentAndProgress($data['project_id'], $company_id);
+                    }
                     $this->session->set_flashdata('exception', lang('insertion_success'));
                 } else {
                     $data['updated_date'] = date('Y-m-d H:i:s');
                     $this->Finance_model->updateTransaction($data, $id, $company_id);
+                    $previous_project_id = $item->project_id ? $item->project_id : null;
+                    $current_project_id = !empty($data['project_id']) ? $data['project_id'] : null;
+                    $affected = array_unique(array_filter(array($current_project_id, $previous_project_id)));
+                    foreach ($affected as $pid) {
+                        $this->Project_model->refreshSpentAndProgress($pid, $company_id);
+                    }
                     $this->session->set_flashdata('exception', lang('update_success'));
                 }
                 redirect('Finance_expense/index');
@@ -125,6 +138,7 @@ class Finance_expense extends Cl_Controller {
                 $data['encrypted_id'] = $encrypted_id;
                 $data['item'] = $item;
                 $data['categories'] = $this->Finance_model->getCategoriesByCompanyId($company_id, 'expense');
+                $data['projects'] = $this->Project_model->getProjectsByCompanyId($company_id);
                 $data['main_content'] = $this->load->view('finance_expense/add_edit', $data, TRUE);
                 $this->load->view('userHome', $data);
             }
@@ -133,6 +147,7 @@ class Finance_expense extends Cl_Controller {
             $data['encrypted_id'] = $encrypted_id;
             $data['item'] = $item;
             $data['categories'] = $this->Finance_model->getCategoriesByCompanyId($company_id, 'expense');
+            $data['projects'] = $this->Project_model->getProjectsByCompanyId($company_id);
             $data['main_content'] = $this->load->view('finance_expense/add_edit', $data, TRUE);
             $this->load->view('userHome', $data);
         }

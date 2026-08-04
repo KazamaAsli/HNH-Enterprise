@@ -48,6 +48,13 @@
         <li data-access="view-461" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url(); ?>SalesInvoice/index"><?php echo lang('sales_invoice'); ?></a></li>
     </ul>
 </li>
+<li class="treeview menu__cidirp_37 common_use">
+    <a href="javascript:void(0)"><i data-feather="briefcase"></i><span><?php echo lang('project'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-476" class="menu_assign_class" data-menu__cid="irp_37"><a class="child-menu" href="<?php echo base_url(); ?>Project/index"><?php echo lang('projects'); ?></a></li>
+        <li data-access="add-477" class="menu_assign_class" data-menu__cid="irp_37"><a class="child-menu" href="<?php echo base_url(); ?>Project/addEdit"><?php echo lang('add_project'); ?></a></li>
+    </ul>
+</li>
 <li class="treeview menu__cidirp_36 common_use">
     <a href="javascript:void(0)"><i data-feather="credit-card"></i><span><?php echo lang('payment'); ?></span></a>
     <ul class="treeview-menu">

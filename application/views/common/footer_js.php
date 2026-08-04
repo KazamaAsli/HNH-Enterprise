@@ -18,4 +18,4 @@
 <script src="<?php echo base_url(); ?>assets/datatable_custom/buttons.html5.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/datatable_custom/buttons.print.min.js"></script>
 <script src="<?php echo base_url(); ?>frequent_changing/newDesign/js/forTable.js"></script>
-<script src="<?php echo base_url(); ?>frequent_changing/js/custom_report.js"></script>
+<script src="<?php echo base_url(); ?>frequent_changing/js/custom_report.js?v=2"></script>

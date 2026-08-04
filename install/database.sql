@@ -4647,11 +4647,143 @@ CREATE TABLE IF NOT EXISTS `tbl_finance_categories` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Table structure for table `tbl_finance_transactions`
+-- ------------------------------------------------------------
+-- Phase 4.7 - Project Management (tables must exist before the
+-- finance FK fk_finance_tx_project is created below)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `tbl_project_sequences` (
+  `company_id` int(11) NOT NULL,
+  `period` char(6) NOT NULL COMMENT 'YYYYMM',
+  `last_number` int(11) NOT NULL DEFAULT '0',
+  `updated_date` varchar(30) DEFAULT NULL,
+  PRIMARY KEY (`company_id`, `period`),
+  CONSTRAINT `fk_project_sequences_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_projects` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `project_no` varchar(40) NOT NULL,
+  `project_name` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `customer_id` int(11) DEFAULT NULL,
+  `sales_order_id` int(11) DEFAULT NULL,
+  `pic_id` int(11) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Not Started' COMMENT 'Not Started | In Progress | On Hold | Completed | Cancelled',
+  `budget` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `spent_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `progress_percent` int(11) NOT NULL DEFAULT '0',
+  `start_date` varchar(20) DEFAULT NULL,
+  `target_completion_date` varchar(20) DEFAULT NULL,
+  `actual_completion_date` varchar(20) DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_project_no` (`company_id`, `project_no`),
+  UNIQUE KEY `uq_project_sales_order` (`sales_order_id`),
+  KEY `company_id` (`company_id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `pic_id` (`pic_id`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_projects_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_projects_customer` FOREIGN KEY (`customer_id`) REFERENCES `tbl_customers_master` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_projects_sales_order` FOREIGN KEY (`sales_order_id`) REFERENCES `tbl_sales_orders` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_projects_pic` FOREIGN KEY (`pic_id`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_project_milestones` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `project_id` int(11) NOT NULL,
+  `milestone_name` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `due_date` varchar(20) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Pending' COMMENT 'Pending | Achieved | Skipped',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `project_id` (`project_id`),
+  KEY `company_id` (`company_id`),
+  CONSTRAINT `fk_project_milestones_project` FOREIGN KEY (`project_id`) REFERENCES `tbl_projects` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_project_milestones_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_project_tasks` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `project_id` int(11) NOT NULL,
+  `milestone_id` int(11) DEFAULT NULL,
+  `task_name` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `pic_id` int(11) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'To Do' COMMENT 'To Do | In Progress | Done | Blocked',
+  `progress_percent` int(11) NOT NULL DEFAULT '0',
+  `start_date` varchar(20) DEFAULT NULL,
+  `due_date` varchar(20) DEFAULT NULL,
+  `completed_date` varchar(20) DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `project_id` (`project_id`),
+  KEY `milestone_id` (`milestone_id`),
+  KEY `pic_id` (`pic_id`),
+  CONSTRAINT `fk_project_tasks_project` FOREIGN KEY (`project_id`) REFERENCES `tbl_projects` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_project_tasks_milestone` FOREIGN KEY (`milestone_id`) REFERENCES `tbl_project_milestones` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_project_tasks_pic` FOREIGN KEY (`pic_id`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_project_activity_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `project_id` int(11) NOT NULL,
+  `entity_type` varchar(20) NOT NULL DEFAULT 'project' COMMENT 'project | milestone | task | attachment',
+  `entity_id` int(11) DEFAULT NULL,
+  `action` varchar(100) NOT NULL,
+  `notes` text DEFAULT NULL,
+  `changed_by` int(11) DEFAULT NULL,
+  `changed_date` varchar(30) DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `project_id` (`project_id`),
+  KEY `entity_type` (`entity_type`),
+  KEY `changed_by` (`changed_by`),
+  CONSTRAINT `fk_project_activity_project` FOREIGN KEY (`project_id`) REFERENCES `tbl_projects` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_project_activity_user` FOREIGN KEY (`changed_by`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_project_attachments` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `project_id` int(11) NOT NULL,
+  `milestone_id` int(11) DEFAULT NULL,
+  `task_id` int(11) DEFAULT NULL,
+  `original_name` varchar(255) NOT NULL,
+  `file_name` varchar(255) NOT NULL,
+  `file_path` varchar(500) NOT NULL,
+  `file_type` varchar(100) DEFAULT NULL,
+  `file_size` int(11) DEFAULT NULL COMMENT 'bytes',
+  `uploaded_by` int(11) DEFAULT NULL,
+  `uploaded_date` varchar(30) DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `project_id` (`project_id`),
+  KEY `uploaded_by` (`uploaded_by`),
+  CONSTRAINT `fk_project_attachments_project` FOREIGN KEY (`project_id`) REFERENCES `tbl_projects` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_project_attachments_user` FOREIGN KEY (`uploaded_by`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `tbl_finance_transactions` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `transaction_no` varchar(30) NOT NULL,
   `type` varchar(20) NOT NULL DEFAULT 'income' COMMENT 'income | expense',
   `category_id` int(11) DEFAULT NULL,
+  `project_id` int(11) DEFAULT NULL COMMENT 'Phase 4.7: link expense to a project (Budget/Spent)',
   `amount` decimal(15,2) NOT NULL DEFAULT 0,
   `note` text DEFAULT NULL,
   `transaction_date` varchar(20) DEFAULT NULL,
@@ -4664,10 +4796,12 @@ CREATE TABLE IF NOT EXISTS `tbl_finance_transactions` (
   UNIQUE KEY `uq_company_tx_no` (`company_id`, `transaction_no`),
   KEY `company_id` (`company_id`),
   KEY `category_id` (`category_id`),
+  KEY `project_id` (`project_id`),
   KEY `type` (`type`),
   KEY `transaction_date` (`transaction_date`),
   CONSTRAINT `fk_finance_tx_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `fk_finance_tx_category` FOREIGN KEY (`category_id`) REFERENCES `tbl_finance_categories` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+  CONSTRAINT `fk_finance_tx_category` FOREIGN KEY (`category_id`) REFERENCES `tbl_finance_categories` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_finance_tx_project` FOREIGN KEY (`project_id`) REFERENCES `tbl_projects` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Seed categories per existing company
@@ -4819,6 +4953,7 @@ CREATE TABLE IF NOT EXISTS `tbl_quotation_items` (
 
 INSERT IGNORE INTO `tbl_main_modules` (`id`, `name`) VALUES (16, 'sales');
 INSERT IGNORE INTO `tbl_main_modules` (`id`, `name`) VALUES (17, 'payment');
+INSERT IGNORE INTO `tbl_main_modules` (`id`, `name`) VALUES (18, 'project');
 
 INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `parent_id`, `main_module_id`, `del_status`) VALUES
 (451, 'quotation', '', 'quotation', 0, 16, 'Live'),
@@ -5004,7 +5139,24 @@ INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_na
 (471, '', 'view', 'view', 470, NULL, 'Live'),
 (472, 'reminder', '', 'reminder', 0, 17, 'Live'),
 (473, '', 'view', 'view', 472, NULL, 'Live'),
-(474, '', 'update', 'update', 472, NULL, 'Live');
+(474, '', 'update', 'update', 472, NULL, 'Live'),
+(475, 'project', '', 'project', 0, 18, 'Live'),
+(476, '', 'view', 'view', 475, NULL, 'Live'),
+(477, '', 'add', 'add', 475, NULL, 'Live'),
+(478, '', 'update', 'update', 475, NULL, 'Live'),
+(479, '', 'delete', 'delete', 475, NULL, 'Live'),
+(480, 'project_milestone', '', 'project_milestone', 0, 18, 'Live'),
+(481, '', 'add', 'add', 480, NULL, 'Live'),
+(482, '', 'update', 'update', 480, NULL, 'Live'),
+(483, '', 'delete', 'delete', 480, NULL, 'Live'),
+(484, 'project_task', '', 'project_task', 0, 18, 'Live'),
+(485, '', 'add', 'add', 484, NULL, 'Live'),
+(486, '', 'update', 'update', 484, NULL, 'Live'),
+(487, '', 'delete', 'delete', 484, NULL, 'Live'),
+(488, 'project_attachment', '', 'project_attachment', 0, 18, 'Live'),
+(489, '', 'add', 'add', 488, NULL, 'Live'),
+(490, '', 'delete', 'delete', 488, NULL, 'Live'),
+(491, '', 'view', 'view', 488, NULL, 'Live');
 
 -- Remove restaurant POS-only permissions from the final ERP schema.
 DELETE FROM `tbl_access` WHERE `id` IN (64,65,66,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,123,124,125,126,127,128,159,160,161,162,163,164,165,166,167,168,177,178,197,198,199,200,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,304,305,306,314,315,325,326,327,328,329,332,333,339,346,347,352,353,354,355,356,357,362,363,364,365,366,367,368,369,370,371);

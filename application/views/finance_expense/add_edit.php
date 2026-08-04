@@ -53,7 +53,18 @@
                             <div class="callout callout-danger my-2"><?php echo form_error('transaction_date'); ?></div>
                         <?php } ?>
                     </div>
-                    <div class="col-sm-12 mb-2">
+                    <div class="col-sm-12 mb-2 col-md-6">
+                        <div class="form-group">
+                            <label><?php echo lang('project'); ?></label>
+                            <select name="project_id" class="form-control select2">
+                                <option value=""><?php echo lang('select_project'); ?></option>
+                                <?php foreach ($projects as $p): ?>
+                                    <option value="<?php echo escape_output($p->id); ?>" <?php echo set_select('project_id', $p->id, ($item && $item->project_id == $p->id)); ?>><?php echo escape_output($p->project_no . ' - ' . $p->project_name); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 mb-2 col-md-6">
                         <div class="form-group">
                             <label><?php echo lang('note'); ?></label>
                             <textarea tabindex="4" class="form-control" rows="3" name="note" placeholder="<?php echo lang('note'); ?>"><?php echo escape_output(set_value('note', ($item ? $item->note : ''))); ?></textarea>

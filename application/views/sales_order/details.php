@@ -11,6 +11,9 @@
                 <h3 class="top-left-header"><?php echo lang('sales_order_details'); ?></h3>
             </div>
             <div class="col-sm-12 col-md-4 sales-document-header-actions">
+                <?php if (in_array($item->status, array('Confirmed', 'In Progress', 'Completed'), true) && checkAccess('475', 'add')): ?>
+                    <?php echo form_open(base_url('Project/convertFromSalesOrder/' . escape_output($this->custom->encrypt_decrypt($item->id, 'encrypt'))), array('class' => 'd-inline', 'data-sales-document-form' => '')); ?><button type="submit" class="btn btn-success" data-loading-text="<?php echo lang('processing'); ?>" onclick="return confirm('<?php echo lang('create_project_from_sales_order_confirm'); ?>')"><i data-feather="briefcase"></i> <?php echo lang('create_project'); ?></button><?php echo form_close(); ?>
+                <?php endif; ?>
                 <a href="<?php echo base_url(); ?>SalesOrder/addEdit/<?php echo escape_output($this->custom->encrypt_decrypt($item->id, 'encrypt')); ?>" class="btn bg-blue-btn"><i data-feather="edit"></i> <?php echo lang('edit'); ?></a>
                 <a href="<?php echo base_url(); ?>SalesOrder/index" class="btn btn-default"><i data-feather="arrow-left"></i> <?php echo lang('back'); ?></a>
             </div>
