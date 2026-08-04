@@ -57,7 +57,7 @@ invoiceExpect(strpos($migration, 'fk_sales_invoices_order') !== false && strpos(
 invoiceExpect(strpos($migration, 'fk_invoice_payments_finance') !== false, 'payment allocation links to Finance transaction');
 invoiceExpect(strpos($migration, "(461, 'sales_invoice'") !== false && strpos($migration, "(465, '', 'cancel'") !== false, 'Sales Invoice permission matrix is seeded');
 
-invoiceExpect(strpos($model, "array('Approved', 'Completed')") !== false, 'only Approved or Completed Sales Orders are eligible');
+invoiceExpect(strpos($model, "array('Confirmed', 'In Progress', 'Completed')") !== false, 'only committed Sales Orders (Confirmed/In Progress/Completed) are eligible');
 invoiceExpect(strpos($model, 'FOR UPDATE') !== false, 'source/order/payment rows use locks');
 invoiceExpect(strpos($model, 'trans_begin()') !== false && strpos($model, 'trans_commit()') !== false && strpos($model, 'trans_rollback()') !== false, 'creation and status changes are transactional');
 invoiceExpect(strpos($model, "return 'INV-' . \$period . '-' . str_pad(\$next, 6") !== false, 'number format is INV-YYYYMM-000001');

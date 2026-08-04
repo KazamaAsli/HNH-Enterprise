@@ -58,13 +58,64 @@
     </div></div>
 
     <div class="box-wrapper mt-3"><div class="table-box">
-        <div class="row m-2"><div class="col-sm-12"><h4 class="box-title"><i data-feather="credit-card"></i> <?php echo lang('payment_summary'); ?></h4></div>
+        <div class="row m-2"><div class="col-sm-12 col-md-8"><h4 class="box-title"><i data-feather="credit-card"></i> <?php echo lang('payment_summary'); ?></h4></div>
+            <div class="col-sm-12 col-md-4 text-md-end">
+                <?php if (in_array($item->status, array('Unpaid', 'Partially Paid'), true) && checkAccess('461', 'update')): ?>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#recordPaymentModal"><i data-feather="plus"></i> <?php echo lang('record_payment'); ?></button>
+                <?php endif; ?>
+            </div>
             <div class="col-sm-12 col-md-4 mb-2"><label class="text-muted small"><?php echo lang('grand_total'); ?></label><div><b><?php echo escape_output(formatAmountForCompany($item->grand_total, $company)); ?></b></div></div>
             <div class="col-sm-12 col-md-4 mb-2"><label class="text-muted small"><?php echo lang('paid_amount'); ?></label><div class="text-success"><b><?php echo escape_output(formatAmountForCompany($item->paid_amount, $company)); ?></b></div></div>
             <div class="col-sm-12 col-md-4 mb-2"><label class="text-muted small"><?php echo lang('balance_due'); ?></label><div class="text-danger"><b><?php echo escape_output(formatAmountForCompany($item->balance_due, $company)); ?></b></div></div>
         </div>
-        <?php if (!empty($payments)): ?><div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('payment_reference'); ?></th><th><?php echo lang('date'); ?></th><th><?php echo lang('payment_method'); ?></th><th><?php echo lang('amount'); ?></th><th><?php echo lang('finance_reference'); ?></th></tr></thead><tbody><?php foreach ($payments as $payment): ?><tr><td><?php echo escape_output($payment->payment_reference); ?></td><td><?php echo escape_output(date('d M Y', strtotime($payment->payment_date))); ?></td><td><?php echo escape_output($payment->payment_method ?: '-'); ?></td><td><?php echo escape_output(formatAmountForCompany($payment->amount, $company)); ?></td><td><?php echo escape_output($payment->finance_transaction_no ?: '-'); ?></td></tr><?php endforeach; ?></tbody></table></div><?php else: ?><div class="sales-document-empty text-center m-2" role="status"><i data-feather="credit-card" aria-hidden="true"></i><strong><?php echo lang('no_payments_title'); ?></strong><span><?php echo lang('payment_phase_notice'); ?></span></div><?php endif; ?>
+        <?php if (!empty($payments)): ?><div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('payment_reference'); ?></th><th><?php echo lang('date'); ?></th><th><?php echo lang('payment_method'); ?></th><th><?php echo lang('amount'); ?></th><th><?php echo lang('finance_reference'); ?></th><th><?php echo lang('payment_status'); ?></th><th class="not-export-col"><?php echo lang('actions'); ?></th></tr></thead><tbody><?php foreach ($payments as $payment): $payment_encrypted_id = $this->custom->encrypt_decrypt($payment->id, 'encrypt'); $is_posted = $payment->status === 'Posted'; ?><tr>
+            <td><b><?php echo escape_output($payment->payment_reference); ?></b></td>
+            <td><?php echo escape_output(date('d M Y', strtotime($payment->payment_date))); ?></td>
+            <td><?php echo escape_output($payment->payment_method ?: '-'); ?></td>
+            <td><?php echo escape_output(formatAmountForCompany($payment->amount, $company)); ?></td>
+            <td><?php echo escape_output($payment->finance_transaction_no ?: '-'); ?></td>
+            <td><span class="badge sales-document-badge <?php echo $is_posted ? 'bg-success' : 'bg-secondary'; ?>"><?php echo escape_output($is_posted ? lang('payment_status_posted') : lang('payment_status_voided')); ?></span></td>
+            <td><div class="btn_group_wrap sales-document-actions">
+                <?php if ($is_posted): ?>
+                    <a class="btn btn-secondary" target="_blank" href="<?php echo base_url(); ?>SalesInvoice/printReceipt/<?php echo escape_output($payment_encrypted_id); ?>" data-bs-toggle="tooltip" data-bs-original-title="<?php echo lang('print_receipt'); ?>"><i class="fa fa-receipt"></i></a>
+                    <?php if (checkAccess('461', 'update')): ?>
+                    <?php echo form_open(base_url('SalesInvoice/voidPayment/' . $payment_encrypted_id), array('class' => 'd-inline', 'data-sales-document-form' => '')); ?><input type="hidden" name="invoice_id" value="<?php echo escape_output($encrypted_id); ?>"><button type="submit" class="btn btn-warning" data-loading-text="<?php echo lang('processing'); ?>" data-bs-toggle="tooltip" data-bs-original-title="<?php echo lang('void_payment'); ?>" onclick="return confirm('<?php echo lang('void_payment_confirm'); ?>')"><i class="fa fa-ban"></i></button><?php echo form_close(); ?>
+                    <?php echo form_open(base_url('SalesInvoice/refund/' . $payment_encrypted_id), array('class' => 'd-inline', 'data-sales-document-form' => '')); ?><input type="hidden" name="invoice_id" value="<?php echo escape_output($encrypted_id); ?>"><button type="submit" class="btn btn-danger" data-loading-text="<?php echo lang('processing'); ?>" data-bs-toggle="tooltip" data-bs-original-title="<?php echo lang('refund_payment'); ?>" onclick="return confirm('<?php echo lang('refund_payment_confirm'); ?>')"><i class="fa fa-undo"></i></button><?php echo form_close(); ?>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </div></td>
+        </tr><?php endforeach; ?></tbody></table></div><?php else: ?><div class="sales-document-empty text-center m-2" role="status"><i data-feather="credit-card" aria-hidden="true"></i><strong><?php echo lang('no_payments_title'); ?></strong><span><?php echo lang('no_payments_message'); ?></span></div><?php endif; ?>
     </div></div>
+
+    <?php if (in_array($item->status, array('Unpaid', 'Partially Paid'), true) && checkAccess('461', 'update')): ?>
+    <div class="modal fade" id="recordPaymentModal" tabindex="-1" role="dialog" aria-labelledby="recordPaymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document"><div class="modal-content">
+            <?php echo form_open(base_url('SalesInvoice/addPayment/' . $encrypted_id), array('data-sales-document-form' => '')); ?>
+            <div class="modal-header"><h5 class="modal-title" id="recordPaymentModalLabel"><i data-feather="credit-card"></i> <?php echo lang('record_payment'); ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-6 mb-2"><label><?php echo lang('payment_reference'); ?> <span class="text-danger">*</span></label><input type="text" name="payment_reference" class="form-control" required maxlength="60" placeholder="PAY-000001"></div>
+                    <div class="col-sm-12 col-md-6 mb-2"><label><?php echo lang('payment_date'); ?> <span class="text-danger">*</span></label><input type="text" name="payment_date" class="form-control customDatepicker" required placeholder="yyyy-mm-dd" value="<?php echo date('Y-m-d'); ?>"></div>
+                    <div class="col-sm-12 col-md-6 mb-2"><label><?php echo lang('payment_amount'); ?> <span class="text-danger">*</span></label><input type="number" name="amount" class="form-control" required min="0.01" step="0.01" max="<?php echo escape_output($item->balance_due); ?>"></div>
+                    <div class="col-sm-12 col-md-6 mb-2"><label><?php echo lang('payment_method'); ?></label><input type="text" name="payment_method" class="form-control" maxlength="50" placeholder="<?php echo lang('payment_method'); ?>"></div>
+                    <div class="col-sm-12 mb-2"><label><?php echo lang('finance_reference'); ?></label>
+                        <select name="finance_transaction_id" class="form-control select2">
+                            <option value=""><?php echo lang('select_income_transaction'); ?></option>
+                            <?php foreach ($eligible_income as $income): ?>
+                                <option value="<?php echo escape_output($income->id); ?>"><?php echo escape_output($income->transaction_no . ' - ' . date('d M Y', strtotime($income->transaction_date)) . ' - ' . formatAmountForCompany($income->amount, $company) . ($income->category_name ? ' (' . $income->category_name . ')' : '')); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <small class="text-muted"><?php echo lang('select_income_transaction_hint'); ?></small>
+                        <?php if (empty($eligible_income)): ?><div class="text-warning mt-1"><small><?php echo lang('no_eligible_income_transactions'); ?></small></div><?php endif; ?>
+                    </div>
+                    <div class="col-sm-12 mb-2"><label><?php echo lang('notes'); ?></label><textarea name="notes" class="form-control" rows="2" maxlength="255"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-default" data-bs-dismiss="modal"><?php echo lang('close'); ?></button><button type="submit" class="btn btn-primary" data-loading-text="<?php echo lang('processing'); ?>"><?php echo lang('record_payment'); ?></button></div>
+            <?php echo form_close(); ?>
+        </div></div>
+    </div>
+    <?php endif; ?>
 
     <div class="box-wrapper mt-3"><div class="table-box"><div class="row m-2"><div class="col-sm-12"><h4 class="box-title"><i data-feather="clock"></i> <?php echo lang('timeline'); ?></h4></div></div><div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('date'); ?></th><th><?php echo lang('status'); ?></th><th><?php echo lang('notes'); ?></th><th><?php echo lang('updated_by'); ?></th></tr></thead><tbody>
     <?php foreach ($timeline as $event): $event_meta = salesDocumentStatusMeta('sales_invoice', $event->new_status); ?><tr><td><?php echo escape_output(date('d M Y H:i', strtotime($event->changed_date))); ?></td><td><span class="badge sales-document-badge <?php echo escape_output($event_meta['class']); ?>"><?php echo escape_output($event_meta['label']); ?></span></td><td><?php echo escape_output($event->notes ?: '-'); ?></td><td><?php echo escape_output($event->changed_by_name ?: '-'); ?></td></tr><?php endforeach; ?>

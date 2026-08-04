@@ -48,6 +48,15 @@
         <li data-access="view-461" class="menu_assign_class" data-menu__cid="irp_35"><a class="child-menu" href="<?php echo base_url(); ?>SalesInvoice/index"><?php echo lang('sales_invoice'); ?></a></li>
     </ul>
 </li>
+<li class="treeview menu__cidirp_36 common_use">
+    <a href="javascript:void(0)"><i data-feather="credit-card"></i><span><?php echo lang('payment'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-466" class="menu_assign_class" data-menu__cid="irp_36"><a class="child-menu" href="<?php echo base_url(); ?>Payment/index"><?php echo lang('payment_history'); ?></a></li>
+        <li data-access="view-468" class="menu_assign_class" data-menu__cid="irp_36"><a class="child-menu" href="<?php echo base_url(); ?>Receivable/index"><?php echo lang('receivable'); ?></a></li>
+        <li data-access="view-470" class="menu_assign_class" data-menu__cid="irp_36"><a class="child-menu" href="<?php echo base_url(); ?>Receivable/aging"><?php echo lang('aging'); ?></a></li>
+        <li data-access="view-472" class="menu_assign_class" data-menu__cid="irp_36"><a class="child-menu" href="<?php echo base_url(); ?>Receivable/reminder"><?php echo lang('reminder'); ?></a></li>
+    </ul>
+</li>
 <li class="treeview menu__cidirp_32 common_use">
     <a href="javascript:void(0)"><i data-feather="settings"></i><span><?php echo lang('Settings'); ?></span></a>
     <ul class="treeview-menu">

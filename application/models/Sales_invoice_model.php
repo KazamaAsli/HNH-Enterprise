@@ -111,7 +111,9 @@ class Sales_invoice_model extends CI_Model {
         $this->db->join('tbl_sales_invoices i', 'i.sales_order_id = so.id', 'left');
         $this->db->where('so.company_id', $company_id);
         $this->db->where('so.del_status', 'Live');
-        $this->db->where_in('so.status', array('Approved', 'Completed'));
+        // Sales Order workflow statuses (Phase 4.4): Draft | Confirmed | In Progress | Completed | Cancelled.
+        // Invoicing is allowed for committed orders only (not Draft/Cancelled).
+        $this->db->where_in('so.status', array('Confirmed', 'In Progress', 'Completed'));
         $this->db->where('i.id IS NULL', null, false);
         $this->db->order_by('so.id', 'DESC');
         return $this->db->get()->result();
@@ -179,7 +181,7 @@ class Sales_invoice_model extends CI_Model {
             return array('success' => true, 'id' => $existing->id, 'created' => false);
         }
 
-        if (!in_array($sales_order->status, array('Approved', 'Completed'), true)) {
+        if (!in_array($sales_order->status, array('Confirmed', 'In Progress', 'Completed'), true)) {
             $this->db->trans_rollback();
             return array('success' => false, 'error' => 'sales_order_not_eligible');
         }
@@ -422,5 +424,240 @@ class Sales_invoice_model extends CI_Model {
             'changed_by' => $changed_by,
             'changed_date' => $changed_date,
         ));
+    }
+
+    /* ============================================================
+       PHASE 4.6 - PAYMENT & RECEIVABLE
+    ============================================================ */
+
+    /**
+     * True when a live payment allocation already uses this reference.
+     * @access public
+     * @return bool
+     * @param int
+     * @param string
+     */
+    public function paymentReferenceExists($company_id, $payment_reference) {
+        $this->db->from('tbl_sales_invoice_payment_allocations');
+        $this->db->where('company_id', $company_id);
+        $this->db->where('payment_reference', $payment_reference);
+        $this->db->where('del_status', 'Live');
+        return (bool)$this->db->get()->row();
+    }
+
+    /**
+     * Income transactions that are not yet linked to a payment allocation.
+     * Cash creation remains owned by Finance (Phase 4.1); this only offers
+     * income rows the user already recorded in the Finance module.
+     * @access public
+     * @return object
+     * @param int
+     */
+    public function getEligibleIncomeTransactions($company_id) {
+        $this->db->select('t.*, c.name as category_name');
+        $this->db->from('tbl_finance_transactions t');
+        $this->db->join('tbl_finance_categories c', 'c.id = t.category_id', 'left');
+        $this->db->where('t.company_id', $company_id);
+        $this->db->where('t.del_status', 'Live');
+        $this->db->where('t.type', 'income');
+        $this->db->where("NOT EXISTS (SELECT 1 FROM tbl_sales_invoice_payment_allocations pa WHERE pa.finance_transaction_id = t.id)", null, false);
+        $this->db->order_by('t.transaction_date', 'DESC');
+        $this->db->order_by('t.id', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Single payment allocation with invoice/customer/finance context.
+     * @access public
+     * @return object
+     * @param int
+     * @param int
+     */
+    public function getPaymentAllocationById($payment_allocation_id, $company_id) {
+        $this->db->select('p.*, i.invoice_no, i.invoice_date, i.billing_name, i.grand_total, c.company_name as customer_name, c.customer_code, f.transaction_no as finance_transaction_no, u.full_name as created_by_name');
+        $this->db->from('tbl_sales_invoice_payment_allocations p');
+        $this->db->join('tbl_sales_invoices i', 'i.id = p.sales_invoice_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = i.customer_id', 'left');
+        $this->db->join('tbl_finance_transactions f', 'f.id = p.finance_transaction_id', 'left');
+        $this->db->join('tbl_users u', 'u.id = p.created_by', 'left');
+        $this->db->where('p.id', $payment_allocation_id);
+        $this->db->where('p.company_id', $company_id);
+        $this->db->where('p.del_status', 'Live');
+        return $this->db->get()->row();
+    }
+
+    /**
+     * Payment History: all payment allocations for the company, optional
+     * search/date/status filters for the Payment module list.
+     * @access public
+     * @return object
+     * @param int
+     * @param array
+     */
+    public function getPaymentsByCompanyId($company_id, $filters = array()) {
+        $this->db->select('p.*, i.invoice_no, i.invoice_date, i.billing_name, i.grand_total, i.balance_due, so.sales_order_no, c.company_name as customer_name, c.customer_code, f.transaction_no as finance_transaction_no, u.full_name as created_by_name');
+        $this->db->from('tbl_sales_invoice_payment_allocations p');
+        $this->db->join('tbl_sales_invoices i', 'i.id = p.sales_invoice_id', 'left');
+        $this->db->join('tbl_sales_orders so', 'so.id = i.sales_order_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = i.customer_id', 'left');
+        $this->db->join('tbl_finance_transactions f', 'f.id = p.finance_transaction_id', 'left');
+        $this->db->join('tbl_users u', 'u.id = p.created_by', 'left');
+        $this->db->where('p.company_id', $company_id);
+        $this->db->where('p.del_status', 'Live');
+
+        if (!empty($filters['search'])) {
+            $term = $filters['search'];
+            $this->db->group_start();
+            $this->db->like('p.payment_reference', $term);
+            $this->db->or_like('i.invoice_no', $term);
+            $this->db->or_like('so.sales_order_no', $term);
+            $this->db->or_like('c.company_name', $term);
+            $this->db->group_end();
+        }
+        if (!empty($filters['date_from'])) {
+            $this->db->where('p.payment_date >=', $filters['date_from']);
+        }
+        if (!empty($filters['date_to'])) {
+            $this->db->where('p.payment_date <=', $filters['date_to']);
+        }
+        if (isset($filters['status']) && $filters['status'] !== '') {
+            $this->db->where('p.status', $filters['status']);
+        }
+        $this->db->order_by('p.id', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Reverse a posted payment allocation (void or refund) atomically.
+     * Restores the invoice paid/balance/status and logs the change in the
+     * invoice status history. Voiding does NOT touch the linked Finance
+     * income transaction; cash correction stays owned by Finance.
+     *
+     * @return array {success, status, balance_due, error}
+     * @param int
+     * @param int
+     * @param int
+     * @param string
+     * @param bool
+     */
+    public function voidPayment($payment_allocation_id, $company_id, $user_id, $notes = '', $is_refund = false) {
+        $this->db->trans_begin();
+        $allocation = $this->db->query(
+            "SELECT * FROM tbl_sales_invoice_payment_allocations WHERE id = ? AND company_id = ? AND del_status = 'Live' FOR UPDATE",
+            array($payment_allocation_id, $company_id)
+        )->row();
+        if (!$allocation) {
+            $this->db->trans_rollback();
+            return array('success' => false, 'error' => 'payment_not_found');
+        }
+        if ($allocation->status !== 'Posted') {
+            $this->db->trans_rollback();
+            return array('success' => false, 'error' => 'payment_not_voidable');
+        }
+        $invoice = $this->db->query(
+            "SELECT * FROM tbl_sales_invoices WHERE id = ? AND company_id = ? AND del_status = 'Live' FOR UPDATE",
+            array($allocation->sales_invoice_id, $company_id)
+        )->row();
+        if (!$invoice) {
+            $this->db->trans_rollback();
+            return array('success' => false, 'error' => 'invoice_not_found');
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $combined_notes = trim($notes);
+        $combined_notes = $combined_notes !== '' ? $combined_notes . ' | ' : '';
+        $combined_notes .= $is_refund
+            ? 'Refund of payment ' . $allocation->payment_reference
+            : 'Void of payment ' . $allocation->payment_reference;
+        $original_note = trim((string)$allocation->notes);
+        if ($original_note !== '') {
+            $combined_notes = $original_note . ' | ' . $combined_notes;
+        }
+        $this->db->where('id', $allocation->id)->update('tbl_sales_invoice_payment_allocations', array(
+            'status' => 'Voided',
+            'notes' => $combined_notes,
+        ));
+
+        $paid_amount = max(0, round((float)$invoice->paid_amount - (float)$allocation->amount, 2));
+        $balance_due = round((float)$invoice->grand_total - $paid_amount, 2);
+        $new_status = $balance_due == 0.00 ? self::STATUS_PAID : ($paid_amount > 0 ? self::STATUS_PARTIALLY_PAID : self::STATUS_UNPAID);
+        $this->db->where('id', $invoice->id)->where('company_id', $company_id)->update('tbl_sales_invoices', array(
+            'paid_amount' => $paid_amount,
+            'balance_due' => $balance_due,
+            'status' => $new_status,
+            'updated_by' => $user_id,
+            'updated_date' => $now,
+        ));
+        if ($invoice->status !== $new_status) {
+            $this->insertStatusHistory($invoice->id, $invoice->status, $new_status, $combined_notes, $user_id, $now);
+        }
+
+        if ($this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+            return array('success' => false, 'error' => 'transaction_failed');
+        }
+        $this->db->trans_commit();
+        return array('success' => true, 'status' => $new_status, 'balance_due' => $balance_due);
+    }
+
+    /**
+     * Receivable summary per customer (automatic customer balance). Only live,
+     * non-cancelled invoices with an outstanding balance are aggregated.
+     * @access public
+     * @return object
+     * @param int
+     */
+    public function getCustomerReceivables($company_id) {
+        $this->db->select('c.id as customer_id, c.company_name, c.customer_code, c.contact_person, c.phone, c.email, c.address, COUNT(i.id) as invoice_count, COALESCE(SUM(i.grand_total), 0) as total_invoiced, COALESCE(SUM(i.paid_amount), 0) as total_paid, COALESCE(SUM(i.balance_due), 0) as balance_due');
+        $this->db->from('tbl_sales_invoices i');
+        $this->db->join('tbl_customers_master c', 'c.id = i.customer_id', 'left');
+        $this->db->where('i.company_id', $company_id);
+        $this->db->where('i.del_status', 'Live');
+        $this->db->where('i.status !=', self::STATUS_CANCELLED);
+        $this->db->where('i.balance_due >', 0);
+        $this->db->group_by('c.id');
+        $this->db->order_by('balance_due', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Outstanding invoices used to compute the receivable aging report.
+     * @access public
+     * @return object
+     * @param int
+     */
+    public function getAgingReport($company_id) {
+        $this->db->select('i.*, c.company_name as customer_name, c.customer_code, c.email, so.sales_order_no');
+        $this->db->from('tbl_sales_invoices i');
+        $this->db->join('tbl_customers_master c', 'c.id = i.customer_id', 'left');
+        $this->db->join('tbl_sales_orders so', 'so.id = i.sales_order_id', 'left');
+        $this->db->where('i.company_id', $company_id);
+        $this->db->where('i.del_status', 'Live');
+        $this->db->where('i.status !=', self::STATUS_CANCELLED);
+        $this->db->where('i.balance_due >', 0);
+        $this->db->order_by('i.due_date', 'ASC');
+        $this->db->order_by('i.invoice_date', 'ASC');
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Overdue invoices (past due date with a live balance) for reminders.
+     * @access public
+     * @return object
+     * @param int
+     */
+    public function getOverdueInvoices($company_id) {
+        $this->db->select('i.*, c.company_name as customer_name, c.customer_code, c.email, so.sales_order_no');
+        $this->db->from('tbl_sales_invoices i');
+        $this->db->join('tbl_customers_master c', 'c.id = i.customer_id', 'left');
+        $this->db->join('tbl_sales_orders so', 'so.id = i.sales_order_id', 'left');
+        $this->db->where('i.company_id', $company_id);
+        $this->db->where('i.del_status', 'Live');
+        $this->db->where_in('i.status', array(self::STATUS_UNPAID, self::STATUS_PARTIALLY_PAID));
+        $this->db->where('i.balance_due >', 0);
+        $this->db->where('i.due_date IS NOT NULL', null, false);
+        $this->db->where('i.due_date <', date('Y-m-d'));
+        $this->db->order_by('i.due_date', 'ASC');
+        return $this->db->get()->result();
     }
 }
