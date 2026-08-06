@@ -17,6 +17,7 @@ class Warranty extends Cl_Controller {
         $this->load->model('Maintenance_model');
         $this->load->model('Customer_model');
         $this->load->model('Products_services_model');
+        $this->load->model('Sales_invoice_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
 
@@ -61,6 +62,7 @@ class Warranty extends Cl_Controller {
         if (htmlspecialcharscustom($this->input->post('submit'))) {
             $this->form_validation->set_rules('product_service_id', lang('product_service'), 'integer');
             $this->form_validation->set_rules('customer_id', lang('customer'), 'integer');
+            $this->form_validation->set_rules('sales_invoice_id', lang('sales_invoice'), 'integer');
             $this->form_validation->set_rules('start_date', lang('start_date'), 'max_length[20]');
             $this->form_validation->set_rules('end_date', lang('end_date'), 'max_length[20]');
             $this->form_validation->set_rules('description', lang('description'), 'max_length[5000]');
@@ -71,6 +73,7 @@ class Warranty extends Cl_Controller {
                 $header = array(
                     'product_service_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('product_service_id'))),
                     'customer_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('customer_id'))),
+                    'sales_invoice_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('sales_invoice_id'))),
                     'start_date' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('start_date'))),
                     'end_date' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('end_date'))),
                     'description' => htmlspecialcharscustom($this->input->post('description')),
@@ -135,6 +138,7 @@ class Warranty extends Cl_Controller {
         $data['item'] = $warranty;
         $data['products_services'] = $this->Products_services_model->getProductsServicesByCompanyId($company_id);
         $data['customers'] = $this->Customer_model->getCustomersByCompanyId($company_id);
+        $data['sales_invoices'] = $this->Sales_invoice_model->getInvoicesByCompanyId($company_id);
         $data['item_error'] = $item_error;
         $data['main_content'] = $this->load->view('warranty/add_edit', $data, true);
         $this->load->view('userHome', $data);

@@ -214,6 +214,51 @@ class Finance_model extends CI_Model {
     }
 
     /**
+     * monthly income/expense series for the last N months (dashboard chart)
+     * returns: array( array('label'=> 'Y-m', 'income'=> float, 'expense'=> float), ... )
+     * oldest -> newest, so the view can render a left-to-right chart
+     * @access public
+     * @return array
+     * @param int
+     * @param int
+     */
+    public function getMonthlyIncomeExpense($company_id, $months = 6) {
+        $months = max(1, min(24, (int)$months));
+        // Anchor all month math to the 1st of the current month so that near
+        // month-end (e.g. Mar 31) strtotime('-N months') never rolls forward
+        // into the wrong month (classic PHP date-arithmetic pitfall).
+        $anchor = date('Y-m-01');
+        $from = date('Y-m-01', strtotime($anchor . ' -' . ($months - 1) . ' months'));
+        $rows = $this->db->query(
+            "SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS ym,
+                    COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS income,
+                    COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS expense
+             FROM tbl_finance_transactions
+             WHERE company_id = ? AND del_status = 'Live'
+               AND transaction_date >= ?
+             GROUP BY ym
+             ORDER BY ym ASC",
+            array($company_id, $from)
+        )->result();
+
+        $by_ym = array();
+        foreach ($rows as $row) {
+            $by_ym[$row->ym] = $row;
+        }
+        $series = array();
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $ym = date('Y-m', strtotime($anchor . ' -' . $i . ' months'));
+            $row = isset($by_ym[$ym]) ? $by_ym[$ym] : null;
+            $series[] = array(
+                'label' => $ym,
+                'income' => (float)($row ? $row->income : 0),
+                'expense' => (float)($row ? $row->expense : 0),
+            );
+        }
+        return $series;
+    }
+
+    /**
      * whether the ledger has any live transaction at all
      * (drives the empty-state "Rp 0" rendering per Phase 4.1 spec)
      * @access public

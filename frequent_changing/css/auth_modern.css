@@ -19,7 +19,26 @@ body {
     padding: 20px;
 }
 
+/* HNH: the same logo-main.png hero watermark as the login left panel is applied
+   to every centered-card auth page (forgot-password flow). Scoped with :has so the
+   split-screen login layout (.auth-split-container) is never affected. The logo sits
+   BEHIND the card (z-index 0 vs .auth-wrapper z-index 1) at the same ~8% opacity. */
+body:has(.auth-wrapper)::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url('../../assets/branding/logo-main.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+}
+
 .auth-wrapper {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 450px;
     margin: 0 auto;

@@ -24,6 +24,7 @@ class Finance_expense extends Cl_Controller {
         $this->load->model('Common_model');
         $this->load->model('Finance_model');
         $this->load->model('Project_model');
+        $this->load->model('Accounting_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
 
@@ -116,10 +117,11 @@ class Finance_expense extends Cl_Controller {
                     $data['created_date'] = date('Y-m-d H:i:s');
                     $data['updated_date'] = date('Y-m-d H:i:s');
                     $data['del_status'] = 'Live';
-                    $this->Finance_model->insertTransaction($data);
+                    $new_id = $this->Finance_model->insertTransaction($data);
                     if (!empty($data['project_id'])) {
                         $this->Project_model->refreshSpentAndProgress($data['project_id'], $company_id);
                     }
+                    $this->syncJournalForTransaction($new_id, $company_id);
                     $this->session->set_flashdata('exception', lang('insertion_success'));
                 } else {
                     $data['updated_date'] = date('Y-m-d H:i:s');
@@ -130,6 +132,7 @@ class Finance_expense extends Cl_Controller {
                     foreach ($affected as $pid) {
                         $this->Project_model->refreshSpentAndProgress($pid, $company_id);
                     }
+                    $this->syncJournalForTransaction($id, $company_id);
                     $this->session->set_flashdata('exception', lang('update_success'));
                 }
                 redirect('Finance_expense/index');
@@ -162,8 +165,29 @@ class Finance_expense extends Cl_Controller {
     public function delete($encrypted_id) {
         $id = $this->custom->encrypt_decrypt($encrypted_id, 'decrypt');
         $company_id = $this->session->userdata('company_id');
+        if ($this->Accounting_model->isAccountingReady($company_id)) {
+            $this->Accounting_model->removeJournalBySource($company_id, 'finance_expense', $id);
+        }
         $this->Finance_model->deleteTransaction($id, $company_id);
         $this->session->set_flashdata('exception', lang('delete_success'));
         redirect('Finance_expense/index');
+    }
+
+    /**
+     * Keep the auto-posted journal in sync with the finance transaction.
+     * @access private
+     * @return void
+     * @param int
+     * @param int
+     */
+    private function syncJournalForTransaction($transaction_id, $company_id) {
+        if (!$this->Accounting_model->isAccountingReady($company_id)) {
+            return;
+        }
+        $transaction = $this->Finance_model->getTransactionById($transaction_id, $company_id);
+        if (!$transaction) {
+            return;
+        }
+        $this->Accounting_model->syncFinanceJournal($transaction, $company_id, $this->session->userdata('user_id'));
     }
 }

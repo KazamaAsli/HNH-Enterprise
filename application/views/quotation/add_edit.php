@@ -162,8 +162,8 @@
                                     <select name="product_service_id[]" class="form-control qtn-product-select">
                                         <option value=""><?php echo lang('select_product'); ?></option>
                                         <?php foreach ($products as $p): ?>
-                                            <option value="<?php echo escape_output($p->id); ?>" data-name="<?php echo escape_output($p->name); ?>" <?php echo ($sel_pid == $p->id) ? 'selected' : ''; ?>>
-                                                <?php echo escape_output($p->name . ' (' . $p->type . ')'); ?>
+                                            <option value="<?php echo escape_output($p->id); ?>" data-name="<?php echo escape_output($p->name); ?>" data-price="<?php echo escape_output(isset($p->price) ? $p->price : 0); ?>" <?php echo ($sel_pid == $p->id) ? 'selected' : ''; ?>>
+                                                <?php echo escape_output($p->name . (!empty($p->sku) ? ' (' . $p->sku . ')' : '') . ' - ' . $p->type . ' - ' . number_format((float)(isset($p->price) ? $p->price : 0), 2)); ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
@@ -325,6 +325,9 @@
                 var $name = $(this).find('option:selected');
                 if ($name.length && $name.data('name')) {
                     $row.find('.qtn-item-name').val($name.data('name'));
+                }
+                if ($name.length && $name.data('price') !== undefined && $name.data('price') !== '') {
+                    $row.find('.qtn-price').val($name.data('price'));
                 }
                 hnhQtnCalcTotals();
             });

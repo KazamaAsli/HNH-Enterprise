@@ -27,7 +27,7 @@ jqry(document).ready(function () {
   let title = $(".datatable_name").attr("data-title");
   let TITLE = title + "" +
     "" + today;
-  let dt_selector = datatable_name ? `#${datatable_name},#datatable2` : "#datatable2";
+  let dt_selector = datatable_name ? `#${datatable_name},#datatable2,#datatable3,#datatable4` : "#datatable2";
   jqry(dt_selector).each(function () {
     // HNH: skip DataTables when the table only contains the empty-state row
     // (a single <td colspan>). DataTables throws "_DT_CellIndex" errors on

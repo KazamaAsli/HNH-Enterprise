@@ -20,7 +20,7 @@
                         <label><?php echo lang('search'); ?></label>
                         <input type="text" name="search" class="form-control" placeholder="<?php echo lang('search_trainings'); ?>" value="<?php echo escape_output($filters['search']); ?>">
                     </div>
-                    <div class="col-sm-12 col-md-3 mb-2">
+                    <div class="col-sm-12 col-md-2 mb-2">
                         <label><?php echo lang('status'); ?></label>
                         <select name="status" class="form-control select2">
                             <option value=""><?php echo lang('all_status'); ?></option>
@@ -29,9 +29,28 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-sm-12 col-md-4 mb-2 d-flex flex-wrap gap-2">
+                    <div class="col-sm-12 col-md-2 mb-2">
+                        <label><?php echo lang('customer'); ?></label>
+                        <select name="customer_id" class="form-control select2">
+                            <option value=""><?php echo lang('all_customers'); ?></option>
+                            <?php foreach ($customers as $c): ?>
+                                <option value="<?php echo escape_output($c->id); ?>" <?php echo ($filters['customer_id'] == $c->id) ? 'selected' : ''; ?>><?php echo escape_output($c->company_name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-sm-12 col-md-2 mb-2">
+                        <label><?php echo lang('project'); ?></label>
+                        <select name="project_id" class="form-control select2">
+                            <option value=""><?php echo lang('all_projects'); ?></option>
+                            <?php foreach ($projects as $p): ?>
+                                <option value="<?php echo escape_output($p->id); ?>" <?php echo ($filters['project_id'] == $p->id) ? 'selected' : ''; ?>><?php echo escape_output($p->project_no); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-sm-12 col-md-3 mb-2 d-flex flex-wrap gap-2">
                         <button type="submit" class="btn bg-blue-btn" data-loading-text="<?php echo lang('processing'); ?>"><i data-feather="filter"></i> <?php echo lang('filter'); ?></button>
                         <a href="<?php echo base_url(); ?>Training/index" class="btn btn-default"><i data-feather="rotate-ccw"></i> <?php echo lang('reset'); ?></a>
+                        <a href="<?php echo base_url(); ?>Training/calendar" class="btn btn-info"><i data-feather="calendar"></i> <?php echo lang('calendar'); ?></a>
                         <a href="<?php echo base_url(); ?>Training/addEdit" class="btn bg-blue-btn"><i data-feather="plus"></i> <?php echo lang('add_training'); ?></a>
                         <a href="<?php echo base_url(); ?>Training/export<?php echo array_filter($filters) ? '?' . http_build_query(array_filter($filters)) : ''; ?>" class="btn btn-success ms-auto">
                             <i data-feather="download"></i> <?php echo lang('export'); ?>
@@ -47,6 +66,8 @@
                         <th class="ir_w_1"><?php echo lang('sn'); ?></th>
                         <th><?php echo lang('training_number'); ?></th>
                         <th><?php echo lang('training_title'); ?></th>
+                        <th><?php echo lang('customer'); ?></th>
+                        <th><?php echo lang('project'); ?></th>
                         <th><?php echo lang('trainer'); ?></th>
                         <th><?php echo lang('location'); ?></th>
                         <th><?php echo lang('schedule_start'); ?></th>
@@ -62,6 +83,8 @@
                             <td class="c_center"><?php echo escape_output($number--); ?></td>
                             <td><b><?php echo escape_output($training->training_no); ?></b></td>
                             <td><?php echo escape_output($training->title); ?></td>
+                            <td><?php echo escape_output($training->customer_name ?: '-'); ?></td>
+                            <td><?php echo escape_output($training->project_name ?: '-'); ?></td>
                             <td><?php echo escape_output($training->trainer_name ?: '-'); ?></td>
                             <td><?php echo escape_output($training->location ?: '-'); ?></td>
                             <td><?php echo $training->schedule_start ? escape_output(date('d M Y', strtotime($training->schedule_start))) : '-'; ?></td>
@@ -79,7 +102,7 @@
                         </tr>
                     <?php endforeach; ?>
                     <?php if (empty($trainings)): ?>
-                        <?php $this->load->view('sales_document/empty_table', array('colspan' => 9, 'title' => lang('no_trainings_title'), 'message' => lang('no_trainings_message'), 'icon' => 'book-open')); ?>
+                        <?php $this->load->view('sales_document/empty_table', array('colspan' => 11, 'title' => lang('no_trainings_title'), 'message' => lang('no_trainings_message'), 'icon' => 'book-open')); ?>
                     <?php endif; ?>
                     </tbody>
                 </table>

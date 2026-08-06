@@ -101,6 +101,7 @@ class Maintenance_model extends CI_Model {
             'ticket_no' => $ticket_no,
             'subject' => $data['subject'],
             'description' => $data['description'],
+            'resolution' => isset($data['resolution']) ? $data['resolution'] : null,
             'priority' => $data['priority'],
             'status' => self::TICKET_STATUS_OPEN,
             'requester_id' => $data['requester_id'],
@@ -145,6 +146,7 @@ class Maintenance_model extends CI_Model {
         $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_support_tickets', array(
             'subject' => $data['subject'],
             'description' => $data['description'],
+            'resolution' => isset($data['resolution']) ? $data['resolution'] : null,
             'priority' => $data['priority'],
             'requester_id' => $data['requester_id'],
             'assignee_id' => $data['assignee_id'],
@@ -377,6 +379,7 @@ class Maintenance_model extends CI_Model {
         $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_warranties', array(
             'product_service_id' => $data['product_service_id'],
             'customer_id' => $data['customer_id'],
+            'sales_invoice_id' => isset($data['sales_invoice_id']) ? $data['sales_invoice_id'] : null,
             'start_date' => $data['start_date'],
             'end_date' => $data['end_date'],
             'description' => $data['description'],
@@ -436,6 +439,196 @@ class Maintenance_model extends CI_Model {
        REMINDERS
     ============================================================ */
 
+    /* ============================================================
+       MAINTENANCE SCHEDULES (Preventive / Corrective)
+    ============================================================ */
+
+    /** Reserve MNT-YYYYMM-000001 atomically inside the caller transaction. */
+    private function reserveNextMaintenanceNumber($company_id) {
+        $period = date('Ym');
+        $now = date('Y-m-d H:i:s');
+        $this->db->query(
+            'INSERT IGNORE INTO tbl_maintenance_sequences (company_id, period, last_number, updated_date) VALUES (?, ?, 0, ?)',
+            array($company_id, $period, $now)
+        );
+        $sequence = $this->db->query(
+            'SELECT last_number FROM tbl_maintenance_sequences WHERE company_id = ? AND period = ? FOR UPDATE',
+            array($company_id, $period)
+        )->row();
+        if (!$sequence) {
+            return false;
+        }
+        $next = ((int)$sequence->last_number) + 1;
+        $this->db->where('company_id', $company_id);
+        $this->db->where('period', $period);
+        $this->db->update('tbl_maintenance_sequences', array(
+            'last_number' => $next,
+            'updated_date' => $now,
+        ));
+        return 'MNT-' . $period . '-' . str_pad($next, 6, '0', STR_PAD_LEFT);
+    }
+
+    public function getMaintenanceSchedulesByCompanyId($company_id, $filters = array()) {
+        $this->db->select('s.*, p.name as product_service_name, c.company_name as customer_name, u.full_name as assignee_name');
+        $this->db->from('tbl_maintenance_schedules s');
+        $this->db->join('tbl_products_services p', 'p.id = s.product_service_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = s.customer_id', 'left');
+        $this->db->join('tbl_users u', 'u.id = s.assignee_id', 'left');
+        $this->db->where('s.company_id', $company_id);
+        $this->db->where('s.del_status', 'Live');
+
+        if (!empty($filters['status'])) {
+            $this->db->where('s.status', $filters['status']);
+        }
+        if (!empty($filters['maintenance_type'])) {
+            $this->db->where('s.maintenance_type', $filters['maintenance_type']);
+        }
+        if (!empty($filters['search'])) {
+            $term = $filters['search'];
+            $this->db->group_start();
+            $this->db->like('s.schedule_no', $term);
+            $this->db->or_like('s.title', $term);
+            $this->db->or_like('p.name', $term);
+            $this->db->or_like('c.company_name', $term);
+            $this->db->group_end();
+        }
+        $this->db->order_by('s.id', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    public function getMaintenanceScheduleById($id, $company_id) {
+        $this->db->select('s.*, p.name as product_service_name, c.company_name as customer_name, c.email as customer_email, u.full_name as assignee_name');
+        $this->db->from('tbl_maintenance_schedules s');
+        $this->db->join('tbl_products_services p', 'p.id = s.product_service_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = s.customer_id', 'left');
+        $this->db->join('tbl_users u', 'u.id = s.assignee_id', 'left');
+        $this->db->where('s.id', $id);
+        $this->db->where('s.company_id', $company_id);
+        $this->db->where('s.del_status', 'Live');
+        return $this->db->get()->row();
+    }
+
+    /** @return array {success, id, error} */
+    public function createMaintenanceSchedule($data, $company_id, $user_id) {
+        $this->db->trans_begin();
+        $schedule_no = $this->reserveNextMaintenanceNumber($company_id);
+        if (!$schedule_no) {
+            $this->db->trans_rollback();
+            return array('success' => false, 'error' => 'number_generation_failed');
+        }
+        $now = date('Y-m-d H:i:s');
+        $this->db->insert('tbl_maintenance_schedules', array(
+            'schedule_no' => $schedule_no,
+            'maintenance_type' => $data['maintenance_type'],
+            'title' => $data['title'],
+            'product_service_id' => $data['product_service_id'],
+            'customer_id' => $data['customer_id'],
+            'project_id' => $data['project_id'],
+            'assignee_id' => $data['assignee_id'],
+            'schedule_date' => $data['schedule_date'],
+            'start_date' => $data['start_date'],
+            'end_date' => $data['end_date'],
+            'status' => isset($data['status']) ? $data['status'] : 'Scheduled',
+            'description' => $data['description'],
+            'company_id' => $company_id,
+            'created_by' => $user_id,
+            'updated_by' => $user_id,
+            'created_date' => $now,
+            'updated_date' => $now,
+            'del_status' => 'Live',
+        ));
+        $id = $this->db->insert_id();
+        if (!$id) {
+            $this->db->trans_rollback();
+            return array('success' => false, 'error' => 'insert_failed');
+        }
+        $this->insertMaintenanceLog($id, 'Schedule created', $data['title'], $user_id, $company_id);
+        if ($this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+            return array('success' => false, 'error' => 'transaction_failed');
+        }
+        $this->db->trans_commit();
+        return array('success' => true, 'id' => $id, 'schedule_no' => $schedule_no);
+    }
+
+    public function updateMaintenanceSchedule($data, $id, $company_id, $user_id) {
+        $now = date('Y-m-d H:i:s');
+        $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_maintenance_schedules', array(
+            'maintenance_type' => $data['maintenance_type'],
+            'title' => $data['title'],
+            'product_service_id' => $data['product_service_id'],
+            'customer_id' => $data['customer_id'],
+            'project_id' => $data['project_id'],
+            'assignee_id' => $data['assignee_id'],
+            'schedule_date' => $data['schedule_date'],
+            'start_date' => $data['start_date'],
+            'end_date' => $data['end_date'],
+            'description' => $data['description'],
+            'updated_by' => $user_id,
+            'updated_date' => $now,
+        ));
+        $this->insertMaintenanceLog($id, 'Schedule updated', $data['title'], $user_id, $company_id);
+        return array('success' => true);
+    }
+
+    public function changeMaintenanceStatus($id, $company_id, $status, $user_id) {
+        $now = date('Y-m-d H:i:s');
+        $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_maintenance_schedules', array(
+            'status' => $status,
+            'updated_by' => $user_id,
+            'updated_date' => $now,
+        ));
+        $this->insertMaintenanceLog($id, 'Status changed', $status, $user_id, $company_id);
+        return array('success' => true);
+    }
+
+    public function deleteMaintenanceSchedule($id, $company_id, $user_id) {
+        $now = date('Y-m-d H:i:s');
+        $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_maintenance_schedules', array(
+            'del_status' => 'Deleted',
+            'updated_by' => $user_id,
+            'updated_date' => $now,
+        ));
+        return array('success' => true);
+    }
+
+    public function insertMaintenanceLog($schedule_id, $action, $notes, $changed_by, $company_id) {
+        $this->db->insert('tbl_maintenance_schedule_logs', array(
+            'schedule_id' => $schedule_id,
+            'action' => $action,
+            'notes' => $notes,
+            'changed_by' => $changed_by,
+            'changed_date' => date('Y-m-d H:i:s'),
+            'company_id' => $company_id,
+        ));
+    }
+
+    public function getMaintenanceLogs($schedule_id) {
+        $this->db->select('l.*, u.full_name as changed_by_name');
+        $this->db->from('tbl_maintenance_schedule_logs l');
+        $this->db->join('tbl_users u', 'u.id = l.changed_by', 'left');
+        $this->db->where('l.schedule_id', $schedule_id);
+        $this->db->order_by('l.id', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    /** Maintenance schedules due within the next N days (for reminders). */
+    public function getMaintenanceScheduleReminders($company_id, $days = 14) {
+        $from = date('Y-m-d');
+        $to = date('Y-m-d', strtotime('+' . (int)$days . ' days'));
+        $this->db->select('s.*, p.name as product_service_name, u.full_name as assignee_name');
+        $this->db->from('tbl_maintenance_schedules s');
+        $this->db->join('tbl_products_services p', 'p.id = s.product_service_id', 'left');
+        $this->db->join('tbl_users u', 'u.id = s.assignee_id', 'left');
+        $this->db->where('s.company_id', $company_id);
+        $this->db->where('s.del_status', 'Live');
+        $this->db->where_in('s.status', array('Scheduled', 'In Progress'));
+        $this->db->where('s.schedule_date >=', $from);
+        $this->db->where('s.schedule_date <=', $to);
+        $this->db->order_by('s.schedule_date', 'ASC');
+        return $this->db->get()->result();
+    }
+
     /** Overdue / due-soon SLA tickets (response or resolution due <= 7 days). */
     public function getTicketReminders($company_id) {
         $today = date('Y-m-d');
@@ -453,6 +646,35 @@ class Maintenance_model extends CI_Model {
         $this->db->group_end();
         $this->db->order_by('t.sla_resolution_due', 'ASC');
         return $this->db->get()->result();
+    }
+
+    /** Trainings scheduled to start within the next N days. */
+    public function getUpcomingTrainings($company_id, $days = 7) {
+        $from = date('Y-m-d');
+        $to = date('Y-m-d', strtotime('+' . (int)$days . ' days'));
+        $this->db->select('t.*, u.full_name as trainer_name, c.company_name as customer_name');
+        $this->db->from('tbl_trainings t');
+        $this->db->join('tbl_users u', 'u.id = t.trainer_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = t.customer_id', 'left');
+        $this->db->where('t.company_id', $company_id);
+        $this->db->where('t.del_status', 'Live');
+        $this->db->where_in('t.status', array('Scheduled', 'In Progress'));
+        $this->db->where('t.schedule_start >=', $from);
+        $this->db->where('t.schedule_start <=', $to);
+        $this->db->order_by('t.schedule_start', 'ASC');
+        return $this->db->get()->result();
+    }
+
+    /** A single training header (for reminders). */
+    public function getUpcomingTrainingById($id, $company_id) {
+        $this->db->select('t.*, u.full_name as trainer_name, c.company_name as customer_name');
+        $this->db->from('tbl_trainings t');
+        $this->db->join('tbl_users u', 'u.id = t.trainer_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = t.customer_id', 'left');
+        $this->db->where('t.id', $id);
+        $this->db->where('t.company_id', $company_id);
+        $this->db->where('t.del_status', 'Live');
+        return $this->db->get()->row();
     }
 
     /** Warranties expiring within 30 days. */

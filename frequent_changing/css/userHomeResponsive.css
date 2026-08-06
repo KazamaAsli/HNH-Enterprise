@@ -318,7 +318,7 @@ px      68    160    252    344    436    528    620    712    */
     .user-info-box .user-info{
         display: none;
     }
-    .main-header .navbar .wrapper_up_wrapper .hh_wrapper .menu-list li:first-child {
+    .main-header .navbar .wrapper_up_wrapper .hh_wrapper .menu-list .lang-dropdown {
         width: 110px;
     }
     .main-header .navbar .wrapper_up_wrapper .hh_wrapper .screen-list li a {

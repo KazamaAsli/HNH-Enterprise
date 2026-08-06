@@ -68,6 +68,7 @@ class Support_ticket extends Cl_Controller {
         if (htmlspecialcharscustom($this->input->post('submit'))) {
             $this->form_validation->set_rules('subject', lang('ticket_subject'), 'required|max_length[200]');
             $this->form_validation->set_rules('description', lang('description'), 'max_length[5000]');
+            $this->form_validation->set_rules('resolution', lang('resolution'), 'max_length[5000]');
             $this->form_validation->set_rules('priority', lang('priority'), 'in_list[Low,Normal,High,Critical]');
             $this->form_validation->set_rules('requester_id', lang('requester'), 'integer');
             $this->form_validation->set_rules('assignee_id', lang('assignee'), 'integer');
@@ -279,6 +280,7 @@ class Support_ticket extends Cl_Controller {
         return array(
             'subject' => htmlspecialcharscustom($this->input->post('subject')),
             'description' => htmlspecialcharscustom($this->input->post('description')),
+            'resolution' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('resolution'))),
             'priority' => htmlspecialcharscustom($this->input->post('priority')),
             'requester_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('requester_id'))),
             'assignee_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('assignee_id'))),

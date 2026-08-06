@@ -10,11 +10,15 @@
         <span><?php echo lang('company'); ?></span>
     </a>
 </li>
-<li data-access="view-375" class="menu_assign_class menu__cidirp_51 common_use" data-menu__cid="irp_51">
-    <a href="<?php echo base_url(); ?>Products_services/index">
-        <i data-feather="package"></i>
-        <span><?php echo lang('products_services'); ?></span>
-    </a>
+<li class="treeview menu__cidirp_51 common_use">
+    <a href="javascript:void(0)"><i data-feather="package"></i><span><?php echo lang('products_services'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-375" class="menu_assign_class" data-menu__cid="irp_51"><a class="child-menu" href="<?php echo base_url(); ?>Products_services/index"><?php echo lang('products_services'); ?></a></li>
+        <li data-access="view-554" class="menu_assign_class" data-menu__cid="irp_51"><a class="child-menu" href="<?php echo base_url(); ?>Product_category/index"><?php echo lang('product_categories'); ?></a></li>
+        <li data-access="view-559" class="menu_assign_class" data-menu__cid="irp_51"><a class="child-menu" href="<?php echo base_url(); ?>Product_brand/index"><?php echo lang('product_brands'); ?></a></li>
+        <li data-access="view-564" class="menu_assign_class" data-menu__cid="irp_51"><a class="child-menu" href="<?php echo base_url(); ?>Price_list/index"><?php echo lang('price_lists'); ?></a></li>
+        <li data-access="view-212" class="menu_assign_class" data-menu__cid="irp_51"><a class="child-menu" href="<?php echo base_url(); ?>Unit/Units"><?php echo lang('units'); ?></a></li>
+    </ul>
 </li>
 <li class="treeview menu__cidirp_33 common_use">
     <a href="javascript:void(0)"><i data-feather="users"></i><span><?php echo lang('crm'); ?></span></a>
@@ -68,7 +72,22 @@
         <li data-access="view-509" class="menu_assign_class" data-menu__cid="irp_39"><a class="child-menu" href="<?php echo base_url(); ?>Support_ticket/index"><?php echo lang('support_tickets'); ?></a></li>
         <li data-access="add-509" class="menu_assign_class" data-menu__cid="irp_39"><a class="child-menu" href="<?php echo base_url(); ?>Support_ticket/addEdit"><?php echo lang('add_ticket'); ?></a></li>
         <li data-access="view-514" class="menu_assign_class" data-menu__cid="irp_39"><a class="child-menu" href="<?php echo base_url(); ?>Warranty/index"><?php echo lang('warranties'); ?></a></li>
+        <li data-access="view-522" class="menu_assign_class" data-menu__cid="irp_39"><a class="child-menu" href="<?php echo base_url(); ?>Maintenance_schedule/index"><?php echo lang('maintenance_schedules'); ?></a></li>
         <li data-access="view-519" class="menu_assign_class" data-menu__cid="irp_39"><a class="child-menu" href="<?php echo base_url(); ?>Maintenance_reminder/index"><?php echo lang('maintenance_reminders'); ?></a></li>
+    </ul>
+</li>
+<li class="treeview menu__cidirp_40 common_use">
+    <a href="javascript:void(0)"><i data-feather="book-open"></i><span><?php echo lang('accounting'); ?></span></a>
+    <ul class="treeview-menu">
+        <li data-access="view-527" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Accounting/index"><?php echo lang('accounting_dashboard'); ?></a></li>
+        <li data-access="view-532" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Chart_of_accounts/index"><?php echo lang('chart_of_accounts'); ?></a></li>
+        <li data-access="view-537" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Journal/index"><?php echo lang('journal'); ?></a></li>
+        <li data-access="view-542" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>General_ledger/index"><?php echo lang('general_ledger'); ?></a></li>
+        <li data-access="view-544" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Trial_balance/index"><?php echo lang('trial_balance'); ?></a></li>
+        <li data-access="view-548" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Profit_loss/index"><?php echo lang('profit_loss'); ?></a></li>
+        <li data-access="view-550" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Balance_sheet/index"><?php echo lang('balance_sheet'); ?></a></li>
+        <li data-access="view-552" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Cash_flow/index"><?php echo lang('cash_flow'); ?></a></li>
+        <li data-access="update-546" class="menu_assign_class" data-menu__cid="irp_40"><a class="child-menu" href="<?php echo base_url(); ?>Closing/index"><?php echo lang('closing'); ?></a></li>
     </ul>
 </li>
 <li class="treeview menu__cidirp_36 common_use">

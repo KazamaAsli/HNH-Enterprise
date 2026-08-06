@@ -6,9 +6,10 @@ class Dashboard extends Cl_Controller {
     public function __construct() {
         parent::__construct();
         $this->load->model('Common_model');
-        $this->load->model('Dashboard_model');
         $this->load->model('Company_model');
-        $this->load->model('Products_services_model');
+        $this->load->model('Finance_model');
+        $this->load->model('Sales_invoice_model');
+        $this->load->model('Project_model');
         $this->Common_model->setDefaultTimezone();
 
         if (!$this->session->has_userdata('user_id')) {
@@ -36,14 +37,45 @@ class Dashboard extends Cl_Controller {
         $data = array(
             'company_info' => $company_info,
             'company_profile' => $this->Company_model->getCompanyProfileRow($company_id),
-            'product_count' => $this->Products_services_model->countByType($company_id, 'PRODUCT'),
-            'service_count' => $this->Products_services_model->countByType($company_id, 'SERVICE'),
         );
 
-        $total_users = $this->Dashboard_model->countData('tbl_users');
-        $total_roles = $this->Dashboard_model->countData('tbl_roles');
-        $data['total_users'] = $total_users && isset($total_users->data_count) ? $total_users->data_count : 0;
-        $data['total_roles'] = $total_roles && isset($total_roles->data_count) ? $total_roles->data_count : 0;
+        // ---- Phase 6.0: premium business widgets (data stays server-rendered) ----
+        $data['cash_balance'] = $this->Finance_model->getCashBalance($company_id);
+        $data['month_income'] = $this->Finance_model->getMonthIncome($company_id);
+        $data['month_expense'] = $this->Finance_model->getMonthExpense($company_id);
+        $data['monthly_series'] = $this->Finance_model->getMonthlyIncomeExpense($company_id, 6);
+        $data['recent_transactions'] = $this->Finance_model->getRecentTransactions($company_id, 5);
+        $data['has_transactions'] = $this->Finance_model->hasAnyTransaction($company_id);
+
+        // Receivables: total outstanding + overdue count/amount from live invoices
+        $receivables = $this->Sales_invoice_model->getCustomerReceivables($company_id);
+        $data['receivables'] = $receivables ? $receivables : array();
+        $data['receivable_total'] = 0;
+        $data['receivable_customers'] = 0;
+        if ($receivables) {
+            $data['receivable_total'] = array_sum(array_map(function ($r) {
+                return (float)$r->balance_due;
+            }, $receivables));
+            $data['receivable_customers'] = count($receivables);
+        }
+        $overdue = $this->Sales_invoice_model->getOverdueInvoices($company_id);
+        $data['overdue_count'] = $overdue ? count($overdue) : 0;
+        $data['overdue_total'] = $overdue ? array_sum(array_map(function ($o) {
+            return (float)$o->balance_due;
+        }, $overdue)) : 0;
+
+        // Projects: active count + recent projects with progress
+        $projects = $this->Project_model->getProjectsByCompanyId($company_id);
+        $data['project_count'] = $projects ? count($projects) : 0;
+        $data['project_active'] = 0;
+        if ($projects) {
+            foreach ($projects as $p) {
+                if (in_array($p->status, array('Not Started', 'In Progress', 'On Hold'), true)) {
+                    $data['project_active']++;
+                }
+            }
+        }
+        $data['recent_projects'] = $projects ? array_slice($projects, 0, 5) : array();
 
         $app_version = $this->session->userdata('system_version_number');
         if (!$app_version) {

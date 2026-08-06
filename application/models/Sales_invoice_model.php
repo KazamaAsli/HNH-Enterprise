@@ -375,7 +375,7 @@ class Sales_invoice_model extends CI_Model {
             return array('success' => false, 'error' => 'transaction_failed');
         }
         $this->db->trans_commit();
-        return array('success' => true, 'status' => $new_status, 'balance_due' => $balance_due);
+        return array('success' => true, 'status' => $new_status, 'balance_due' => $balance_due, 'payment_allocation_id' => $this->db->insert_id());
     }
 
     private function changeStatus($id, $company_id, $expected_status, $new_status, $notes, $updated_by) {

@@ -13,8 +13,9 @@ $base_url = $root;
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     <script src="assets/bower_components/jquery/dist/jquery.min.js"></script>
-    <link rel="shortcut icon" href="logo/favicon.ico" type="image/x-icon">
-    <link rel="icon" href="logo/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../assets/branding/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/branding/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/branding/favicon-32.png">
     <!-- Bootstrap 3.3.7 -->
     <link rel="stylesheet" href="assets/bower_components/bootstrap/dist/css/bootstrap.min.css">
     <!-- Font Awesome -->

@@ -342,10 +342,9 @@
     margin-left: 0;
   }
 
-  /* Desktop: hide the mobile-only menu hamburger (sidebar is always expanded) */
-  .admin-navbar-redesign .admin-nav-icon-button.admin-mobile-menu-trigger {
-    display: none !important;
-  }
+  /* Desktop (Phase 6.3): the hamburger is a mobile-drawer control only.
+     Desktop navigation uses Mini Rail + Hover Expand + Pin/Unpin
+     (enterpriseTheme.css hides the trigger box on desktop >= 768px). */
 }
 
 @media (max-width: 1024px) {

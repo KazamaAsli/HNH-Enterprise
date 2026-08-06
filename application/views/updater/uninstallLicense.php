@@ -23,7 +23,9 @@ $getCompanyInfo = getCompanyInfo();
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>License Uninstall || <?php echo escape_output($site_name)?></title>
     <!-- Favicon -->
-    <link rel="shortcut icon" href="<?php echo base_url(); ?>images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="<?php echo base_url(); ?>assets/branding/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo base_url(); ?>assets/branding/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo base_url(); ?>assets/branding/favicon-32.png">
     <!-- jQuery 3 -->
     <script src="<?php echo base_url(); ?>assets/bower_components/jquery/dist/jquery.min.js"></script>
     <!-- Bootstrap 3.3.7 -->

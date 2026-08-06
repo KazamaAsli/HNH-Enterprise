@@ -27,10 +27,21 @@
         </div>
         <div class="row m-2">
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('training_title'); ?></label><div><b><?php echo escape_output($item->title); ?></b></div></div>
+            <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('customer'); ?></label><div><b><?php echo escape_output($item->customer_name ?: '-'); ?></b></div></div>
+            <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('project'); ?></label><div><b><?php echo escape_output($item->project_name ?: '-'); ?></b></div></div>
+            <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('sales_order'); ?></label><div><b><?php echo escape_output($item->sales_order_no ?: '-'); ?></b></div></div>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('trainer'); ?></label><div><b><?php echo escape_output($item->trainer_name ?: '-'); ?></b></div></div>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('location'); ?></label><div><b><?php echo escape_output($item->location ?: '-'); ?></b></div></div>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('schedule_start'); ?></label><div><b><?php echo $item->schedule_start ? escape_output(date('d M Y', strtotime($item->schedule_start))) : '-'; ?></b></div></div>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('schedule_end'); ?></label><div><b><?php echo $item->schedule_end ? escape_output(date('d M Y', strtotime($item->schedule_end))) : '-'; ?></b></div></div>
+            <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('duration'); ?></label><div><b><?php
+                if ($item->schedule_start && $item->schedule_end) {
+                    $days = (int)((strtotime($item->schedule_end) - strtotime($item->schedule_start)) / 86400) + 1;
+                    echo escape_output($days . ' ' . lang('days'));
+                } else {
+                    echo '-'; 
+                }
+            ?></b></div></div>
             <?php if ($item->description): ?><div class="col-sm-12"><label class="text-muted small"><?php echo lang('description'); ?></label><div><?php echo escape_output($item->description); ?></div></div><?php endif; ?>
         </div>
     </div></div>
@@ -58,16 +69,20 @@
         <div class="row m-2"><div class="col-sm-12 col-md-8"><h4 class="box-title"><i data-feather="users"></i> <?php echo lang('participants'); ?></h4></div>
             <div class="col-sm-12 col-md-4 text-md-end"><?php if (checkAccess('497', 'add')): ?><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#participantModal"><i data-feather="plus"></i> <?php echo lang('add_participant'); ?></button><?php endif; ?></div>
         </div>
-        <div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('sn'); ?></th><th><?php echo lang('participant'); ?></th><th><?php echo lang('attendance'); ?></th><th class="not-export-col"><?php echo lang('actions'); ?></th></tr></thead><tbody>
+        <div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('sn'); ?></th><th><?php echo lang('participant'); ?></th><th><?php echo lang('attendance'); ?></th><th><?php echo lang('completion'); ?></th><th class="not-export-col"><?php echo lang('actions'); ?></th></tr></thead><tbody>
         <?php $number = 1; foreach ($participants as $participant): $p_encrypted_id = $this->custom->encrypt_decrypt($participant->id, 'encrypt'); ?>
             <tr>
                 <td><?php echo escape_output($number++); ?></td>
                 <td><b><?php echo escape_output($participant->participant_name ?: '-'); ?></b></td>
                 <td><span class="badge sales-document-badge <?php echo $participant->attendance_status === 'Attended' ? 'bg-success' : ($participant->attendance_status === 'Absent' ? 'bg-danger' : 'bg-warning text-dark'); ?>"><?php echo lang('attendance_' . strtolower(str_replace(' ', '_', $participant->attendance_status))); ?></span></td>
+                <td><span class="badge sales-document-badge <?php echo $participant->completion_status === 'Completed' ? 'bg-success' : ($participant->completion_status === 'Failed' ? 'bg-danger' : 'bg-secondary'); ?>"><?php echo lang('completion_' . strtolower($participant->completion_status)); ?></span></td>
                 <td><div class="btn_group_wrap sales-document-actions">
                     <?php if (checkAccess('497', 'update')): ?>
                     <?php echo form_open(base_url('Training_participant/updateAttendance'), array('class' => 'd-inline', 'data-sales-document-form' => '')); ?><input type="hidden" name="id" value="<?php echo escape_output($p_encrypted_id); ?>"><select name="attendance_status" class="form-select form-select-sm ms-1" style="width:auto;display:inline-block" onchange="this.form.submit()">
                         <?php foreach (array('Pending', 'Attended', 'Absent') as $a_status): ?><option value="<?php echo escape_output($a_status); ?>" <?php echo $participant->attendance_status === $a_status ? 'selected' : ''; ?>><?php echo lang('attendance_' . strtolower(str_replace(' ', '_', $a_status))); ?></option><?php endforeach; ?>
+                    </select><?php echo form_close(); ?>
+                    <?php echo form_open(base_url('Training_participant/updateCompletion'), array('class' => 'd-inline', 'data-sales-document-form' => '')); ?><input type="hidden" name="id" value="<?php echo escape_output($p_encrypted_id); ?>"><select name="completion_status" class="form-select form-select-sm ms-1" style="width:auto;display:inline-block" onchange="this.form.submit()">
+                        <?php foreach (array('Pending', 'Completed', 'Failed') as $c_status): ?><option value="<?php echo escape_output($c_status); ?>" <?php echo $participant->completion_status === $c_status ? 'selected' : ''; ?>><?php echo lang('completion_' . strtolower($c_status)); ?></option><?php endforeach; ?>
                     </select><?php echo form_close(); ?>
                     <?php endif; ?>
                     <?php if (checkAccess('497', 'delete')): ?>
@@ -76,12 +91,14 @@
                 </div></td>
             </tr>
         <?php endforeach; ?>
-        <?php if (empty($participants)): ?><?php $this->load->view('sales_document/empty_table', array('colspan' => 4, 'title' => lang('no_participants_title'), 'message' => lang('no_participants_message'), 'icon' => 'users')); ?><?php endif; ?>
+        <?php if (empty($participants)): ?><?php $this->load->view('sales_document/empty_table', array('colspan' => 5, 'title' => lang('no_participants_title'), 'message' => lang('no_participants_message'), 'icon' => 'users')); ?><?php endif; ?>
         </tbody></table></div>
     </div></div>
 
     <div class="box-wrapper mt-3"><div class="table-box">
-        <div class="row m-2"><div class="col-sm-12 col-md-8"><h4 class="box-title"><i data-feather="check-square"></i> <?php echo lang('checklist'); ?></h4></div>
+        <div class="row m-2"><div class="col-sm-12 col-md-8"><h4 class="box-title"><i data-feather="check-square"></i> <?php echo lang('checklist'); ?></h4>
+            <?php if ($checklist_progress['total'] > 0): ?><div class="mt-2"><div class="progress" style="max-width:320px"><div class="progress-bar" role="progressbar" style="width: <?php echo (int)$checklist_progress['percent']; ?>%" aria-valuenow="<?php echo (int)$checklist_progress['percent']; ?>" aria-valuemin="0" aria-valuemax="100"><?php echo (int)$checklist_progress['percent']; ?>%</div></div><small class="text-muted"><?php echo (int)$checklist_progress['done']; ?> / <?php echo (int)$checklist_progress['total']; ?> <?php echo lang('completed'); ?></small></div><?php endif; ?>
+        </div>
             <div class="col-sm-12 col-md-4 text-md-end"><?php if (checkAccess('501', 'add')): ?><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#checklistModal"><i data-feather="plus"></i> <?php echo lang('add_checklist_item'); ?></button><?php endif; ?></div>
         </div>
         <div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('sn'); ?></th><th><?php echo lang('checklist_item'); ?></th><th><?php echo lang('done'); ?></th><th class="not-export-col"><?php echo lang('actions'); ?></th></tr></thead><tbody>
@@ -108,11 +125,12 @@
         <div class="row m-2"><div class="col-sm-12 col-md-8"><h4 class="box-title"><i data-feather="paperclip"></i> <?php echo lang('materials'); ?></h4></div>
             <div class="col-sm-12 col-md-4 text-md-end"><?php if (checkAccess('505', 'add')): ?><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#materialModal"><i data-feather="upload"></i> <?php echo lang('upload_material'); ?></button><?php endif; ?></div>
         </div>
-        <div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('sn'); ?></th><th><?php echo lang('file_name'); ?></th><th><?php echo lang('file_type'); ?></th><th><?php echo lang('file_size'); ?></th><th><?php echo lang('uploaded_by'); ?></th><th><?php echo lang('uploaded_date'); ?></th><th class="not-export-col"><?php echo lang('actions'); ?></th></tr></thead><tbody>
+        <div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('sn'); ?></th><th><?php echo lang('file_name'); ?></th><th><?php echo lang('version'); ?></th><th><?php echo lang('file_type'); ?></th><th><?php echo lang('file_size'); ?></th><th><?php echo lang('uploaded_by'); ?></th><th><?php echo lang('uploaded_date'); ?></th><th class="not-export-col"><?php echo lang('actions'); ?></th></tr></thead><tbody>
         <?php $number = 1; foreach ($materials as $material): $m_encrypted_id = $this->custom->encrypt_decrypt($material->id, 'encrypt'); ?>
             <tr>
                 <td><?php echo escape_output($number++); ?></td>
                 <td><b><?php echo escape_output($material->original_name); ?></b></td>
+                <td><span class="badge sales-document-badge bg-secondary">v<?php echo escape_output($material->version); ?></span></td>
                 <td><?php echo escape_output($material->file_type ?: '-'); ?></td>
                 <td><?php
                     $fs = (float)$material->file_size;
@@ -131,7 +149,7 @@
                 </div></td>
             </tr>
         <?php endforeach; ?>
-        <?php if (empty($materials)): ?><?php $this->load->view('sales_document/empty_table', array('colspan' => 7, 'title' => lang('no_materials_title'), 'message' => lang('no_materials_message'), 'icon' => 'paperclip')); ?><?php endif; ?>
+        <?php if (empty($materials)): ?><?php $this->load->view('sales_document/empty_table', array('colspan' => 8, 'title' => lang('no_materials_title'), 'message' => lang('no_materials_message'), 'icon' => 'paperclip')); ?><?php endif; ?>
         </tbody></table></div>
     </div></div>
 
@@ -164,6 +182,13 @@
         </div></div>
     </div>
     <?php endif; ?>
+
+    <div class="box-wrapper mt-3"><div class="table-box"><div class="row m-2"><div class="col-sm-12"><h4 class="box-title"><i data-feather="clock"></i> <?php echo lang('training_history'); ?></h4></div></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th><?php echo lang('date'); ?></th><th><?php echo lang('action'); ?></th><th><?php echo lang('notes'); ?></th><th><?php echo lang('changed_by'); ?></th></tr></thead><tbody>
+        <?php foreach ($logs as $log): ?><tr><td><?php echo escape_output(date('d M Y H:i', strtotime($log->changed_date))); ?></td><td><span class="badge sales-document-badge bg-secondary"><?php echo escape_output($log->action); ?></span></td><td><?php echo escape_output($log->notes ?: '-'); ?></td><td><?php echo escape_output($log->changed_by_name ?: '-'); ?></td></tr><?php endforeach; ?>
+        <?php if (empty($logs)): ?><?php $this->load->view('sales_document/empty_table', array('colspan' => 4, 'title' => lang('no_activity_title'), 'message' => lang('no_activity_message'), 'icon' => 'clock')); ?><?php endif; ?>
+        </tbody></table></div>
+    </div></div>
 
     <?php if (checkAccess('505', 'add')): ?>
     <div class="modal fade" id="materialModal" tabindex="-1" role="dialog" aria-hidden="true">

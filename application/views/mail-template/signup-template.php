@@ -13,6 +13,9 @@
     
         if($getWhiteLabel->system_logo){
             $site_logo = base_url()."images/".$getWhiteLabel->system_logo;
+        }else{
+            // HNH Phase 6.2: production brand lockup (assets/branding/)
+            $site_logo = base_url()."assets/branding/logo-main.png";
         }
         
     }

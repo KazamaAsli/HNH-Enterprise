@@ -1,14 +1,15 @@
 <!-- ============================================================
-  HNH ENTERPRISE CORE DASHBOARD (Phase 1)
-  Welcome / Company Profile / Total Users / Total Roles / System Status
-  ERP shell: company profile, master data counters, users, and system status.
+  HNH ENTERPRISE — PREMIUM DASHBOARD (Phase 6.0)
+  Business widgets: cash, monthly income/expense chart, receivable,
+  overdue, active projects, recent transactions.
+  All text uses translation keys; all money uses formatAmountForCompany.
+  Dark mode is handled by enterpriseTheme.css (html[data-theme]).
 ============================================================ -->
-<section class="main-content-wrapper dashboard_content">
+<section class="main-content-wrapper dashboard_content hnh-dashboard" data-hnh-dashboard>
 
-    <!-- HNH Phase 3.9: Greeting (logo + title + subtitle) now lives inside the
-         topbar header (see userHome.php). The standalone Greeting Card was removed. -->
+    <!-- HNH Phase 3.9: Greeting lives inside the topbar header (see userHome.php). -->
 
-    <!-- Blue Gradient Hero Banner (visual only, HNH Phase 3.7) -->
+    <!-- Blue Gradient Hero Banner (visual only) -->
     <div class="row">
         <div class="col-12">
             <div class="hnh-blue-hero" role="presentation" aria-hidden="true">
@@ -23,46 +24,243 @@
         </div>
     </div>
 
-    <!-- Stat Cards: Products, Services, Users, Roles, System Status -->
-    <div class="grid_view mt-3">
-        <a href="<?php echo base_url()?>Products_services/index" class="btn btn-dblue1 enterprise-stat-card" role="button">
-            <p><?php echo lang('total_products'); ?></p>
-            <h5 class="enterprise-stat-number"><?php echo escape_output($product_count); ?></h5>
-            <div class="card-icon primary_icon">
-                <i data-feather="package"></i>
+    <?php
+    $dash_company = getCompanyInfo();
+    $max_series = 0;
+    foreach ($monthly_series as $_s) {
+        $max_series = max($max_series, (float)$_s['income'], (float)$_s['expense']);
+    }
+    $max_series = $max_series > 0 ? $max_series : 1;
+    ?>
+
+    <!-- ============================================================
+         KPI ROW — premium business cards
+         ============================================================ -->
+    <div class="hnh-kpi-grid mt-3">
+        <div class="hnh-kpi-card hnh-kpi-cash" role="group" aria-label="<?php echo lang('cash_balance'); ?>">
+            <div class="hnh-kpi-icon"><i data-feather="dollar-sign" aria-hidden="true"></i></div>
+            <div class="hnh-kpi-body">
+                <span class="hnh-kpi-label"><?php echo lang('cash_balance'); ?></span>
+                <span class="hnh-kpi-value"><?php echo escape_output(formatAmountForCompany($cash_balance, $dash_company)); ?></span>
+                <span class="hnh-kpi-hint"><?php echo lang('current_cash_position'); ?></span>
             </div>
-        </a>
-        <a href="<?php echo base_url()?>Products_services/index" class="btn btn-dblue1 enterprise-stat-card" role="button">
-            <p><?php echo lang('total_services'); ?></p>
-            <h5 class="enterprise-stat-number"><?php echo escape_output($service_count); ?></h5>
-            <div class="card-icon success_icon">
-                <i data-feather="tool"></i>
+        </div>
+
+        <div class="hnh-kpi-card hnh-kpi-income" role="group" aria-label="<?php echo lang('total_income_month'); ?>">
+            <div class="hnh-kpi-icon"><i data-feather="trending-up" aria-hidden="true"></i></div>
+            <div class="hnh-kpi-body">
+                <span class="hnh-kpi-label"><?php echo lang('total_income_month'); ?></span>
+                <span class="hnh-kpi-value"><?php echo escape_output(formatAmountForCompany($month_income, $dash_company)); ?></span>
+                <span class="hnh-kpi-hint"><?php echo lang('this_month'); ?></span>
             </div>
-        </a>
-        <a href="<?php echo base_url()?>User/users" class="btn btn-dblue1 enterprise-stat-card" role="button">
-            <p><?php echo lang('total_users'); ?></p>
-            <h5 class="enterprise-stat-number"><?php echo escape_output($total_users); ?></h5>
-            <div class="card-icon warning_icon">
-                <i data-feather="users"></i>
+        </div>
+
+        <div class="hnh-kpi-card hnh-kpi-expense" role="group" aria-label="<?php echo lang('total_expense_month'); ?>">
+            <div class="hnh-kpi-icon"><i data-feather="trending-down" aria-hidden="true"></i></div>
+            <div class="hnh-kpi-body">
+                <span class="hnh-kpi-label"><?php echo lang('total_expense_month'); ?></span>
+                <span class="hnh-kpi-value"><?php echo escape_output(formatAmountForCompany($month_expense, $dash_company)); ?></span>
+                <span class="hnh-kpi-hint"><?php echo lang('this_month'); ?></span>
             </div>
-        </a>
-        <a href="<?php echo base_url()?>Role/roles" class="btn btn-dblue1 enterprise-stat-card" role="button">
-            <p><?php echo lang('total_roles'); ?></p>
-            <h5 class="enterprise-stat-number"><?php echo escape_output($total_roles); ?></h5>
-            <div class="card-icon info_icon">
-                <i data-feather="shield"></i>
-            </div>
-        </a>
-        <a href="<?php echo base_url()?>Setting/index" class="btn btn-dblue1 enterprise-stat-card" role="button">
-            <p><?php echo lang('system_status'); ?></p>
-            <h5 class="enterprise-stat-number enterprise-status-dot"><i data-feather="check-circle"></i></h5>
-            <div class="card-icon red_icon">
-                <i data-feather="server"></i>
-            </div>
-        </a>
+        </div>
+
+        <div class="hnh-kpi-card hnh-kpi-receivable" role="group" aria-label="<?php echo lang('outstanding'); ?>">
+            <a class="hnh-kpi-link" href="<?php echo base_url(); ?>Receivable/index">
+                <div class="hnh-kpi-icon"><i data-feather="file-text" aria-hidden="true"></i></div>
+                <div class="hnh-kpi-body">
+                    <span class="hnh-kpi-label"><?php echo lang('outstanding'); ?></span>
+                    <span class="hnh-kpi-value"><?php echo escape_output(formatAmountForCompany($receivable_total, $dash_company)); ?></span>
+                    <span class="hnh-kpi-hint"><?php echo escape_output($receivable_customers); ?> <?php echo lang('customers'); ?></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="hnh-kpi-card hnh-kpi-overdue" role="group" aria-label="<?php echo lang('overdue_invoices'); ?>">
+            <a class="hnh-kpi-link" href="<?php echo base_url(); ?>Receivable/aging">
+                <div class="hnh-kpi-icon"><i data-feather="alert-triangle" aria-hidden="true"></i></div>
+                <div class="hnh-kpi-body">
+                    <span class="hnh-kpi-label"><?php echo lang('overdue_invoices'); ?></span>
+                    <span class="hnh-kpi-value"><?php echo escape_output($overdue_count); ?></span>
+                    <span class="hnh-kpi-hint"><?php echo escape_output(formatAmountForCompany($overdue_total, $dash_company)); ?></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="hnh-kpi-card hnh-kpi-projects" role="group" aria-label="<?php echo lang('active_projects'); ?>">
+            <a class="hnh-kpi-link" href="<?php echo base_url(); ?>Project/index">
+                <div class="hnh-kpi-icon"><i data-feather="briefcase" aria-hidden="true"></i></div>
+                <div class="hnh-kpi-body">
+                    <span class="hnh-kpi-label"><?php echo lang('active_projects'); ?></span>
+                    <span class="hnh-kpi-value"><?php echo escape_output($project_active); ?></span>
+                    <span class="hnh-kpi-hint"><?php echo lang('of_total') . ' ' . escape_output($project_count); ?></span>
+                </div>
+            </a>
+        </div>
     </div>
 
-    <!-- Company Profile & System Status -->
+    <!-- ============================================================
+         CHART ROW — monthly income vs expense + recent transactions
+         ============================================================ -->
+    <div class="row mt-3">
+        <div class="col-lg-7">
+            <div class="box box-info h-100 hnh-widget">
+                <div class="box-header">
+                    <i data-feather="bar-chart-2" aria-hidden="true"></i>
+                    <h3 class="box-title"><?php echo lang('income_vs_expense'); ?></h3>
+                    <span class="hnh-widget-badge"><?php echo lang('last_6_months'); ?></span>
+                </div>
+                <div class="box-body">
+                    <?php if ($has_transactions && $max_series > 0): ?>
+                        <div class="hnh-chart" role="img" aria-label="<?php echo lang('income_vs_expense'); ?>">
+                            <?php foreach ($monthly_series as $_s): ?>
+                                <?php
+                                $income_h = (float)$_s['income'] > 0 ? max(3, round(((float)$_s['income'] / $max_series) * 100)) : 0;
+                                $expense_h = (float)$_s['expense'] > 0 ? max(3, round(((float)$_s['expense'] / $max_series) * 100)) : 0;
+                                $month_label = date('M', strtotime($_s['label'] . '-01'));
+                                ?>
+                                <div class="hnh-chart-col">
+                                    <div class="hnh-chart-bars">
+                                        <div class="hnh-chart-bar hnh-chart-bar-income" style="height: <?php echo escape_output($income_h); ?>%;" title="<?php echo lang('income') . ': ' . escape_output(formatAmountForCompany($_s['income'], $dash_company)); ?>" aria-hidden="true"></div>
+                                        <div class="hnh-chart-bar hnh-chart-bar-expense" style="height: <?php echo escape_output($expense_h); ?>%;" title="<?php echo lang('expense') . ': ' . escape_output(formatAmountForCompany($_s['expense'], $dash_company)); ?>" aria-hidden="true"></div>
+                                    </div>
+                                    <span class="hnh-chart-label"><?php echo escape_output($month_label); ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="hnh-chart-legend">
+                            <span><i class="hnh-legend-dot hnh-legend-income"></i><?php echo lang('income'); ?></span>
+                            <span><i class="hnh-legend-dot hnh-legend-expense"></i><?php echo lang('expense'); ?></span>
+                        </div>
+                    <?php else: ?>
+                        <div class="hnh-empty-state">
+                            <i data-feather="bar-chart-2" aria-hidden="true"></i>
+                            <p><?php echo lang('no_transaction_yet'); ?></p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="box box-info h-100 hnh-widget">
+                <div class="box-header">
+                    <i data-feather="clock" aria-hidden="true"></i>
+                    <h3 class="box-title"><?php echo lang('recent_transactions'); ?></h3>
+                    <a class="hnh-widget-more" href="<?php echo base_url(); ?>Finance/kas"><?php echo lang('view_all'); ?> <i data-feather="chevron-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="box-body hnh-widget-list hnh-timeline">
+                    <?php if ($recent_transactions && !empty($recent_transactions)): ?>
+                        <?php foreach ($recent_transactions as $tx): ?>
+                            <div class="hnh-list-row">
+                                <span class="hnh-list-dot hnh-list-dot-<?php echo escape_output($tx->type); ?>" aria-hidden="true"></span>
+                                <div class="hnh-list-main">
+                                    <span class="hnh-list-title"><?php echo escape_output($tx->transaction_no); ?></span>
+                                    <span class="hnh-list-sub"><?php echo escape_output($tx->category_name ? $tx->category_name : ($tx->type == 'income' ? lang('income') : lang('expense'))); ?> · <?php echo escape_output(date('d M Y', strtotime($tx->transaction_date))); ?></span>
+                                </div>
+                                <span class="hnh-list-amount hnh-amount-<?php echo escape_output($tx->type); ?>">
+                                    <?php echo ($tx->type == 'income' ? '+' : '-'); ?><?php echo escape_output(formatAmountForCompany($tx->amount, $dash_company)); ?>
+                                </span>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="hnh-empty-state">
+                            <i data-feather="clock" aria-hidden="true"></i>
+                            <p><?php echo lang('no_transaction_yet'); ?></p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         PROJECT PROGRESS + RECEIVABLE TOP CUSTOMERS
+         ============================================================ -->
+    <div class="row mt-3">
+        <div class="col-lg-7">
+            <div class="box box-info h-100 hnh-widget">
+                <div class="box-header">
+                    <i data-feather="briefcase" aria-hidden="true"></i>
+                    <h3 class="box-title"><?php echo lang('recent_projects'); ?></h3>
+                    <a class="hnh-widget-more" href="<?php echo base_url(); ?>Project/index"><?php echo lang('view_all'); ?> <i data-feather="chevron-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="box-body hnh-widget-list">
+                    <?php if (!empty($recent_projects)): ?>
+                        <?php foreach ($recent_projects as $prj): ?>
+                            <?php
+                            $pct = (float)$prj->progress_percent;
+                            $pct = max(0, min(100, $pct));
+                            $budget = (float)$prj->budget;
+                            $spent = (float)$prj->spent_amount;
+                            $budget_pct = $budget > 0 ? min(100, round(($spent / $budget) * 100)) : 0;
+                            ?>
+                            <div class="hnh-list-row hnh-project-row">
+                                <div class="hnh-list-main">
+                                    <span class="hnh-list-title">
+                                        <a href="<?php echo base_url(); ?>Project/details/<?php echo escape_output($this->custom->encrypt_decrypt($prj->id, 'encrypt')); ?>"><?php echo escape_output($prj->project_no . ' — ' . $prj->project_name); ?></a>
+                                    </span>
+                                    <span class="hnh-list-sub"><?php echo lang('budget') . ': ' . escape_output(formatAmountForCompany($budget, $dash_company)); ?> · <?php echo lang('spent') . ': ' . escape_output(formatAmountForCompany($spent, $dash_company)); ?></span>
+                                    <div class="hnh-progress" role="progressbar" aria-valuenow="<?php echo escape_output($pct); ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?php echo lang('progress') . ' ' . escape_output($pct); ?>%">
+                                        <span class="hnh-progress-fill" style="width: <?php echo escape_output($pct); ?>%;"></span>
+                                    </div>
+                                </div>
+                                <div class="hnh-project-side">
+                                    <span class="hnh-project-pct"><?php echo escape_output(round($pct)); ?>%</span>
+                                    <span class="hnh-project-status hnh-status-<?php echo escape_output(strtolower(str_replace(' ', '-', $prj->status))); ?>"><?php echo escape_output($prj->status); ?></span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="hnh-empty-state">
+                            <i data-feather="briefcase" aria-hidden="true"></i>
+                            <p><?php echo lang('no_projects_yet'); ?></p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="box box-info h-100 hnh-widget">
+                <div class="box-header">
+                    <i data-feather="users" aria-hidden="true"></i>
+                    <h3 class="box-title"><?php echo lang('top_receivables'); ?></h3>
+                    <a class="hnh-widget-more" href="<?php echo base_url(); ?>Receivable/aging"><?php echo lang('view_all'); ?> <i data-feather="chevron-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="box-body hnh-widget-list">
+                    <?php if ($receivable_total > 0): ?>
+                        <?php
+                        $top = array_slice($receivables, 0, 5);
+                        $max_customer = $receivable_total > 0 ? $receivable_total : 1;
+                        foreach ($top as $rcv):
+                            $r_width = max(4, round(((float)$rcv->balance_due / $max_customer) * 100));
+                        ?>
+                            <div class="hnh-list-row">
+                                <span class="hnh-list-dot hnh-list-dot-receivable" aria-hidden="true"></span>
+                                <div class="hnh-list-main">
+                                    <span class="hnh-list-title"><?php echo escape_output($rcv->company_name); ?></span>
+                                    <span class="hnh-list-sub"><?php echo escape_output($rcv->invoice_count); ?> <?php echo lang('invoices'); ?></span>
+                                    <div class="hnh-progress hnh-progress-receivable" role="presentation">
+                                        <span class="hnh-progress-fill" style="width: <?php echo escape_output($r_width); ?>%;"></span>
+                                    </div>
+                                </div>
+                                <span class="hnh-list-amount hnh-amount-receivable"><?php echo escape_output(formatAmountForCompany($rcv->balance_due, $dash_company)); ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="hnh-empty-state">
+                            <i data-feather="users" aria-hidden="true"></i>
+                            <p><?php echo lang('no_receivable_yet'); ?></p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         COMPANY PROFILE & SYSTEM STATUS
+         ============================================================ -->
     <div class="row mt-3">
         <div class="col-lg-7">
             <div class="box box-info h-100">
@@ -73,8 +271,6 @@
                 <div class="box-body">
                     <?php if (!empty($company_profile) && !empty($company_profile->company_name)): ?>
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <?php // HNH Phase 3.14: only render the logo when the file exists
-                                  // (a stale DB filename caused a 404 console error on every dashboard load) ?>
                             <?php if (!empty($company_profile->logo) && file_exists(FCPATH . 'images/' . $company_profile->logo)): ?>
                                 <img src="<?php echo base_url() ?>images/<?php echo escape_output($company_profile->logo); ?>" alt="<?php echo lang('company_logo'); ?>" class="enterprise-company-logo">
                             <?php endif; ?>
@@ -176,183 +372,35 @@
                     <h3 class="box-title"><?php echo lang('quick_modules'); ?></h3>
                 </div>
                 <div class="box-body">
-                    <div class="row">
-                        <div class="col-sm-6 col-md-3 mb-3">
-                            <a class="w-100 new-btn mb-2 justify-content-start" href="<?php echo base_url(); ?>User/users">
-                                <i data-feather="users"></i>
-                                <?php echo lang('user_management'); ?>
-                            </a>
-                        </div>
-                        <div class="col-sm-6 col-md-3 mb-3">
-                            <a class="w-100 new-btn mb-2 justify-content-start" href="<?php echo base_url(); ?>Role/roles">
-                                <i data-feather="shield"></i>
-                                <?php echo lang('role_permission'); ?>
-                            </a>
-                        </div>
-                        <div class="col-sm-6 col-md-3 mb-3">
-                            <a class="w-100 new-btn mb-2 justify-content-start" href="<?php echo base_url(); ?>Setting/index">
-                                <i data-feather="settings"></i>
-                                <?php echo lang('setting'); ?>
-                            </a>
-                        </div>
-                        <div class="col-sm-6 col-md-3 mb-3">
-                            <a class="w-100 new-btn mb-2 justify-content-start" href="<?php echo base_url(); ?>Report/auditLogReport">
-                                <i data-feather="file-text"></i>
-                                <?php echo lang('audit_log'); ?>
-                            </a>
-                        </div>
-                        <div class="col-sm-6 col-md-3 mb-3">
-                            <a class="w-100 new-btn mb-2 justify-content-start" href="<?php echo base_url(); ?>Company/index">
-                                <i data-feather="briefcase"></i>
-                                <?php echo lang('company_profile'); ?>
-                            </a>
-                        </div>
-                        <div class="col-sm-6 col-md-3 mb-3">
-                            <a class="w-100 new-btn mb-2 justify-content-start" href="<?php echo base_url(); ?>Products_services/index">
-                                <i data-feather="package"></i>
-                                <?php echo lang('products_services'); ?>
-                            </a>
-                        </div>
+                    <div class="hnh-quick-grid">
+                        <a class="hnh-quick-tile" href="<?php echo base_url(); ?>User/users">
+                            <i data-feather="users" aria-hidden="true"></i>
+                            <span class="hnh-quick-label"><?php echo lang('user_management'); ?></span>
+                        </a>
+                        <a class="hnh-quick-tile" href="<?php echo base_url(); ?>Role/roles">
+                            <i data-feather="shield" aria-hidden="true"></i>
+                            <span class="hnh-quick-label"><?php echo lang('role_permission'); ?></span>
+                        </a>
+                        <a class="hnh-quick-tile" href="<?php echo base_url(); ?>Setting/index">
+                            <i data-feather="settings" aria-hidden="true"></i>
+                            <span class="hnh-quick-label"><?php echo lang('setting'); ?></span>
+                        </a>
+                        <a class="hnh-quick-tile" href="<?php echo base_url(); ?>Report/auditLogReport">
+                            <i data-feather="file-text" aria-hidden="true"></i>
+                            <span class="hnh-quick-label"><?php echo lang('audit_log'); ?></span>
+                        </a>
+                        <a class="hnh-quick-tile" href="<?php echo base_url(); ?>Company/index">
+                            <i data-feather="briefcase" aria-hidden="true"></i>
+                            <span class="hnh-quick-label"><?php echo lang('company_profile'); ?></span>
+                        </a>
+                        <a class="hnh-quick-tile" href="<?php echo base_url(); ?>Products_services/index">
+                            <i data-feather="package" aria-hidden="true"></i>
+                            <span class="hnh-quick-label"><?php echo lang('products_services'); ?></span>
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <style>
-        /* ---- HNH Phase 3.9: Dashboard greeting moved into the topbar header ---- */
-        .dashboard_content {
-            background: #F8FAFC;
-        }
-
-        /* ---- HNH Phase 3.7: Blue Gradient Hero Banner (visual only) ---- */
-        .hnh-blue-hero {
-            position: relative;
-            overflow: hidden;
-            border-radius: 20px;
-            min-height: 140px;
-            padding: 26px 34px;
-            background: linear-gradient(135deg, #5B5CEB 0%, #4F46E5 45%, #6366F1 100%);
-            box-shadow: 0 16px 38px -16px rgba(79, 70, 229, 0.45);
-        }
-        .hnh-blue-hero::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(560px 200px at 88% 8%, rgba(255,255,255,.14), transparent 62%),
-                radial-gradient(440px 180px at 6% 112%, rgba(129,140,248,.45), transparent 62%);
-            pointer-events: none;
-        }
-        .hnh-blue-hero-shape {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(2px);
-            opacity: .5;
-            pointer-events: none;
-        }
-        .hnh-blue-hero-shape-1 {
-            width: 180px; height: 180px;
-            top: -70px; left: 8%;
-            background: rgba(165,180,252,.38);
-        }
-        .hnh-blue-hero-shape-2 {
-            width: 120px; height: 120px;
-            bottom: -50px; left: 26%;
-            background: rgba(99,102,241,.42);
-            border-radius: 26px;
-            transform: rotate(24deg);
-        }
-        .hnh-blue-hero-shape-3 {
-            width: 90px; height: 90px;
-            top: 18px; left: 42%;
-            background: rgba(255,255,255,.12);
-        }
-        .hnh-blue-hero-shape-4 {
-            width: 70px; height: 70px;
-            bottom: 16px; right: 18%;
-            background: rgba(199,210,254,.35);
-            border-radius: 14px;
-            transform: rotate(-18deg);
-        }
-        .hnh-blue-hero-bars {
-            position: absolute;
-            right: 40px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            align-items: flex-end;
-            gap: 10px;
-            z-index: 1;
-            pointer-events: none;
-        }
-        .hnh-blue-hero-bars i {
-            display: block;
-            width: 16px;
-            border-radius: 6px;
-            background: rgba(255,255,255,.28);
-        }
-        .hnh-blue-hero-bars i:nth-child(1) { height: 34px; }
-        .hnh-blue-hero-bars i:nth-child(2) { height: 56px; }
-        .hnh-blue-hero-bars i:nth-child(3) { height: 44px; }
-        .hnh-blue-hero-bars i:nth-child(4) { height: 66px; }
-        .hnh-blue-hero-bars i:nth-child(5) { height: 38px; }
-
-        /* ---- HNH Phase 3.7: Stat Cards polish ---- */
-        .dashboard_content .grid_view {
-            grid-template-columns: repeat(5, 1fr);
-            grid-gap: 18px;
-        }
-        .dashboard_content .grid_view .btn-dblue1 {
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 18px !important;
-            background: #FFFFFF !important;
-            box-shadow: 0 8px 24px -14px rgba(15,23,42,.12);
-            padding: 24px 22px;
-            transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
-        }
-        .dashboard_content .grid_view .btn-dblue1:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 18px 38px -16px rgba(79,70,229,.32);
-            border-color: #c7d2fe !important;
-        }
-        .dashboard_content .grid_view .card-icon {
-            border-radius: 12px;
-        }
-        .dashboard_content .grid_view p {
-            font-size: 13px;
-            font-weight: 600;
-            color: #64748b;
-        }
-        .dashboard_content .grid_view h5 {
-            font-size: 26px;
-            font-weight: 800;
-            color: #0f172a;
-        }
-
-        /* Tablet */
-        @media (max-width: 1199.98px) {
-            .dashboard_content .grid_view { grid-template-columns: repeat(3, 1fr); }
-            .hnh-blue-hero { padding: 24px 28px; min-height: 130px; }
-        }
-        @media (max-width: 991.98px) {
-            .hnh-blue-hero { min-height: 120px; }
-        }
-        /* Mobile: vertical */
-        @media (max-width: 767.98px) {
-            .hnh-blue-hero { padding: 22px; min-height: 110px; }
-            .hnh-blue-hero-bars { right: 22px; gap: 7px; }
-            .hnh-blue-hero-bars i { width: 12px; }
-            .dashboard_content .grid_view { grid-template-columns: repeat(2, 1fr); grid-gap: 14px; }
-        }
-        .enterprise-company-logo { max-height: 64px; border-radius: 10px; border: 1px solid rgba(209,196,196,.4); padding: 6px; background: #fff; }
-        .enterprise-stat-card { text-align: left; }
-        .enterprise-stat-number { font-size: 30px; margin-top: 4px; }
-        .enterprise-status-dot svg { width: 30px; height: 30px; }
-        .enterprise-info-table td { border-top: 1px solid rgba(209,196,196,.25); vertical-align: middle; padding: 10px 12px; }
-        .enterprise-info-label { width: 42%; color: rgba(0,0,0,.55); font-weight: 600; }
-        .enterprise-badge { font-size: 12px; padding: 4px 12px; }
-        .enterprise-badge-live { background: #16a34a; color: #fff; }
-        .box.h-100 { height: 100%; }
-    </style>
 </section>

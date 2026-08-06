@@ -3760,12 +3760,8 @@
      * @param bool (include flag emojis for display)
      */
     function getAvailableLanguages($with_flags = false){
-        if ($with_flags) {
-            return array(
-                'english'    => '🇬🇧 English',
-                'indonesian' => '🇮🇩 Bahasa Indonesia',
-            );
-        }
+        // HNH Phase 6: only English and Indonesian. Labels are plain text —
+        // flag emojis render as "GB"/"ID" letter codes on Windows.
         return array(
             'english'    => 'English',
             'indonesian' => 'Bahasa Indonesia',
@@ -5649,4 +5645,37 @@
             $chargeAmount = floatval($charge);
         }
         return $chargeAmount;
+    }
+
+    /**
+     * Render an SLA status badge for a support ticket row/object.
+     * Computes OK / At Risk / Overdue from the SLA due timestamps.
+     * Expects optional sla_response_due and sla_resolution_due properties.
+     */
+    function sla_status_badge($ticket) {
+        $now = time();
+        $status = 'OK';
+        $label = lang('sla_status_ok');
+        $css = 'bg-success';
+        $due = null;
+        if (!empty($ticket->sla_response_due)) {
+            $due = strtotime($ticket->sla_response_due);
+        }
+        if (!empty($ticket->sla_resolution_due)) {
+            $res_due = strtotime($ticket->sla_resolution_due);
+            $due = ($due === null || $res_due < $due) ? $res_due : $due;
+        }
+        if ($due === null) {
+            $label = lang('sla_status_none');
+            $css = 'bg-secondary';
+        } elseif ($due < $now) {
+            $status = 'Overdue';
+            $label = lang('sla_status_overdue');
+            $css = 'bg-danger';
+        } elseif ($due - $now <= 86400) {
+            $status = 'At Risk';
+            $label = lang('sla_status_at_risk');
+            $css = 'bg-warning text-dark';
+        }
+        return '<span class="badge sales-document-badge ' . $css . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>';
     }

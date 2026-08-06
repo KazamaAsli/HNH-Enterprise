@@ -37,6 +37,39 @@
                     </div>
                     <div class="col-sm-12 mb-2 col-md-6">
                         <div class="form-group">
+                            <label><?php echo lang('customer'); ?></label>
+                            <select name="customer_id" class="form-control select2">
+                                <option value=""><?php echo lang('select_customer'); ?></option>
+                                <?php foreach ($customers as $c): ?>
+                                    <option value="<?php echo escape_output($c->id); ?>" <?php echo set_select('customer_id', $c->id, ($item && $item->customer_id == $c->id)); ?>><?php echo escape_output($c->customer_code . ' - ' . $c->company_name); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 mb-2 col-md-6">
+                        <div class="form-group">
+                            <label><?php echo lang('project'); ?></label>
+                            <select name="project_id" class="form-control select2">
+                                <option value=""><?php echo lang('select_project'); ?></option>
+                                <?php foreach ($projects as $p): ?>
+                                    <option value="<?php echo escape_output($p->id); ?>" <?php echo set_select('project_id', $p->id, ($item && $item->project_id == $p->id)); ?>><?php echo escape_output($p->project_no . ' - ' . $p->project_name); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 mb-2 col-md-6">
+                        <div class="form-group">
+                            <label><?php echo lang('sales_order'); ?></label>
+                            <select name="sales_order_id" class="form-control select2">
+                                <option value=""><?php echo lang('select_sales_order'); ?></option>
+                                <?php foreach ($sales_orders as $so): ?>
+                                    <option value="<?php echo escape_output($so->id); ?>" <?php echo set_select('sales_order_id', $so->id, ($item && $item->sales_order_id == $so->id)); ?>><?php echo escape_output($so->sales_order_no); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 mb-2 col-md-6">
+                        <div class="form-group">
                             <label><?php echo lang('trainer'); ?></label>
                             <select name="trainer_id" class="form-control select2">
                                 <option value=""><?php echo lang('select_trainer'); ?></option>

@@ -1,138 +1,117 @@
 <?php
 /*
   ###########################################################
-  # PRODUCT NAME: 	HNH Enterprise
-  ###########################################################
-  # AUTHER:		HNH Enterprise
-  ###########################################################
-  # EMAIL:		info@hnh-enterprise.com
-  ###########################################################
-  # COPYRIGHTS:		RESERVED BY HNH ENTERPRISE
-  ###########################################################
-  # WEBSITE:		https://hnh-enterprise.com
-  ###########################################################
-  # This is Unit Controller
+  # PRODUCT NAME: HNH Enterprise
+  # PHASE 5.0: UNIT MASTER (PRODUCTS & SERVICES)
   ###########################################################
  */
-
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Unit extends Cl_Controller {
 
+    private $access_controller = '212';
+
     public function __construct() {
         parent::__construct();
         $this->load->model('Common_model');
-        $this->load->library('form_validation');
         $this->Common_model->setDefaultTimezone();
+        $this->load->library('form_validation');
 
         if (!$this->session->has_userdata('user_id')) {
             redirect('Authentication/index');
         }
 
-        //start check access function
-        $segment_2 = $this->uri->segment(2);
-        $segment_3 = $this->uri->segment(3);
-        $controller = "212";
-        $function = "";
-
-        if($segment_2=="Units"){
-            $function = "view";
-        }elseif($segment_2=="addEditUnit" && $segment_3){
-            $function = "update";
-        }elseif($segment_2=="addEditUnit"){
-            $function = "add";
-        }elseif($segment_2=="deleteUnit"){
-            $function = "delete";
-        }else{
-            $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
-            redirect('Authentication/userProfile');
+        $method = $this->uri->segment(2);
+        $permissions = array(
+            '' => 'view', 'Units' => 'view',
+            'addEditUnit' => ($this->uri->segment(3)) ? 'update' : 'add',
+            'deleteUnit' => 'delete',
+        );
+        if (!isset($permissions[$method])) {
+            $this->denyAccess();
+            return;
         }
-
-        if(!checkAccess($controller,$function)){
-            $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
-            redirect('Authentication/userProfile');
+        if (!checkAccess($this->access_controller, $permissions[$method])) {
+            $this->denyAccess();
         }
-        //end check access function
-
-        $login_session['active_menu_tmp'] = '';
-        $this->session->set_userdata($login_session);
     }
 
-
-     /**
-     * Units
+    /**
+     * Units list
      * @access public
      * @return void
-     * @param no
      */
-    public function units() {
+    public function Units() {
         $company_id = $this->session->userdata('company_id');
         $data = array();
-        $data['Units'] = $this->Common_model->getAllByCompanyId($company_id, "tbl_units");
-        $data['main_content'] = $this->load->view('master/Unit/Units', $data, TRUE);
+        $data['Units'] = $this->Common_model->getAllByCompanyId($company_id, 'tbl_units');
+        $data['main_content'] = $this->load->view('master/Unit/Units', $data, true);
         $this->load->view('userHome', $data);
     }
-     /**
-     * delete Unit
+
+    /**
+     * delete unit (soft delete)
      * @access public
      * @return void
-     * @param int
+     * @param string
      */
-    public function deleteUnit($id) {
-        $id = $this->custom->encrypt_decrypt($id, 'decrypt');
-        $this->Common_model->deleteStatusChange($id, "tbl_units");
+    public function deleteUnit($encrypted_id) {
+        $id = $this->custom->encrypt_decrypt($encrypted_id, 'decrypt');
+        $this->Common_model->deleteStatusChange($id, 'tbl_units');
         $this->session->set_flashdata('exception', lang('delete_success'));
         redirect('Unit/Units');
     }
-     /**
-     * add/Edit Unit
+
+    /**
+     * add / edit unit
      * @access public
      * @return void
-     * @param int
+     * @param string
      */
-    public function addEditUnit($encrypted_id = "") {
+    public function addEditUnit($encrypted_id = '') {
         $id = $this->custom->encrypt_decrypt($encrypted_id, 'decrypt');
+        $company_id = $this->session->userdata('company_id');
+
         if (htmlspecialcharscustom($this->input->post('submit'))) {
-            $this->form_validation->set_rules('unit_name', lang('unit_name'), 'required');
+            $this->form_validation->set_rules('unit_name', lang('unit_name'), 'required|max_length[20]');
+            $this->form_validation->set_rules('status', lang('status'), 'required|in_list[Active,Inactive]');
+
             if ($this->form_validation->run() == TRUE) {
-                $vat = array();
-                $vat['unit_name'] = htmlspecialcharscustom($this->input->post($this->security->xss_clean('unit_name')));
-                $vat['description'] =htmlspecialcharscustom($this->input->post($this->security->xss_clean('description')));
-                $vat['company_id'] = $this->session->userdata('company_id');
-                if ($id == "") {
-                    $this->Common_model->insertInformation($vat, "tbl_units");
-                    $this->session->set_flashdata('exception',lang('insertion_success'));
+                $data = array();
+                $data['unit_name'] = htmlspecialcharscustom($this->input->post('unit_name'));
+                $data['description'] = htmlspecialcharscustom($this->input->post('description'));
+                $data['status'] = htmlspecialcharscustom($this->input->post('status'));
+                $data['updated_date'] = date('Y-m-d H:i:s');
+                if ($id == '') {
+                    $data['company_id'] = $company_id;
+                    $data['created_date'] = date('Y-m-d H:i:s');
+                    $data['del_status'] = 'Live';
+                    $this->Common_model->insertInformation($data, 'tbl_units');
+                    $this->session->set_flashdata('exception', lang('insertion_success'));
                 } else {
-                    $this->Common_model->updateInformation($vat, $id, "tbl_units");
+                    $this->Common_model->updateInformation($data, $id, 'tbl_units');
                     $this->session->set_flashdata('exception', lang('update_success'));
                 }
                 redirect('Unit/Units');
             } else {
-                if ($id == "") {
-                    $data = array();
-                    $data['main_content'] = $this->load->view('master/Unit/addEditUnit', $data, TRUE);
-                    $this->load->view('userHome', $data);
-                } else {
-                    $data = array();
-                    $data['encrypted_id'] = $encrypted_id;
-                    $data['Units'] = $this->Common_model->getDataById($id, "tbl_units");
-                    $data['main_content'] = $this->load->view('master/Unit/addEditUnit', $data, TRUE);
-                    $this->load->view('userHome', $data);
-                }
+                $this->renderForm($encrypted_id, $id);
             }
         } else {
-            if ($id == "") {
-                $data = array();
-                $data['main_content'] = $this->load->view('master/Unit/addEditUnit', $data, TRUE);
-                $this->load->view('userHome', $data);
-            } else {
-                $data = array();
-                $data['encrypted_id'] = $encrypted_id;
-                $data['Units'] = $this->Common_model->getDataById($id, "tbl_units");
-                $data['main_content'] = $this->load->view('master/Unit/addEditUnit', $data, TRUE);
-                $this->load->view('userHome', $data);
-            }
+            $this->renderForm($encrypted_id, $id);
         }
     }
 
+    private function renderForm($encrypted_id, $id) {
+        $data = array();
+        $data['encrypted_id'] = $encrypted_id;
+        $data['Units'] = ($id !== '') ? $this->Common_model->getDataById($id, 'tbl_units') : '';
+        $data['main_content'] = $this->load->view('master/Unit/addEditUnit', $data, true);
+        $this->load->view('userHome', $data);
+    }
+
+    private function denyAccess() {
+        $this->session->set_flashdata('exception_er', lang('menu_not_permit_access'));
+        redirect('Authentication/userProfile');
+        exit;
+    }
 }

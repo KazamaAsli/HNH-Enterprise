@@ -24,7 +24,9 @@ class Maintenance_reminder extends Cl_Controller {
 
         $method = $this->uri->segment(2);
         $permissions = array(
-            '' => 'view', 'index' => 'view', 'sendTicketReminder' => 'send', 'sendWarrantyReminder' => 'send',
+            '' => 'view', 'index' => 'view',
+            'sendTicketReminder' => 'send', 'sendWarrantyReminder' => 'send',
+            'sendTrainingReminder' => 'send', 'sendMaintenanceReminder' => 'send',
         );
         if (!isset($permissions[$method])) {
             $this->denyAccess();
@@ -41,8 +43,80 @@ class Maintenance_reminder extends Cl_Controller {
         $data = array();
         $data['ticket_reminders'] = $this->Maintenance_model->getTicketReminders($company_id);
         $data['warranty_reminders'] = $this->Maintenance_model->getWarrantyExpiryReminders($company_id);
+        $data['training_reminders'] = $this->Maintenance_model->getUpcomingTrainings($company_id, 7);
+        $data['maintenance_reminders'] = $this->Maintenance_model->getMaintenanceScheduleReminders($company_id, 14);
         $data['main_content'] = $this->load->view('maintenance_reminder/list', $data, true);
         $this->load->view('userHome', $data);
+    }
+
+    /**
+     * Email a training schedule reminder to the trainer (POST only).
+     */
+    public function sendTrainingReminder($encrypted_training_id) {
+        if (strtolower($this->input->method()) !== 'post') {
+            $this->session->set_flashdata('exception_er', lang('reminder_post_only'));
+            redirect('Maintenance_reminder/index');
+        }
+        $training_id = $this->custom->encrypt_decrypt($encrypted_training_id, 'decrypt');
+        $company_id = $this->session->userdata('company_id');
+
+        $training = $this->Maintenance_model->getUpcomingTrainingById($training_id, $company_id);
+        if (!$training) {
+            $this->session->set_flashdata('exception_er', lang('training_not_found'));
+            redirect('Maintenance_reminder/index');
+        }
+
+        $company = getCompanyInfo();
+        $trainer_email = $this->Maintenance_model->getUserEmail($training->trainer_id, $company_id);
+        if (empty($trainer_email)) {
+            $this->session->set_flashdata('exception_er', lang('trainer_email_missing'));
+            redirect('Maintenance_reminder/index');
+        }
+
+        $subject = lang('training_reminder_subject') . ' ' . $training->training_no;
+        $body = lang('reminder_email_greeting') . ' ' . escape_output($training->trainer_name ?: '') . ',<br><br>'
+            . lang('training_reminder_intro') . ' ' . escape_output($training->training_no) . ' '
+            . lang('training_reminder_start') . ' ' . ($training->schedule_start ? escape_output(date('d M Y', strtotime($training->schedule_start))) : '-')
+            . '.<br><br>' . lang('training_reminder_closing');
+        $sent = sendEmailOnly($body, $trainer_email, '', $company->business_name, $subject);
+
+        $this->session->set_flashdata('exception', $sent ? lang('reminder_sent') : lang('reminder_send_failed'));
+        redirect('Maintenance_reminder/index');
+    }
+
+    /**
+     * Email a maintenance schedule reminder to the assignee (POST only).
+     */
+    public function sendMaintenanceReminder($encrypted_schedule_id) {
+        if (strtolower($this->input->method()) !== 'post') {
+            $this->session->set_flashdata('exception_er', lang('reminder_post_only'));
+            redirect('Maintenance_reminder/index');
+        }
+        $schedule_id = $this->custom->encrypt_decrypt($encrypted_schedule_id, 'decrypt');
+        $company_id = $this->session->userdata('company_id');
+
+        $schedule = $this->Maintenance_model->getMaintenanceScheduleById($schedule_id, $company_id);
+        if (!$schedule) {
+            $this->session->set_flashdata('exception_er', lang('maintenance_not_found'));
+            redirect('Maintenance_reminder/index');
+        }
+
+        $company = getCompanyInfo();
+        $assignee_email = $this->Maintenance_model->getUserEmail($schedule->assignee_id, $company_id);
+        if (empty($assignee_email)) {
+            $this->session->set_flashdata('exception_er', lang('assignee_email_missing'));
+            redirect('Maintenance_reminder/index');
+        }
+
+        $subject = lang('maintenance_reminder_subject') . ' ' . $schedule->schedule_no;
+        $body = lang('reminder_email_greeting') . ' ' . escape_output($schedule->assignee_name ?: '') . ',<br><br>'
+            . lang('maintenance_reminder_intro') . ' ' . escape_output($schedule->schedule_no) . ' '
+            . lang('maintenance_reminder_due') . ' ' . ($schedule->schedule_date ? escape_output(date('d M Y', strtotime($schedule->schedule_date))) : '-')
+            . '.<br><br>' . lang('maintenance_reminder_closing');
+        $sent = sendEmailOnly($body, $assignee_email, '', $company->business_name, $subject);
+
+        $this->session->set_flashdata('exception', $sent ? lang('reminder_sent') : lang('reminder_send_failed'));
+        redirect('Maintenance_reminder/index');
     }
 
     /**

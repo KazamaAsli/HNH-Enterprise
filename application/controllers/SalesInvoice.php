@@ -17,6 +17,7 @@ class SalesInvoice extends Cl_Controller {
         $this->load->model('Sales_invoice_model');
         $this->load->model('Sales_order_model');
         $this->load->model('Customer_model');
+        $this->load->model('Accounting_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
 
@@ -130,11 +131,15 @@ class SalesInvoice extends Cl_Controller {
             redirect('SalesInvoice/index');
         }
         $id = $this->custom->encrypt_decrypt($encrypted_id, 'decrypt');
+        $company_id = $this->session->userdata('company_id');
         $result = $this->Sales_invoice_model->issueInvoice(
             $id,
-            $this->session->userdata('company_id'),
+            $company_id,
             $this->session->userdata('user_id')
         );
+        if ($result['success'] && $this->Accounting_model->isAccountingReady($company_id)) {
+            $this->Accounting_model->syncInvoiceJournalById($id, $company_id, $this->session->userdata('user_id'));
+        }
         $this->setActionFlash($result, lang('invoice_issued_success'));
         redirect('SalesInvoice/details/' . $encrypted_id);
     }
@@ -145,11 +150,15 @@ class SalesInvoice extends Cl_Controller {
             redirect('SalesInvoice/index');
         }
         $id = $this->custom->encrypt_decrypt($encrypted_id, 'decrypt');
+        $company_id = $this->session->userdata('company_id');
         $result = $this->Sales_invoice_model->cancelInvoice(
             $id,
-            $this->session->userdata('company_id'),
+            $company_id,
             $this->session->userdata('user_id')
         );
+        if ($result['success'] && $this->Accounting_model->isAccountingReady($company_id)) {
+            $this->Accounting_model->removeJournalBySource($company_id, 'sales_invoice', $id);
+        }
         $this->setActionFlash($result, lang('invoice_cancelled_success'));
         redirect('SalesInvoice/details/' . $encrypted_id);
     }
@@ -222,6 +231,9 @@ class SalesInvoice extends Cl_Controller {
                     $user_id
                 );
                 if ($result['success']) {
+                    if ($this->Accounting_model->isAccountingReady($company_id)) {
+                        $this->Accounting_model->syncPaymentJournalById($result['payment_allocation_id'], $company_id, $user_id);
+                    }
                     $this->session->set_flashdata('exception', lang('payment_success'));
                 } else {
                     $this->session->set_flashdata('exception_er', $this->paymentErrorMessage($result['error']));
@@ -255,6 +267,9 @@ class SalesInvoice extends Cl_Controller {
             htmlspecialcharscustom($this->input->post('notes')),
             $is_refund
         );
+        if ($result['success'] && $this->Accounting_model->isAccountingReady($this->session->userdata('company_id'))) {
+            $this->Accounting_model->removeJournalBySource($this->session->userdata('company_id'), 'payment', $payment_id);
+        }
         if ($result['success']) {
             $this->session->set_flashdata('exception', $is_refund ? lang('payment_refunded_success') : lang('payment_voided_success'));
         } else {

@@ -37,7 +37,9 @@
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('sla_term'); ?></label><div><b><?php echo escape_output($item->sla_name ?: '-'); ?></b></div></div>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('sla_response_due'); ?></label><div><b><?php echo $item->sla_response_due ? escape_output(date('d M Y H:i', strtotime($item->sla_response_due))) : '-'; ?></b></div></div>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('sla_resolution_due'); ?></label><div><b><?php echo $item->sla_resolution_due ? escape_output(date('d M Y H:i', strtotime($item->sla_resolution_due))) : '-'; ?></b></div></div>
+            <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('sla_status'); ?></label><div><b><?php echo sla_status_badge($item); ?></b></div></div>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('resolved_date'); ?></label><div><b><?php echo $item->resolved_date ? escape_output(date('d M Y H:i', strtotime($item->resolved_date))) : '-'; ?></b></div></div>
+            <?php if ($item->resolution): ?><div class="col-sm-12"><label class="text-muted small"><?php echo lang('resolution'); ?></label><div><?php echo escape_output($item->resolution); ?></div></div><?php endif; ?>
             <div class="col-sm-12 col-md-3 mb-2"><label class="text-muted small"><?php echo lang('closed_date'); ?></label><div><b><?php echo $item->closed_date ? escape_output(date('d M Y H:i', strtotime($item->closed_date))) : '-'; ?></b></div></div>
             <?php if ($item->description): ?><div class="col-sm-12"><label class="text-muted small"><?php echo lang('description'); ?></label><div><?php echo escape_output($item->description); ?></div></div><?php endif; ?>
         </div>

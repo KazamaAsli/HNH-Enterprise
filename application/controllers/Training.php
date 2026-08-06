@@ -16,6 +16,9 @@ class Training extends Cl_Controller {
         $this->load->model('Common_model');
         $this->load->model('Training_model');
         $this->load->model('User_model');
+        $this->load->model('Customer_model');
+        $this->load->model('Project_model');
+        $this->load->model('Sales_order_model');
         $this->Common_model->setDefaultTimezone();
         $this->load->library('form_validation');
 
@@ -26,6 +29,7 @@ class Training extends Cl_Controller {
         $method = $this->uri->segment(2);
         $permissions = array(
             '' => 'view', 'index' => 'view', 'details' => 'view', 'export' => 'view',
+            'calendar' => 'view',
             // addEdit without an id creates a training (add); with an id edits (update).
             'addEdit' => ($this->uri->segment(3)) ? 'update' : 'add',
             'updateStatus' => 'update', 'delete' => 'delete',
@@ -46,7 +50,17 @@ class Training extends Cl_Controller {
         $data = array();
         $data['trainings'] = $this->Training_model->getTrainingsByCompanyId($company_id, $filters);
         $data['filters'] = $filters;
+        $data['customers'] = $this->Customer_model->getCustomersByCompanyId($company_id);
+        $data['projects'] = $this->Project_model->getProjectsByCompanyId($company_id);
         $data['main_content'] = $this->load->view('training/list', $data, true);
+        $this->load->view('userHome', $data);
+    }
+
+    public function calendar() {
+        $company_id = $this->session->userdata('company_id');
+        $data = array();
+        $data['trainings'] = $this->Training_model->getTrainingsForCalendar($company_id);
+        $data['main_content'] = $this->load->view('training/calendar', $data, true);
         $this->load->view('userHome', $data);
     }
 
@@ -62,6 +76,9 @@ class Training extends Cl_Controller {
         if (htmlspecialcharscustom($this->input->post('submit'))) {
             $this->form_validation->set_rules('title', lang('training_title'), 'required|max_length[200]');
             $this->form_validation->set_rules('description', lang('description'), 'max_length[5000]');
+            $this->form_validation->set_rules('customer_id', lang('customer'), 'integer');
+            $this->form_validation->set_rules('project_id', lang('project'), 'integer');
+            $this->form_validation->set_rules('sales_order_id', lang('sales_order'), 'integer');
             $this->form_validation->set_rules('trainer_id', lang('trainer'), 'integer');
             $this->form_validation->set_rules('location', lang('location'), 'max_length[200]');
             $this->form_validation->set_rules('schedule_start', lang('schedule_start'), 'max_length[20]');
@@ -73,6 +90,9 @@ class Training extends Cl_Controller {
                 $header = array(
                     'title' => htmlspecialcharscustom($this->input->post('title')),
                     'description' => htmlspecialcharscustom($this->input->post('description')),
+                    'customer_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('customer_id'))),
+                    'project_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('project_id'))),
+                    'sales_order_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('sales_order_id'))),
                     'trainer_id' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('trainer_id'))),
                     'location' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('location'))),
                     'schedule_start' => $this->emptyToNull(htmlspecialcharscustom($this->input->post('schedule_start'))),
@@ -114,7 +134,9 @@ class Training extends Cl_Controller {
         $data['item'] = $training;
         $data['participants'] = $this->Training_model->getParticipants($id);
         $data['checklist'] = $this->Training_model->getChecklistItems($id);
+        $data['checklist_progress'] = $this->Training_model->getChecklistProgress($id);
         $data['materials'] = $this->Training_model->getMaterials($id);
+        $data['logs'] = $this->Training_model->getTrainingLogs($id);
         $data['users'] = $this->User_model->getUsersByCompanyId($company_id);
         $data['main_content'] = $this->load->view('training/details', $data, true);
         $this->load->view('userHome', $data);
@@ -143,6 +165,10 @@ class Training extends Cl_Controller {
     public function delete($encrypted_id) {
         $id = $this->custom->encrypt_decrypt($encrypted_id, 'decrypt');
         $company_id = $this->session->userdata('company_id');
+        $training = $this->Training_model->getTrainingById($id, $company_id);
+        if ($training) {
+            $this->Training_model->insertTrainingLog($id, 'Training deleted', $training->title, $this->session->userdata('user_id'), $company_id);
+        }
         $this->Training_model->deleteTraining($id, $company_id, $this->session->userdata('user_id'));
         $this->session->set_flashdata('exception', lang('delete_success'));
         redirect('Training/index');
@@ -198,6 +224,9 @@ class Training extends Cl_Controller {
         $data['encrypted_id'] = $encrypted_id;
         $data['item'] = $training;
         $data['users'] = $this->User_model->getUsersByCompanyId($company_id);
+        $data['customers'] = $this->Customer_model->getCustomersByCompanyId($company_id);
+        $data['projects'] = $this->Project_model->getProjectsByCompanyId($company_id);
+        $data['sales_orders'] = $this->Sales_order_model->getSalesOrdersByCompanyId($company_id);
         $data['item_error'] = $item_error;
         $data['main_content'] = $this->load->view('training/add_edit', $data, true);
         $this->load->view('userHome', $data);
@@ -222,6 +251,8 @@ class Training extends Cl_Controller {
         return array(
             'search' => htmlspecialcharscustom($this->input->get('search')),
             'status' => htmlspecialcharscustom($this->input->get('status')),
+            'customer_id' => htmlspecialcharscustom($this->input->get('customer_id')),
+            'project_id' => htmlspecialcharscustom($this->input->get('project_id')),
         );
     }
 

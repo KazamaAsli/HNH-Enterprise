@@ -2,7 +2,7 @@
 $wl = getWhiteLabel();
 $site_name = '';
 $footer = '';
-$system_logo = base_url().'images/logo.png';
+$system_logo = base_url().'assets/branding/logo-main.png';
 if($wl){
     if($wl->site_name){
         $site_name = $wl->site_name;
@@ -13,6 +13,8 @@ if($wl){
     if($wl->system_logo){
         $system_logo = base_url()."images/".$wl->system_logo;
     }
+// HNH Phase 6.2: brand title default (HNH Enterprise ERP)
+if(!$site_name || $site_name === 'HNH Enterprise'){ $site_name = 'HNH Enterprise ERP'; }
 }
 ?>
 <!DOCTYPE html>
@@ -26,7 +28,9 @@ if($wl){
     <link rel="stylesheet" href="<?php echo base_url(); ?>assets/bower_components/font-awesome/css/font-awesome.min.css">
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/auth_modern.css?v=theme-1">
     <?php $this->load->view('partials/white_label_theme', array('white_label' => $wl)); ?>
-    <link rel="icon" href="<?php echo base_url(); ?>images/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="<?php echo base_url(); ?>assets/branding/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo base_url(); ?>assets/branding/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo base_url(); ?>assets/branding/favicon-32.png">
 </head>
 <body>
     <div class="auth-wrapper">

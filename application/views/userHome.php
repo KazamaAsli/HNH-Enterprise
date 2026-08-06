@@ -3,9 +3,10 @@
     $wl = json_decode(isset($getCompanyInfo->white_label) && $getCompanyInfo->white_label ? $getCompanyInfo->white_label : '');
     $system_logo = '';
     $site_name = '';
-    $favicon = '';
     $wl = getWhiteLabel();
-    $favicon = '';
+    // HNH Phase 6.3: browser favicon is ALWAYS the official assets/branding set.
+    // The seeded whitelabel favicon file was the OLD logo — never used.
+    $favicon = base_url()."assets/branding/favicon.ico";
     if($wl){
         if($wl->site_name){
             $site_name = $wl->site_name;
@@ -16,16 +17,12 @@
         if($wl->system_logo){
             $system_logo = base_url()."images/".$wl->system_logo;
         }else{
-            $system_logo = base_url()."images/logo.png";
-        }
-        // HNH Phase 3.14: only use the stored favicon when the file actually exists
-        // (a stale whitelabel filename caused a 404 console error on every page load)
-        if(isset($wl->favicon) && $wl->favicon && file_exists(FCPATH . 'images/' . $wl->favicon)){
-            $favicon = base_url()."images/".$wl->favicon;
-        }else{
-            $favicon = base_url()."images/favicon.ico";
+            // HNH Phase 6.2: production brand master (single source: assets/branding/)
+            $system_logo = base_url()."assets/branding/logo-main.png";
         }
     }
+    // HNH Phase 6.2: brand title default (browser tab = HNH Enterprise ERP)
+    if(!$site_name || $site_name === 'HNH Enterprise'){ $site_name = 'HNH Enterprise ERP'; }
     $data_c = getLanguageManifesto();
     $language_manifesto = $this->session->userdata('language_manifesto');
     $designation = $this->session->userdata('designation');
@@ -55,9 +52,36 @@
 <html>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title><?php echo escape_output($site_name); ?></title>
+    <title><?php echo escape_output($site_name ? $site_name : 'HNH Enterprise ERP'); ?></title>
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1" name="viewport">
+    <!-- HNH Phase 6.0: apply the saved/OS theme BEFORE any stylesheet renders (no flash of wrong theme) -->
+    <script>
+    (function () {
+        try {
+            var t = localStorage.getItem('hnh_theme');
+            var dark = (t === 'dark') || ((t !== 'light') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        } catch (e) {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    })();
+    </script>
+    <!-- HNH Phase 6.1: apply the saved sidebar mode BEFORE first paint (no layout flash) -->
+    <script>
+    (function () {
+        try {
+            if (localStorage.getItem('hnh_sidebar') === 'collapsed') {
+                document.documentElement.classList.add('hnh-sidebar-collapsed');
+            }
+        } catch (e) { /* storage unavailable - ignore */ }
+    })();
+    </script>
+    <!-- HNH Phase 6.0: translated labels for the HnhUi kit (empty state + toast close) -->
+    <script>
+        document.documentElement.setAttribute('data-hnh-no-data', <?php echo json_encode(lang('no_data')); ?>);
+        document.documentElement.setAttribute('data-hnh-close', <?php echo json_encode(lang('close')); ?>);
+    </script>
     <!-- jQuery 3.7 -->
     <script src="<?php echo base_url(); ?>assets/bower_components/jquery/dist/jquery.min.js"></script>
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/newDesign/lib/currency-flags/dist/currency-flags.css">
@@ -85,8 +109,14 @@
     <link rel="stylesheet" href="<?php echo base_url(); ?>assets/plugins/fontawesome-free-6.5.1-web/css/all.min.css?var=1.6">
     <link rel="stylesheet" href="<?php echo base_url(); ?>assets/dist/css/jquery.mCustomScrollbar.css">
     <link rel="stylesheet" href="<?php echo base_url(); ?>assets/plugins/perfect-scrollbar/dist/perfect-scrollbar.css">
-    <!-- Favicon -->
+    <!-- Favicon / PWA branding (HNH Phase 6.2: assets/branding/) -->
     <link rel="shortcut icon" href="<?php echo escape_output($favicon) ?>" type="image/x-icon">
+    <!-- HNH Phase 6.3: favicon set — official assets/branding files only -->
+    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo base_url(); ?>assets/branding/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo base_url(); ?>assets/branding/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="<?php echo base_url(); ?>assets/branding/app-icon-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?php echo base_url(); ?>assets/branding/app-icon-512.png">
+    <meta name="theme-color" content="#001828">
     <!-- Theme style -->
     <link rel="stylesheet" href="<?php echo base_url(); ?>assets/dist/css/AdminLTE.css?v=theme-1">
     <link rel="stylesheet" href="<?php echo base_url(); ?>assets/dist/css/custom/userHome.css">
@@ -98,9 +128,9 @@
     <link rel="stylesheet" href="<?php echo base_url(); ?>assets/plugins/local/google_font.css">
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/custom_tooltip.css?v=theme-1">
     <script src="<?php echo base_url(); ?>frequent_changing/js/user_home.js"></script>
-    <link rel="manifest" href="<?php echo base_url(); ?>manifest.json">
+    <link rel="manifest" href="<?php echo base_url(); ?>assets/branding/site.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="<?php echo isset($site_name) && $site_name ? escape_output($site_name) : 'HNH Enterprise'; ?>">
+    <meta name="apple-mobile-web-app-title" content="<?php echo isset($site_name) && $site_name ? escape_output($site_name) : 'HNH Enterprise ERP'; ?>">
     <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('<?php echo base_url(); ?>sw.js');}</script>
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomeResponsive.css">
@@ -234,6 +264,8 @@
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/listCreateAction.css?v=1.0">
     <!-- HNH Phase 3.12: Dashboard polish & UI consistency (loaded last so it layers over legacy styles) -->
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/userHomePolish.css?v=1.0">
+    <!-- HNH Phase 6.0: Enterprise Theme Foundation (dark/light) — loaded last so it layers over everything -->
+    <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/enterpriseTheme.css?v=1.0">
     
 <div class="loader"></div>
 <body class="hold-transition skin-blue admin-navbar-redesign<?php echo $is_dashboard ? ' admin-dashboard-view' : ''; ?>">
@@ -255,9 +287,6 @@
 <input type="hidden" id="opening_balance" value="<?php echo lang('opening_balance'); ?>">
 <input type="hidden" id="paid_amount" value="<?php echo lang('paid_amount'); ?>">
 <input type="hidden" id="customer_due_receive" value="<?php echo lang('customer_due_receive'); ?>">
-<input type="hidden" id="opening_balance" value="<?php echo lang('opening_balance'); ?>">
-<input type="hidden" id="paid_amount" value="<?php echo lang('paid_amount'); ?>">
-<input type="hidden" id="customer_due_receive" value="<?php echo lang('customer_due_receive'); ?>">
 <input type="hidden" id="in_" value="<?php echo lang('in'); ?>">
 <input type="hidden" id="cash" value="<?php echo lang('cash'); ?>">
 <input type="hidden" id="txt_balance" value="<?php echo lang('balance'); ?>">
@@ -266,7 +295,7 @@
 <input type="hidden" id="card" value="<?php echo lang('card'); ?>">
 <input type="hidden" id="register_not_open" value="<?php echo lang('register_not_open'); ?>">
 <input type="hidden" id="base_url_" value="<?php echo base_url(); ?>">
-<input type="hidden" id="site_logo" value="<?php echo base_url(); ?>assets/media/logo.png">
+<input type="hidden" id="site_logo" value="<?php echo base_url(); ?>assets/branding/logo-main.png">
 <input type="hidden" id="site_favicon" value="<?php echo escape_output($favicon) ?>">
 <input type="hidden" id="saas_m_ch" value="<?=file_exists(APPPATH.'controllers/Service.php')?'yes':''?>">
 <input type="hidden" id="ir_precision" value="<?php echo escape_output($getCompanyInfo->precision)?>">
@@ -278,8 +307,13 @@
 <input type="hidden" id="user_id" value="<?php echo escape_output($this->session->userdata('user_id')); ?>">
 <input type="hidden" class="active_menu_tmp" value="<?php echo escape_output($this->session->userdata('active_menu_tmp'))?>">
 <input type="hidden" class="is_saas" value="<?php echo isServiceAccess('','','sGmsJaFJE')?>">
+    <!-- HNH Phase 6.3: branded splash (splash-light/dark artwork via CSS,
+         ring spinner faded out by new-script.js). No emblem <img>: the splash
+         artwork already carries the brand mark, so nothing extra is downloaded. -->
     <div class="main-preloader">
-        <div class="lds-ring"><div></div><div></div><div></div><div></div></div>
+        <div class="hnh-preloader-content">
+            <div class="lds-ring"><div></div><div></div><div></div><div></div></div>
+        </div>
     </div>
     <!-- Site wrapper -->
     <div class="wrapper">
@@ -290,40 +324,36 @@
                     <div class="hh_wrapper admin-navbar-content">
                         <div class="navbar-custom-menu admin-navbar-primary">
                             <div class="menu-trigger-box">
-                                <button type="button" data-toggle="push-menu" class="st admin-nav-icon-button admin-mobile-menu-trigger" aria-label="<?php echo lang('menu'); ?>" aria-controls="admin-primary-sidebar" aria-expanded="false">
+                                <!-- Phase 6.3: hamburger is the mobile-drawer control only. Desktop
+                                     navigation uses Mini Rail + Hover Expand + Pin/Unpin
+                                     (enterpriseTheme.css hides this box on desktop >= 768px). -->
+                                <button type="button" class="st admin-nav-icon-button admin-mobile-menu-trigger" data-hnh-sidebar-toggle aria-label="<?php echo lang('menu'); ?>" aria-controls="admin-primary-sidebar" aria-expanded="false" data-hnh-sidebar-expanded-label="<?php echo lang('collapse_sidebar'); ?>" data-hnh-sidebar-collapsed-label="<?php echo lang('expand_sidebar'); ?>">
                                     <i data-feather="align-right" aria-hidden="true"></i>
                                 </button>
-                                <button type="button" class="om admin-nav-icon-button" aria-label="<?php echo lang('quick_links'); ?>" aria-controls="admin-quick-actions" aria-expanded="false">
-                                    <i data-feather="grid" aria-hidden="true"></i>
-                                </button>
                             </div>
-                            <ul class="screen-list admin-quick-actions" id="admin-quick-actions" aria-label="<?php echo lang('quick_links'); ?>">
-                                <?php
-                                // HNH Phase 3.6: check-in/check-out clock quick action removed (Welcome Card on dashboard).
-                                $company_id = $this->session->userdata('company_id');
-                                $user_id = $this->session->userdata('user_id');
-                                ?>
-                                <?php if ($this->session->userdata('outlet_id')) { ?>
-                                <!-- User Account: style can be found in dropdown.less -->
-                                <?php } ?>
-                            </ul>
                         </div>
 
                         <?php if ($is_dashboard): ?>
                         <!-- HNH Phase 3.9: Greeting merged into the topbar (the old standalone Greeting Card was removed) -->
                         <div class="navbar-custom-menu admin-navbar-greeting" id="admin-dashboard-greeting">
                             <div class="hnh-header-logo-wrap">
-                                <img src="<?php echo base_url(); ?>images/hnh_logo.svg" alt="HNH Enterprise" class="hnh-header-logo">
+                                <img src="<?php echo base_url(); ?>assets/branding/icon-mark.png" alt="HNH Enterprise ERP" class="hnh-header-logo">
                             </div>
                             <div class="hnh-header-text">
-                                <h1 class="hnh-header-title">Halo, Sir. Sudah siap memuaskan ambisi hari ini? 😊</h1>
-                                <p class="hnh-header-subtitle">Saatnya menggoda lebih banyak pelanggan, menaklukkan lebih banyak pasar, dan biarkan omzet berbicara lebih keras daripada kata-kata.</p>
+                                <h1 class="hnh-header-title"><?php echo lang('dashboard_greeting_title'); ?></h1>
+                                <p class="hnh-header-subtitle"><?php echo lang('dashboard_greeting_subtitle'); ?></p>
                             </div>
                         </div>
                         <?php endif; ?>
 
                         <div class="navbar-custom-menu admin-navbar-account">
-                            <ul class="menu-list" aria-label="<?php echo lang('profile'); ?>">
+                            <ul class="menu-list" aria-label="<?php echo lang('account_menu'); ?>">
+                                    <li class="theme-toggle-wrap">
+                                        <button type="button" class="admin-nav-icon-button admin-theme-toggle" data-hnh-theme-toggle aria-pressed="false" aria-label="<?php echo lang('toggle_dark_mode'); ?>" title="<?php echo lang('toggle_dark_mode'); ?>">
+                                            <i data-feather="sun" class="feather-sun" aria-hidden="true"></i>
+                                            <i data-feather="moon" class="feather-moon" aria-hidden="true"></i>
+                                        </button>
+                                    </li>
                                     <li class="dropdown lang-dropdown">
                                         <?php
                                           // HNH Phase 4.2A: only English and Indonesian are supported.
@@ -332,7 +362,7 @@
                                           if (!checkAvailableLang($language)) {
                                               $language = 'english';
                                           }
-                                          $active_lang_label = isset($available_langs[$language]) ? $available_langs[$language] : '🇬🇧 English';
+                                          $active_lang_label = isset($available_langs[$language]) ? $available_langs[$language] : 'English';
                                         ?>
                                         <button class="dropdown-toggle new-btn admin-language-button" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-controls="admin-language-menu">
                                             <i data-feather="globe" aria-hidden="true"></i>
@@ -390,11 +420,12 @@
         
         <!-- Left side column. contains the sidebar -->
         <aside id="admin-primary-sidebar" class="main-sidebar admin-sidebar" aria-label="<?php echo lang('main_navigation'); ?>">
-            <!-- HNH Phase 3.7: sidebar collapse/minimize feature removed permanently -->
+            <!-- HNH Phase 6.1: sidebar collapse/expand + mini mode (driven by hnhSidebar.js) -->
             <a href="<?php echo base_url()?>Authentication/userProfile" class="logo-wrapper admin-sidebar-brand" aria-label="<?php echo escape_output($site_name); ?>">
                 <!-- logo for regular state and mobile devices -->
                 <span class="logo-lg hnh_font_div hnh-brand-card">
-                     <img src="<?php echo base_url(); ?>images/hnh_logo.svg" alt="HNH Enterprise" class="hnh-brand-logo">
+                     <img src="<?php echo base_url(); ?>assets/branding/logo-main.png" alt="HNH Enterprise ERP" class="hnh-brand-logo">
+                     <img src="<?php echo base_url(); ?>assets/branding/icon-mark.png" alt="HNH Enterprise" class="hnh-brand-mark">
                     <span class="hnh-brand-text">
                         <strong class="hnh-brand-name">HNH Enterprise</strong>
                         <small class="hnh-brand-tagline">Business Management</small>
@@ -421,7 +452,7 @@
                 </ul> -->
                 <div id="left_menu_to_scroll" class="admin-sidebar-scroll">
                     <!-- sidebar menu: : style can be found in sidebar.less -->
-                    <ul class="sidebar-menu ps ps--active-x ps--active-y tree" data-widget="tree" aria-label="<?php echo lang('main_navigation'); ?>">
+                    <ul class="sidebar-menu ps ps--active-x ps--active-y tree" data-widget="tree" data-animation-speed="0" aria-label="<?php echo lang('main_navigation'); ?>">
                         <?php $this->load->view('partials/erp_sidebar'); ?>
 
                         <div class="ps__rail-x" style="width: 70px; left: 0px; bottom: 0px;">
@@ -439,7 +470,13 @@
                 </div>
             </section>
             <!-- /.sidebar -->
+            <!-- HNH Phase 6.1: pin / unpin the sidebar (keeps it expanded after hover) -->
+            <button type="button" class="hnh-sidebar-pin" data-hnh-sidebar-pin aria-pressed="false" aria-label="<?php echo lang('pin_sidebar'); ?>" title="<?php echo lang('pin_sidebar'); ?>" data-hnh-sidebar-pin-label="<?php echo lang('pin_sidebar'); ?>" data-hnh-sidebar-unpin-label="<?php echo lang('unpin_sidebar'); ?>">
+                <i data-feather="map-pin" aria-hidden="true"></i>
+            </button>
         </aside>
+        <!-- HNH Phase 6.1: dimmed backdrop behind the mobile drawer -->
+        <div class="hnh-drawer-overlay" data-hnh-drawer-overlay aria-hidden="true"></div>
         <!-- =============================================== -->
  
         <!-- Content Wrapper. Contains page content -->
@@ -589,6 +626,15 @@ endif;
     <script src="<?php echo base_url(); ?>assets/js/app-number-format.js?v=1.1"></script>
     <script src="<?php echo base_url(); ?>assets/js/sales-document-ui.js?v=1.0"></script>
     <script src="<?php echo base_url(); ?>frequent_changing/js/user_home_buttom.js"></script>
+    <!-- HNH Phase 6.0: Enterprise Theme Controller (dark/light toggle + localStorage) -->
+    <script src="<?php echo base_url(); ?>frequent_changing/js/enterpriseTheme.js?v=1.0"></script>
+    <script>window.EnterpriseTheme && window.EnterpriseTheme.init();</script>
+    <!-- HNH Phase 6.0: Enterprise UI Kit (toast + empty state + skeleton) -->
+    <script src="<?php echo base_url(); ?>frequent_changing/js/hnhUi.js?v=1.0"></script>
+    <script>window.HnhUi && window.HnhUi.init();</script>
+    <!-- HNH Phase 6.1: Sidebar collapse/expand + mini mode + flyout submenus -->
+    <script src="<?php echo base_url(); ?>frequent_changing/js/hnhSidebar.js?v=1.0"></script>
+    <script>window.HnhSidebar && window.HnhSidebar.init();</script>
     <script>window.SIDEBAR_LIST_LABEL = <?php echo json_encode(lang('List')); ?>;</script>
     <script src="<?php echo base_url(); ?>frequent_changing/js/list_create_action.js?v=1.1"></script>
     <script src="<?php echo base_url(); ?>frequent_changing/js/media.js"></script>

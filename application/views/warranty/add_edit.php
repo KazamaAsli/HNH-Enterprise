@@ -56,6 +56,17 @@
                     </div>
                     <div class="col-sm-12 mb-2 col-md-6">
                         <div class="form-group">
+                            <label><?php echo lang('sales_invoice'); ?></label>
+                            <select name="sales_invoice_id" class="form-control select2">
+                                <option value=""><?php echo lang('select_sales_invoice'); ?></option>
+                                <?php foreach ($sales_invoices as $inv): ?>
+                                    <option value="<?php echo escape_output($inv->id); ?>" <?php echo set_select('sales_invoice_id', $inv->id, ($item && $item->sales_invoice_id == $inv->id)); ?>><?php echo escape_output($inv->invoice_no); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 mb-2 col-md-6">
+                        <div class="form-group">
                             <label><?php echo lang('start_date'); ?></label>
                             <input tabindex="3" autocomplete="off" type="text" name="start_date" class="form-control customDatepicker" placeholder="yyyy-mm-dd" value="<?php echo escape_output(set_value('start_date', ($item ? $item->start_date : ''))); ?>">
                         </div>

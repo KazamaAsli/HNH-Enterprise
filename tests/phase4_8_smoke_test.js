@@ -194,6 +194,7 @@ async function main() {
                 hasSupportTicket: html.includes('Support_ticket/index'),
                 hasWarranty: html.includes('Warranty/index'),
                 hasReminder: html.includes('Maintenance_reminder/index'),
+                hasMaintenanceSchedule: html.includes('Maintenance_schedule/index'),
                 hasWhatsappSetting: !!whatsappLink,
                 hasEmailSetting: !!emailLink,
                 whatsappAccess: whatsappLink ? whatsappLink.closest('li').getAttribute('data-access') : '',
@@ -204,6 +205,7 @@ async function main() {
         record('Sidebar: Support Ticket link', sidebar.hasSupportTicket, 'href=Support_ticket/index');
         record('Sidebar: Warranty link', sidebar.hasWarranty, 'href=Warranty/index');
         record('Sidebar: Maintenance Reminder link', sidebar.hasReminder, 'href=Maintenance_reminder/index');
+        record('Sidebar: Maintenance Schedule link', sidebar.hasMaintenanceSchedule, 'href=Maintenance_schedule/index');
         record('Sidebar: WhatsApp Setting visible', sidebar.hasWhatsappSetting && sidebar.whatsappAccess === 'all_setting-358', `data-access=${sidebar.whatsappAccess}`);
         record('Sidebar: Email Setting visible', sidebar.hasEmailSetting && sidebar.emailAccess === 'all_setting-358', `data-access=${sidebar.emailAccess}`);
 
@@ -213,6 +215,7 @@ async function main() {
             { name: 'Support Ticket list page', url: `${baseUrl}/Support_ticket/index`, heading: 'support_tickets', tableId: 'datatable' },
             { name: 'Warranty list page', url: `${baseUrl}/Warranty/index`, heading: 'warranties', tableId: 'datatable' },
             { name: 'Maintenance Reminder list page', url: `${baseUrl}/Maintenance_reminder/index`, heading: 'maintenance_reminders', tableId: 'datatable' },
+            { name: 'Maintenance Schedule list page', url: `${baseUrl}/Maintenance_schedule/index`, heading: 'maintenance_schedules', tableId: 'datatable' },
         ];
 
         for (const page of pages) {
@@ -239,6 +242,7 @@ async function main() {
             { name: 'Training add/edit form', url: `${baseUrl}/Training/addEdit`, heading: 'add_training' },
             { name: 'Support Ticket add/edit form', url: `${baseUrl}/Support_ticket/addEdit`, heading: 'add_ticket' },
             { name: 'Warranty add/edit form', url: `${baseUrl}/Warranty/addEdit`, heading: 'add_warranty' },
+            { name: 'Maintenance Schedule add/edit form', url: `${baseUrl}/Maintenance_schedule/addEdit`, heading: 'add_maintenance' },
         ];
         for (const form of forms) {
             await navigate(form.url);

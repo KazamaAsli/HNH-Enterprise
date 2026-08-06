@@ -21,13 +21,15 @@ $base_url = $root;
     <link href="<?php echo $base_url?>css/edit.css" rel="stylesheet" type="text/css" />
     <link href="<?php echo $base_url?>css/font-awesome.css" rel="stylesheet" type="text/css" />
     <!-- //need to change -->
-    <link rel="shortcut icon" href="<?php echo  $base_url?>img/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="<?php echo $base_url?>../assets/branding/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo $base_url?>../assets/branding/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo $base_url?>../assets/branding/favicon-32.png">
 </head>
 <body>
     <div class="main_header">
         <div id="install-header">
             <!-- //need to change -->
-            <img src="<?php echo  $base_url?>img/main_logo.png"/>
+            <img src="<?php echo $base_url?>../assets/branding/logo-main.png"/>
         </div>
         <div class="install">
             <?php

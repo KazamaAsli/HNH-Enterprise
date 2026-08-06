@@ -1,15 +1,19 @@
 <?php
 $wl = getWhiteLabel();
 $site_name = '';
-$system_logo = base_url()."images/hnh_logo.svg";
-$favicon = base_url()."images/favicon.ico";
+// HNH Phase 6.2: production brand assets (assets/branding/)
+$system_logo = base_url()."assets/branding/logo-main.png";
+$favicon = base_url()."assets/branding/favicon.ico";
 if($wl){
     if(!empty($wl->site_name))   $site_name   = $wl->site_name;
-    if(!empty($wl->system_logo)) $system_logo = base_url()."images/".$wl->system_logo;
-    if(!empty($wl->favicon))     $favicon     = base_url()."images/".$wl->favicon;
+    // HNH Phase 6.3: login banner ALWAYS uses the official assets/branding/logo-main.png
+    // (README branding: logo-main dipakai pada Login). The old whitelabel banner
+    // file in images/ is no longer used.
+    // HNH Phase 6.3: favicon ALWAYS the official assets/branding set (old removed).
 }
 $company      = getMainCompany();
-$display_name = $site_name ? $site_name : 'HNH Enterprise';
+// HNH Phase 6.2: brand title default (HNH Enterprise ERP)
+$display_name = ($site_name && $site_name !== 'HNH Enterprise') ? $site_name : 'HNH Enterprise ERP';
 
 $active_login_button = $this->session->flashdata('active_login_button');
 unset($_SESSION['active_login_button']);
@@ -28,6 +32,9 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/css/auth_modern.css?v=theme-1">
     <link rel="stylesheet" href="<?php echo base_url(); ?>frequent_changing/notify/toastr.css">
     <link rel="icon" href="<?php echo escape_output($favicon); ?>" type="image/x-icon">
+    <!-- HNH Phase 6.3: favicon set — official assets/branding files only -->
+    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo base_url(); ?>assets/branding/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo base_url(); ?>assets/branding/favicon-32.png">
     <?php $this->load->view('partials/white_label_theme', array('white_label' => $wl)); ?>
 
     <script src="<?php echo base_url(); ?>assets/bower_components/jquery/dist/jquery.min.js"></script>
@@ -83,13 +90,20 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
             z-index: 1;
             max-width: 500px;
         }
-        .auth-left-logo {
-            margin-bottom: 40px;
-        }
-        .auth-left-logo img {
-            max-width: 180px;
-            height: auto;
-            filter: brightness(0) invert(1);
+        /* HNH login watermark: the official logo-main.png is used as a soft hero
+           background on the left panel (center / contain / no-repeat / ~8% opacity).
+           The Welcome text stays in front (z-index 1 above the watermark layer). */
+        .auth-left-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('<?php echo $system_logo; ?>');
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
         }
         .auth-left-title {
             font-size: 42px;
@@ -348,9 +362,6 @@ if(!$active_login_button) $active_login_button = $company->active_login_button;
     <div class="auth-split-container">
         <div class="auth-left-panel">
             <div class="auth-left-content">
-                <div class="auth-left-logo">
-                    <img src="<?php echo escape_output($system_logo); ?>" alt="<?php echo escape_output($display_name); ?>">
-                </div>
                 <h1 class="auth-left-title">Welcome to <?php echo escape_output($display_name); ?></h1>
                 <p class="auth-left-subtitle">Modern business management platform designed to streamline your operations and boost efficiency.</p>
 

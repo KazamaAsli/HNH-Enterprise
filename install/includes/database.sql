@@ -567,7 +567,7 @@ INSERT INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `p
 	(209, '', 'update', 'update', 207, NULL, 'Live'),
 	(210, '', 'view', 'view', 207, NULL, 'Live'),
 	(211, '', 'delete', 'delete', 207, NULL, 'Live'),
-	(212, 'ingredient_units', '', 'ingredient_units', 0, 9, 'Live'),
+	(212, 'unit', '', 'unit', 0, 22, 'Live'),
 	(213, '', 'add', 'add', 212, NULL, 'Live'),
 	(214, '', 'update', 'update', 212, NULL, 'Live'),
 	(215, '', 'view', 'view', 212, NULL, 'Live'),
@@ -3161,8 +3161,11 @@ CREATE TABLE IF NOT EXISTS `tbl_transfer_received_ingredients` (
 -- Dumping structure for table database.tbl_units
 CREATE TABLE IF NOT EXISTS `tbl_units` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `unit_name` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `unit_name` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Active',
+  `created_date` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated_date` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `company_id` int DEFAULT NULL,
   `del_status` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT 'Live',
   PRIMARY KEY (`id`)
@@ -3291,11 +3294,33 @@ CREATE TABLE `tbl_products_services` (
   `company_id` int(11) DEFAULT NULL,
   `name` varchar(200) DEFAULT NULL,
   `type` varchar(20) DEFAULT 'PRODUCT',
+  `category_id` int(11) DEFAULT NULL,
+  `brand_id` int(11) DEFAULT NULL,
+  `unit_id` int(11) DEFAULT NULL,
+  `sku` varchar(50) DEFAULT NULL,
+  `barcode` varchar(100) DEFAULT NULL,
+  `price` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `cost_price` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `margin_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `tax_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `discount_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `benefits` text DEFAULT NULL,
+  `deliverables` text DEFAULT NULL,
+  `warranty_period` varchar(50) DEFAULT NULL,
+  `sla_response_hours` int(11) DEFAULT NULL,
+  `sla_resolution_hours` int(11) DEFAULT NULL,
+  `is_bundle` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1 = bundle/package with components',
   `description` text DEFAULT NULL,
   `status` varchar(20) DEFAULT 'Active',
   `added_date` timestamp NULL DEFAULT current_timestamp(),
+  `created_by` int(11) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
   `del_status` varchar(15) DEFAULT 'Live',
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `category_id` (`category_id`),
+  KEY `brand_id` (`brand_id`),
+  KEY `unit_id` (`unit_id`),
+  UNIQUE KEY `uq_company_sku` (`company_id`, `sku`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -3473,6 +3498,7 @@ CREATE TABLE `tbl_finance_categories` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(150) NOT NULL,
   `type` varchar(20) NOT NULL DEFAULT 'income' COMMENT 'income | expense',
+  `account_id` int(11) DEFAULT NULL,
   `company_id` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `created_date` varchar(30) DEFAULT NULL,
@@ -3606,6 +3632,7 @@ CREATE TABLE `tbl_project_attachments` (
   `file_path` varchar(500) NOT NULL,
   `file_type` varchar(100) DEFAULT NULL,
   `file_size` int(11) DEFAULT NULL COMMENT 'bytes',
+  `version` int(11) NOT NULL DEFAULT '1',
   `uploaded_by` int(11) DEFAULT NULL,
   `uploaded_date` varchar(30) DEFAULT NULL,
   `company_id` int(11) DEFAULT NULL,
@@ -3634,6 +3661,9 @@ CREATE TABLE `tbl_trainings` (
   `training_no` varchar(40) NOT NULL,
   `title` varchar(200) NOT NULL,
   `description` text DEFAULT NULL,
+  `customer_id` int(11) DEFAULT NULL,
+  `project_id` int(11) DEFAULT NULL,
+  `sales_order_id` int(11) DEFAULT NULL,
   `trainer_id` int(11) DEFAULT NULL,
   `location` varchar(200) DEFAULT NULL,
   `schedule_start` varchar(20) DEFAULT NULL,
@@ -3649,8 +3679,14 @@ CREATE TABLE `tbl_trainings` (
   UNIQUE KEY `uq_company_training_no` (`company_id`, `training_no`),
   KEY `company_id` (`company_id`),
   KEY `trainer_id` (`trainer_id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `project_id` (`project_id`),
+  KEY `sales_order_id` (`sales_order_id`),
   KEY `status` (`status`),
   CONSTRAINT `fk_trainings_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_trainings_customer` FOREIGN KEY (`customer_id`) REFERENCES `tbl_customers_master` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_trainings_project` FOREIGN KEY (`project_id`) REFERENCES `tbl_projects` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_trainings_sales_order` FOREIGN KEY (`sales_order_id`) REFERENCES `tbl_sales_orders` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_trainings_trainer` FOREIGN KEY (`trainer_id`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -3659,6 +3695,7 @@ CREATE TABLE `tbl_training_participants` (
   `training_id` int(11) NOT NULL,
   `participant_id` int(11) DEFAULT NULL,
   `attendance_status` varchar(20) NOT NULL DEFAULT 'Pending' COMMENT 'Pending | Attended | Absent',
+  `completion_status` varchar(20) NOT NULL DEFAULT 'Pending' COMMENT 'Pending | Completed | Failed',
   `company_id` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `created_date` varchar(30) DEFAULT NULL,
@@ -3768,6 +3805,7 @@ CREATE TABLE `tbl_support_tickets` (
   `ticket_no` varchar(40) NOT NULL,
   `subject` varchar(200) NOT NULL,
   `description` text DEFAULT NULL,
+  `resolution` text DEFAULT NULL,
   `priority` varchar(20) NOT NULL DEFAULT 'Normal' COMMENT 'Low | Normal | High | Critical',
   `status` varchar(20) NOT NULL DEFAULT 'Open' COMMENT 'Open | In Progress | Resolved | Closed',
   `requester_id` int(11) DEFAULT NULL,
@@ -3817,6 +3855,81 @@ CREATE TABLE `tbl_ticket_logs` (
   CONSTRAINT `fk_ticket_logs_ticket` FOREIGN KEY (`ticket_id`) REFERENCES `tbl_support_tickets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_ticket_logs_user` FOREIGN KEY (`changed_by`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_training_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `training_id` int(11) NOT NULL,
+  `action` varchar(100) NOT NULL,
+  `notes` text DEFAULT NULL,
+  `changed_by` int(11) DEFAULT NULL,
+  `changed_date` varchar(30) DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `training_id` (`training_id`),
+  KEY `changed_by` (`changed_by`),
+  CONSTRAINT `fk_training_logs_training` FOREIGN KEY (`training_id`) REFERENCES `tbl_trainings` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_training_logs_user` FOREIGN KEY (`changed_by`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_maintenance_schedules` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `schedule_no` varchar(40) NOT NULL,
+  `maintenance_type` varchar(20) NOT NULL DEFAULT 'Preventive' COMMENT 'Preventive | Corrective',
+  `title` varchar(200) NOT NULL,
+  `product_service_id` int(11) DEFAULT NULL,
+  `customer_id` int(11) DEFAULT NULL,
+  `project_id` int(11) DEFAULT NULL,
+  `assignee_id` int(11) DEFAULT NULL,
+  `schedule_date` varchar(20) DEFAULT NULL,
+  `start_date` varchar(20) DEFAULT NULL,
+  `end_date` varchar(20) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Scheduled' COMMENT 'Scheduled | In Progress | Completed | Cancelled',
+  `description` text DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_schedule_no` (`company_id`, `schedule_no`),
+  KEY `company_id` (`company_id`),
+  KEY `product_service_id` (`product_service_id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `project_id` (`project_id`),
+  KEY `assignee_id` (`assignee_id`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_maintenance_schedules_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_maintenance_schedules_product` FOREIGN KEY (`product_service_id`) REFERENCES `tbl_products_services` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_maintenance_schedules_customer` FOREIGN KEY (`customer_id`) REFERENCES `tbl_customers_master` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_maintenance_schedules_project` FOREIGN KEY (`project_id`) REFERENCES `tbl_projects` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_maintenance_schedules_assignee` FOREIGN KEY (`assignee_id`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_maintenance_schedule_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `schedule_id` int(11) NOT NULL,
+  `action` varchar(100) NOT NULL,
+  `notes` text DEFAULT NULL,
+  `changed_by` int(11) DEFAULT NULL,
+  `changed_date` varchar(30) DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `schedule_id` (`schedule_id`),
+  KEY `changed_by` (`changed_by`),
+  CONSTRAINT `fk_ms_logs_schedule` FOREIGN KEY (`schedule_id`) REFERENCES `tbl_maintenance_schedules` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_ms_logs_user` FOREIGN KEY (`changed_by`) REFERENCES `tbl_users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_maintenance_sequences` (
+  `company_id` int(11) NOT NULL,
+  `period` char(6) NOT NULL COMMENT 'YYYYMM',
+  `last_number` int(11) NOT NULL DEFAULT '0',
+  `updated_date` varchar(30) DEFAULT NULL,
+  PRIMARY KEY (`company_id`, `period`),
+  CONSTRAINT `fk_maintenance_sequences_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE `tbl_finance_transactions` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -4246,7 +4359,296 @@ INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_na
 (518, '', 'delete', 'delete', 514, NULL, 'Live'),
 (519, 'maintenance_reminder', '', 'maintenance_reminder', 0, 20, 'Live'),
 (520, '', 'view', 'view', 519, NULL, 'Live'),
-(521, '', 'send', 'send', 519, NULL, 'Live');
+(521, '', 'send', 'send', 519, NULL, 'Live'),
+
+(522, 'maintenance_schedule', '', 'maintenance_schedule', 0, 20, 'Live'),
+(523, '', 'view', 'view', 522, NULL, 'Live'),
+(524, '', 'add', 'add', 522, NULL, 'Live'),
+(525, '', 'update', 'update', 522, NULL, 'Live'),
+(526, '', 'delete', 'delete', 522, NULL, 'Live');
+
 
 -- Remove restaurant POS-only permissions from the final ERP schema.
 DELETE FROM `tbl_access` WHERE `id` IN (64,65,66,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,123,124,125,126,127,128,159,160,161,162,163,164,165,166,167,168,177,178,197,198,199,200,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,304,305,306,314,315,325,326,327,328,329,332,333,339,346,347,352,353,354,355,356,357,362,363,364,365,366,367,368,369,370,371);
+
+-- ------------------------------------------------------------
+-- Phase 4.9 - Accounting Foundation (Chart of Accounts, Journal,
+-- General Ledger, Trial Balance, P&L, Balance Sheet, Cash Flow,
+-- Closing). Tables must exist before any accounting page is used.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `tbl_chart_of_accounts` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `account_code` varchar(20) NOT NULL,
+  `account_name` varchar(200) NOT NULL,
+  `account_type` varchar(20) NOT NULL COMMENT 'Asset | Liability | Equity | Revenue | Expense',
+  `is_system` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1 = required by journal engine',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_account_code` (`company_id`, `account_code`),
+  KEY `company_id` (`company_id`),
+  KEY `account_type` (`account_type`),
+  CONSTRAINT `fk_coa_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_journals` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `journal_no` varchar(30) NOT NULL,
+  `journal_date` varchar(20) DEFAULT NULL,
+  `source_type` varchar(30) NOT NULL COMMENT 'finance_income | finance_expense | sales_invoice | payment | manual | closing | opening',
+  `source_id` int(11) DEFAULT NULL,
+  `note` text DEFAULT NULL,
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_journal_no` (`company_id`, `journal_no`),
+  UNIQUE KEY `uq_company_source` (`company_id`, `source_type`, `source_id`),
+  KEY `company_id` (`company_id`),
+  KEY `journal_date` (`journal_date`),
+  KEY `source_type` (`source_type`),
+  KEY `source_id` (`source_id`),
+  CONSTRAINT `fk_journals_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_journal_lines` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `journal_id` int(11) NOT NULL,
+  `account_id` int(11) NOT NULL,
+  `debit` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `credit` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `company_id` int(11) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `journal_id` (`journal_id`),
+  KEY `account_id` (`account_id`),
+  KEY `company_id` (`company_id`),
+  CONSTRAINT `fk_journal_lines_journal` FOREIGN KEY (`journal_id`) REFERENCES `tbl_journals` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_journal_lines_account` FOREIGN KEY (`account_id`) REFERENCES `tbl_chart_of_accounts` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_journal_lines_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_accounting_closings` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `company_id` int(11) DEFAULT NULL,
+  `period` char(7) NOT NULL COMMENT 'YYYY-MM',
+  `status` varchar(15) NOT NULL DEFAULT 'Open' COMMENT 'Open | Closed',
+  `closed_by` int(11) DEFAULT NULL,
+  `closed_date` varchar(30) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_period` (`company_id`, `period`),
+  KEY `company_id` (`company_id`),
+  CONSTRAINT `fk_closings_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_accounting_sequences` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `company_id` int(11) DEFAULT NULL,
+  `period` char(7) NOT NULL COMMENT 'YYYY-MM',
+  `last_number` int(11) NOT NULL DEFAULT '0',
+  `updated_date` varchar(30) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_company_seq_period` (`company_id`, `period`),
+  KEY `company_id` (`company_id`),
+  CONSTRAINT `fk_accounting_sequences_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Finance categories: account mapping (idempotent for upgrades)
+SET @has := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tbl_finance_categories' AND COLUMN_NAME = 'account_id');
+SET @sql := IF(@has = 0,
+  'ALTER TABLE `tbl_finance_categories` ADD COLUMN `account_id` int(11) DEFAULT NULL AFTER `type`',
+  'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Accounting main module
+INSERT IGNORE INTO `tbl_main_modules` (`id`, `name`) VALUES (21, 'accounting');
+
+-- Accounting access rows (527-553)
+INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `parent_id`, `main_module_id`, `del_status`) VALUES
+(527, 'accounting', '', 'accounting', 0, 21, 'Live'),
+(528, '', 'view', 'view', 527, NULL, 'Live'),
+(529, '', 'add', 'add', 527, NULL, 'Live'),
+(530, '', 'update', 'update', 527, NULL, 'Live'),
+(531, '', 'delete', 'delete', 527, NULL, 'Live'),
+(532, 'chart_of_accounts', '', 'chart_of_accounts', 0, 21, 'Live'),
+(533, '', 'view', 'view', 532, NULL, 'Live'),
+(534, '', 'add', 'add', 532, NULL, 'Live'),
+(535, '', 'update', 'update', 532, NULL, 'Live'),
+(536, '', 'delete', 'delete', 532, NULL, 'Live'),
+(537, 'journal', '', 'journal', 0, 21, 'Live'),
+(538, '', 'view', 'view', 537, NULL, 'Live'),
+(539, '', 'add', 'add', 537, NULL, 'Live'),
+(540, '', 'update', 'update', 537, NULL, 'Live'),
+(541, '', 'delete', 'delete', 537, NULL, 'Live'),
+(542, 'general_ledger', '', 'general_ledger', 0, 21, 'Live'),
+(543, '', 'view', 'view', 542, NULL, 'Live'),
+(544, 'trial_balance', '', 'trial_balance', 0, 21, 'Live'),
+(545, '', 'view', 'view', 544, NULL, 'Live'),
+(546, 'closing', '', 'closing', 0, 21, 'Live'),
+(547, '', 'update', 'update', 546, NULL, 'Live'),
+(548, 'profit_loss', '', 'profit_loss', 0, 21, 'Live'),
+(549, '', 'view', 'view', 548, NULL, 'Live'),
+(550, 'balance_sheet', '', 'balance_sheet', 0, 21, 'Live'),
+(551, '', 'view', 'view', 550, NULL, 'Live'),
+(552, 'cash_flow', '', 'cash_flow', 0, 21, 'Live'),
+(553, '', 'view', 'view', 552, NULL, 'Live');
+
+-- Default Chart of Accounts per company (idempotent)
+INSERT INTO `tbl_chart_of_accounts`
+  (`account_code`, `account_name`, `account_type`, `is_system`, `is_active`, `company_id`, `created_date`, `del_status`)
+SELECT v.code, v.name, v.type, v.is_system, 1, c.id, NOW(), 'Live'
+FROM `tbl_companies` c
+JOIN (
+  SELECT '1000' AS code, 'Kas' AS name, 'Asset' AS type, 1 AS is_system
+  UNION ALL SELECT '1100', 'Piutang Usaha', 'Asset', 1
+  UNION ALL SELECT '1200', 'Persediaan', 'Asset', 0
+  UNION ALL SELECT '1300', 'Aset Tetap', 'Asset', 0
+  UNION ALL SELECT '2000', 'Hutang Usaha', 'Liability', 1
+  UNION ALL SELECT '2100', 'Hutang Pajak', 'Liability', 0
+  UNION ALL SELECT '3000', 'Modal', 'Equity', 1
+  UNION ALL SELECT '3100', 'Laba Ditahan', 'Equity', 1
+  UNION ALL SELECT '4000', 'Pendapatan Penjualan', 'Revenue', 1
+  UNION ALL SELECT '4100', 'Pendapatan Lain-lain', 'Revenue', 1
+  UNION ALL SELECT '5000', 'Beban Operasional', 'Expense', 1
+  UNION ALL SELECT '5100', 'Beban Gaji', 'Expense', 0
+  UNION ALL SELECT '5200', 'Beban Sewa', 'Expense', 0
+  UNION ALL SELECT '5300', 'Beban Transport', 'Expense', 0
+  UNION ALL SELECT '5400', 'Beban Internet & Listrik', 'Expense', 0
+  UNION ALL SELECT '5500', 'Beban Pemasaran', 'Expense', 0
+) v
+WHERE NOT EXISTS (
+  SELECT 1 FROM `tbl_chart_of_accounts` coa
+  WHERE coa.company_id = c.id AND coa.account_code = v.code AND coa.del_status = 'Live'
+);
+
+-- ============================================================
+-- HNH PHASE 5.0 - PRODUCTS & SERVICES ENHANCEMENT
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `tbl_product_categories` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Active' COMMENT 'Active | Inactive',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `company_id` (`company_id`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_product_categories_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_product_brands` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Active' COMMENT 'Active | Inactive',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `company_id` (`company_id`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_product_brands_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_product_variants` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `product_service_id` int(11) NOT NULL,
+  `variant_name` varchar(200) NOT NULL COMMENT 'e.g. Small, Medium, Large, Red, 1GB',
+  `sku` varchar(50) DEFAULT NULL,
+  `barcode` varchar(100) DEFAULT NULL,
+  `price` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `cost_price` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `status` varchar(20) NOT NULL DEFAULT 'Active' COMMENT 'Active | Inactive',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `product_service_id` (`product_service_id`),
+  KEY `company_id` (`company_id`),
+  CONSTRAINT `fk_product_variants_product` FOREIGN KEY (`product_service_id`) REFERENCES `tbl_products_services` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_product_variants_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_bundle_items` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `bundle_id` int(11) NOT NULL COMMENT 'the bundle/package product id',
+  `item_id` int(11) NOT NULL COMMENT 'component product id',
+  `qty` decimal(15,2) NOT NULL DEFAULT '1.00',
+  `company_id` int(11) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `bundle_id` (`bundle_id`),
+  KEY `item_id` (`item_id`),
+  KEY `company_id` (`company_id`),
+  CONSTRAINT `fk_bundle_items_bundle` FOREIGN KEY (`bundle_id`) REFERENCES `tbl_products_services` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_bundle_items_item` FOREIGN KEY (`item_id`) REFERENCES `tbl_products_services` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_price_lists` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(200) NOT NULL,
+  `description` text DEFAULT NULL,
+  `is_default` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1 = default price list for this company',
+  `status` varchar(20) NOT NULL DEFAULT 'Active' COMMENT 'Active | Inactive',
+  `company_id` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_date` varchar(30) DEFAULT NULL,
+  `updated_date` varchar(30) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  KEY `company_id` (`company_id`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_price_lists_company` FOREIGN KEY (`company_id`) REFERENCES `tbl_companies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_price_list_items` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `price_list_id` int(11) NOT NULL,
+  `product_service_id` int(11) NOT NULL,
+  `price` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `discount_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `company_id` int(11) DEFAULT NULL,
+  `del_status` varchar(15) DEFAULT 'Live',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_price_list_product` (`price_list_id`, `product_service_id`),
+  KEY `product_service_id` (`product_service_id`),
+  KEY `company_id` (`company_id`),
+  CONSTRAINT `fk_price_list_items_list` FOREIGN KEY (`price_list_id`) REFERENCES `tbl_price_lists` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_price_list_items_product` FOREIGN KEY (`product_service_id`) REFERENCES `tbl_products_services` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Main module 22 (product) + access matrix 554-568
+INSERT INTO `tbl_main_modules` (`id`, `name`) VALUES (22, 'product')
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
+
+INSERT IGNORE INTO `tbl_access` (`id`, `module_name`, `function_name`, `label_name`, `parent_id`, `main_module_id`, `del_status`) VALUES
+(554, 'product_category', '', 'product_category', 0, 22, 'Live'),
+(555, '', 'view', 'view', 554, NULL, 'Live'),
+(556, '', 'add', 'add', 554, NULL, 'Live'),
+(557, '', 'update', 'update', 554, NULL, 'Live'),
+(558, '', 'delete', 'delete', 554, NULL, 'Live'),
+(559, 'product_brand', '', 'product_brand', 0, 22, 'Live'),
+(560, '', 'view', 'view', 559, NULL, 'Live'),
+(561, '', 'add', 'add', 559, NULL, 'Live'),
+(562, '', 'update', 'update', 559, NULL, 'Live'),
+(563, '', 'delete', 'delete', 559, NULL, 'Live'),
+(564, 'price_list', '', 'price_list', 0, 22, 'Live'),
+(565, '', 'view', 'view', 564, NULL, 'Live'),
+(566, '', 'add', 'add', 564, NULL, 'Live'),
+(567, '', 'update', 'update', 564, NULL, 'Live'),
+(568, '', 'delete', 'delete', 564, NULL, 'Live');

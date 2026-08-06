@@ -56,7 +56,7 @@ class Training_material extends Cl_Controller {
         $this->load->library('upload');
         $config = array();
         $config['upload_path'] = FCPATH . 'uploads/training_material/';
-        $config['allowed_types'] = 'jpg|jpeg|png|gif|pdf|doc|docx|xls|xlsx|csv|txt|zip|pptx|ppt';
+        $config['allowed_types'] = 'jpg|jpeg|png|gif|pdf|doc|docx|xls|xlsx|csv|txt|zip|pptx|ppt|mp4|avi|mov|mkv|webm|mpg|mpeg';
         $config['max_size'] = 10240; // 10 MB
         $config['encrypt_name'] = true;
 
@@ -78,6 +78,7 @@ class Training_material extends Cl_Controller {
             'file_type' => $upload_info['file_type'],
             'file_size' => isset($_FILES['material_file']['size']) ? (int)$_FILES['material_file']['size'] : 0,
         );
+        $this->Training_model->insertTrainingLog($training_id, 'Material uploaded', $upload_info['orig_name'], $this->session->userdata('user_id'), $company_id);
         $result = $this->Training_model->insertMaterial($data, $training_id, $company_id, $this->session->userdata('user_id'));
         $this->session->set_flashdata('exception', $result['success'] ? lang('insertion_success') : lang('training_save_failed'));
         $this->trainingRedirect($encrypted_training_id);
@@ -124,6 +125,7 @@ class Training_material extends Cl_Controller {
             @unlink($full_path);
         }
 
+        $this->Training_model->insertTrainingLog($material->training_id, 'Material deleted', $material->original_name, $this->session->userdata('user_id'), $company_id);
         $result = $this->Training_model->deleteMaterial($id, $company_id, $this->session->userdata('user_id'));
         $this->session->set_flashdata('exception', $result['success'] ? lang('delete_success') : lang('training_save_failed'));
         $this->trainingRedirect($encrypted_training_id);

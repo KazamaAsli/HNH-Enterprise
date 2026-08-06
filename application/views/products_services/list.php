@@ -37,6 +37,55 @@
         </div>
     </section>
 
+    <!-- Filters -->
+    <div class="box-wrapper mb-2">
+        <div class="table-box">
+            <form method="get" action="<?php echo base_url(); ?>Products_services/index" class="row g-2 align-items-end p-2">
+                <div class="col-sm-12 col-md-3">
+                    <div class="form-group mb-0">
+                        <label><?php echo lang('search'); ?></label>
+                        <input type="text" name="search" class="form-control" placeholder="<?php echo lang('name') . ' / ' . lang('sku') . ' / ' . lang('barcode'); ?>" value="<?php echo escape_output(isset($filters['search']) ? $filters['search'] : ''); ?>">
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-2">
+                    <div class="form-group mb-0">
+                        <label><?php echo lang('type'); ?></label>
+                        <select name="type" class="form-control">
+                            <option value=""><?php echo lang('all_types'); ?></option>
+                            <option value="PRODUCT" <?php echo (isset($filters['type']) && $filters['type'] == 'PRODUCT') ? 'selected' : ''; ?>><?php echo lang('product'); ?></option>
+                            <option value="SERVICE" <?php echo (isset($filters['type']) && $filters['type'] == 'SERVICE') ? 'selected' : ''; ?>><?php echo lang('service'); ?></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="form-group mb-0">
+                        <label><?php echo lang('category'); ?></label>
+                        <select name="category_id" class="form-control">
+                            <option value=""><?php echo lang('all_categories'); ?></option>
+                            <?php foreach ($categories as $c): ?>
+                                <option value="<?php echo escape_output($c->id); ?>" <?php echo (isset($filters['category_id']) && $filters['category_id'] == $c->id) ? 'selected' : ''; ?>><?php echo escape_output($c->name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-2">
+                    <div class="form-group mb-0">
+                        <label><?php echo lang('brand'); ?></label>
+                        <select name="brand_id" class="form-control">
+                            <option value=""><?php echo lang('all_brands'); ?></option>
+                            <?php foreach ($brands as $b): ?>
+                                <option value="<?php echo escape_output($b->id); ?>" <?php echo (isset($filters['brand_id']) && $filters['brand_id'] == $b->id) ? 'selected' : ''; ?>><?php echo escape_output($b->name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-2">
+                    <button type="submit" class="btn bg-blue-btn w-100"><i data-feather="filter"></i> <?php echo lang('filter'); ?></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="box-wrapper">
         <div class="table-box">
             <div class="table-responsive">
@@ -46,7 +95,12 @@
                         <th class="ir_w_1"><?php echo lang('sn'); ?></th>
                         <th><?php echo lang('name'); ?></th>
                         <th><?php echo lang('type'); ?></th>
-                        <th><?php echo lang('description'); ?></th>
+                        <th><?php echo lang('sku'); ?></th>
+                        <th><?php echo lang('category'); ?></th>
+                        <th><?php echo lang('brand'); ?></th>
+                        <th><?php echo lang('unit'); ?></th>
+                        <th><?php echo lang('price'); ?></th>
+                        <th><?php echo lang('margin'); ?></th>
                         <th><?php echo lang('status'); ?></th>
                         <th class="ir_w5_txt_center not-export-col"><?php echo lang('actions'); ?></th>
                     </tr>
@@ -60,7 +114,12 @@
                         ?>
                         <tr>
                             <td class="c_center"><?php echo escape_output($i--); ?></td>
-                            <td><?php echo escape_output($item->name); ?></td>
+                            <td>
+                                <?php echo escape_output($item->name); ?>
+                                <?php if ($item->is_bundle == 1): ?>
+                                    <span class="badge enterprise-badge-bundle"><?php echo lang('bundle'); ?></span>
+                                <?php endif; ?>
+                            </td>
                             <td>
                                 <?php if ($item->type == 'PRODUCT'): ?>
                                     <span class="badge enterprise-badge-product"><?php echo lang('product'); ?></span>
@@ -68,7 +127,12 @@
                                     <span class="badge enterprise-badge-service"><?php echo lang('service'); ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td><?php echo escape_output($item->description); ?></td>
+                            <td><?php echo escape_output($item->sku); ?></td>
+                            <td><?php echo escape_output($item->category_name); ?></td>
+                            <td><?php echo escape_output($item->brand_name); ?></td>
+                            <td><?php echo escape_output($item->unit_name); ?></td>
+                            <td><?php echo escape_output(number_format((float)$item->price, 2)); ?></td>
+                            <td><?php echo escape_output(number_format((float)$item->margin_percent, 2) . '%'); ?></td>
                             <td>
                                 <?php if ($item->status == 'Active'): ?>
                                     <span class="badge enterprise-badge-active"><?php echo lang('active'); ?></span>
@@ -102,6 +166,7 @@
     .enterprise-badge-service { background: #7c3aed; color: #fff; font-size: 12px; padding: 4px 10px; }
     .enterprise-badge-active { background: #16a34a; color: #fff; font-size: 12px; padding: 4px 10px; }
     .enterprise-badge-inactive { background: #6b7280; color: #fff; font-size: 12px; padding: 4px 10px; }
+    .enterprise-badge-bundle { background: #d97706; color: #fff; font-size: 11px; padding: 3px 8px; margin-left: 4px; }
 </style>
 
 <?php $this->view('common/footer_js'); ?>

@@ -19,14 +19,23 @@ class Training_model extends CI_Model {
     ============================================================ */
 
     public function getTrainingsByCompanyId($company_id, $filters = array()) {
-        $this->db->select('t.*, u.full_name as trainer_name');
+        $this->db->select('t.*, u.full_name as trainer_name, c.company_name as customer_name, p.project_no as project_name, so.sales_order_no');
         $this->db->from('tbl_trainings t');
         $this->db->join('tbl_users u', 'u.id = t.trainer_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = t.customer_id', 'left');
+        $this->db->join('tbl_projects p', 'p.id = t.project_id', 'left');
+        $this->db->join('tbl_sales_orders so', 'so.id = t.sales_order_id', 'left');
         $this->db->where('t.company_id', $company_id);
         $this->db->where('t.del_status', 'Live');
 
         if (!empty($filters['status'])) {
             $this->db->where('t.status', $filters['status']);
+        }
+        if (!empty($filters['customer_id'])) {
+            $this->db->where('t.customer_id', $filters['customer_id']);
+        }
+        if (!empty($filters['project_id'])) {
+            $this->db->where('t.project_id', $filters['project_id']);
         }
         if (!empty($filters['search'])) {
             $term = $filters['search'];
@@ -34,6 +43,7 @@ class Training_model extends CI_Model {
             $this->db->like('t.training_no', $term);
             $this->db->or_like('t.title', $term);
             $this->db->or_like('u.full_name', $term);
+            $this->db->or_like('c.company_name', $term);
             $this->db->group_end();
         }
         $this->db->order_by('t.id', 'DESC');
@@ -41,13 +51,45 @@ class Training_model extends CI_Model {
     }
 
     public function getTrainingById($id, $company_id) {
-        $this->db->select('t.*, u.full_name as trainer_name');
+        $this->db->select('t.*, u.full_name as trainer_name, c.company_name as customer_name, p.project_no as project_name, so.sales_order_no');
         $this->db->from('tbl_trainings t');
         $this->db->join('tbl_users u', 'u.id = t.trainer_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = t.customer_id', 'left');
+        $this->db->join('tbl_projects p', 'p.id = t.project_id', 'left');
+        $this->db->join('tbl_sales_orders so', 'so.id = t.sales_order_id', 'left');
         $this->db->where('t.id', $id);
         $this->db->where('t.company_id', $company_id);
         $this->db->where('t.del_status', 'Live');
         return $this->db->get()->row();
+    }
+
+    /** All Live trainings with schedule dates (for the calendar view). */
+    public function getTrainingsForCalendar($company_id) {
+        $this->db->select('t.id, t.training_no, t.title, t.location, t.status, t.schedule_start, t.schedule_end, u.full_name as trainer_name, c.company_name as customer_name');
+        $this->db->from('tbl_trainings t');
+        $this->db->join('tbl_users u', 'u.id = t.trainer_id', 'left');
+        $this->db->join('tbl_customers_master c', 'c.id = t.customer_id', 'left');
+        $this->db->where('t.company_id', $company_id);
+        $this->db->where('t.del_status', 'Live');
+        $this->db->where('t.schedule_start IS NOT NULL');
+        $this->db->order_by('t.schedule_start', 'ASC');
+        return $this->db->get()->result();
+    }
+
+    /** Trainings whose schedule starts within the next N days (for reminders). */
+    public function getUpcomingTrainings($company_id, $days = 7) {
+        $from = date('Y-m-d');
+        $to = date('Y-m-d', strtotime('+' . (int)$days . ' days'));
+        $this->db->select('t.*, u.full_name as trainer_name');
+        $this->db->from('tbl_trainings t');
+        $this->db->join('tbl_users u', 'u.id = t.trainer_id', 'left');
+        $this->db->where('t.company_id', $company_id);
+        $this->db->where('t.del_status', 'Live');
+        $this->db->where_in('t.status', array('Scheduled', 'In Progress'));
+        $this->db->where('t.schedule_start >=', $from);
+        $this->db->where('t.schedule_start <=', $to);
+        $this->db->order_by('t.schedule_start', 'ASC');
+        return $this->db->get()->result();
     }
 
     /** Reserve TRN-YYYYMM-000001 atomically inside the caller transaction. */
@@ -88,6 +130,9 @@ class Training_model extends CI_Model {
             'training_no' => $training_no,
             'title' => $data['title'],
             'description' => $data['description'],
+            'customer_id' => isset($data['customer_id']) ? $data['customer_id'] : null,
+            'project_id' => isset($data['project_id']) ? $data['project_id'] : null,
+            'sales_order_id' => isset($data['sales_order_id']) ? $data['sales_order_id'] : null,
             'trainer_id' => $data['trainer_id'],
             'location' => $data['location'],
             'schedule_start' => $data['schedule_start'],
@@ -105,6 +150,7 @@ class Training_model extends CI_Model {
             $this->db->trans_rollback();
             return array('success' => false, 'error' => 'insert_failed');
         }
+        $this->insertTrainingLog($id, 'Training created', $data['title'], $user_id, $company_id);
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
             return array('success' => false, 'error' => 'transaction_failed');
@@ -118,6 +164,9 @@ class Training_model extends CI_Model {
         $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_trainings', array(
             'title' => $data['title'],
             'description' => $data['description'],
+            'customer_id' => isset($data['customer_id']) ? $data['customer_id'] : null,
+            'project_id' => isset($data['project_id']) ? $data['project_id'] : null,
+            'sales_order_id' => isset($data['sales_order_id']) ? $data['sales_order_id'] : null,
             'trainer_id' => $data['trainer_id'],
             'location' => $data['location'],
             'schedule_start' => $data['schedule_start'],
@@ -125,6 +174,7 @@ class Training_model extends CI_Model {
             'updated_by' => $user_id,
             'updated_date' => $now,
         ));
+        $this->insertTrainingLog($id, 'Training updated', $data['title'], $user_id, $company_id);
         return array('success' => true);
     }
 
@@ -149,6 +199,7 @@ class Training_model extends CI_Model {
             'updated_by' => $user_id,
             'updated_date' => $now,
         ));
+        $this->insertTrainingLog($id, 'Status changed', $status, $user_id, $company_id);
         return array('success' => true);
     }
 
@@ -193,6 +244,15 @@ class Training_model extends CI_Model {
         $now = date('Y-m-d H:i:s');
         $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_training_participants', array(
             'attendance_status' => $attendance_status,
+            'updated_date' => $now,
+        ));
+        return array('success' => true);
+    }
+
+    public function updateParticipantCompletion($id, $company_id, $completion_status, $user_id) {
+        $now = date('Y-m-d H:i:s');
+        $this->db->where('id', $id)->where('company_id', $company_id)->update('tbl_training_participants', array(
+            'completion_status' => $completion_status,
             'updated_date' => $now,
         ));
         return array('success' => true);
@@ -284,6 +344,9 @@ class Training_model extends CI_Model {
 
     public function insertMaterial($data, $training_id, $company_id, $user_id) {
         $now = date('Y-m-d H:i:s');
+        // Version history: every upload is a new version of the material.
+        $this->db->where('training_id', $training_id)->where('company_id', $company_id)->where('del_status', 'Live');
+        $count = (int)$this->db->count_all_results('tbl_training_materials');
         $this->db->insert('tbl_training_materials', array(
             'training_id' => $training_id,
             'original_name' => $data['original_name'],
@@ -291,6 +354,7 @@ class Training_model extends CI_Model {
             'file_path' => $data['file_path'],
             'file_type' => $data['file_type'],
             'file_size' => $data['file_size'],
+            'version' => $count + 1,
             'uploaded_by' => $user_id,
             'uploaded_date' => $now,
             'company_id' => $company_id,
@@ -306,5 +370,45 @@ class Training_model extends CI_Model {
             'updated_date' => $now,
         ));
         return array('success' => true);
+    }
+
+    /* ============================================================
+       TRAINING LOGS (HISTORY / TIMELINE)
+    ============================================================ */
+
+    public function insertTrainingLog($training_id, $action, $notes, $changed_by, $company_id) {
+        $this->db->insert('tbl_training_logs', array(
+            'training_id' => $training_id,
+            'action' => $action,
+            'notes' => $notes,
+            'changed_by' => $changed_by,
+            'changed_date' => date('Y-m-d H:i:s'),
+            'company_id' => $company_id,
+        ));
+    }
+
+    public function getTrainingLogs($training_id) {
+        $this->db->select('l.*, u.full_name as changed_by_name');
+        $this->db->from('tbl_training_logs l');
+        $this->db->join('tbl_users u', 'u.id = l.changed_by', 'left');
+        $this->db->where('l.training_id', $training_id);
+        $this->db->order_by('l.id', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    /* ============================================================
+       PROGRESS (CHECKLIST)
+    ============================================================ */
+
+    public function getChecklistProgress($training_id) {
+        $this->db->select('COUNT(*) as total, SUM(CASE WHEN is_checked = 1 THEN 1 ELSE 0 END) as done');
+        $this->db->from('tbl_training_checklist_items');
+        $this->db->where('training_id', $training_id);
+        $this->db->where('del_status', 'Live');
+        $row = $this->db->get()->row();
+        $total = (int)$row->total;
+        $done = (int)$row->done;
+        $percent = $total > 0 ? (int)round(($done / $total) * 100) : 0;
+        return array('total' => $total, 'done' => $done, 'percent' => $percent);
     }
 }

@@ -25,7 +25,7 @@ class Training_participant extends Cl_Controller {
 
         $method = $this->uri->segment(2);
         $permissions = array(
-            'add' => 'add', 'updateAttendance' => 'update', 'delete' => 'delete',
+            'add' => 'add', 'updateAttendance' => 'update', 'updateCompletion' => 'update', 'delete' => 'delete',
         );
         if (!isset($permissions[$method])) {
             $this->denyAccess();
@@ -100,6 +100,30 @@ class Training_participant extends Cl_Controller {
             $this->trainingRedirect($encrypted_training_id);
         }
         $result = $this->Training_model->updateParticipantAttendance($id, $company_id, $attendance_status, $this->session->userdata('user_id'));
+        $this->session->set_flashdata('exception', $result['success'] ? lang('update_success') : lang('training_save_failed'));
+        $this->trainingRedirect($encrypted_training_id);
+    }
+
+    public function updateCompletion() {
+        if (strtolower($this->input->method()) !== 'post') {
+            $this->session->set_flashdata('exception_er', lang('training_participant_post_only'));
+            redirect('Training/index');
+        }
+        $id = $this->custom->encrypt_decrypt(htmlspecialcharscustom($this->input->post('id')), 'decrypt');
+        $company_id = $this->session->userdata('company_id');
+        $completion_status = htmlspecialcharscustom($this->input->post('completion_status'));
+
+        $participant = $this->Training_model->getParticipantById($id, $company_id);
+        if (!$participant) {
+            $this->denyToList();
+        }
+        $encrypted_training_id = $this->custom->encrypt_decrypt($participant->training_id, 'encrypt');
+
+        if (!in_array($completion_status, array('Pending', 'Completed', 'Failed'), true)) {
+            $this->session->set_flashdata('exception_er', lang('invalid_completion_status'));
+            $this->trainingRedirect($encrypted_training_id);
+        }
+        $result = $this->Training_model->updateParticipantCompletion($id, $company_id, $completion_status, $this->session->userdata('user_id'));
         $this->session->set_flashdata('exception', $result['success'] ? lang('update_success') : lang('training_save_failed'));
         $this->trainingRedirect($encrypted_training_id);
     }

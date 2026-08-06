@@ -130,6 +130,12 @@
                             <textarea tabindex="8" class="form-control" rows="3" name="description" placeholder="<?php echo lang('description'); ?>"><?php echo escape_output(set_value('description', ($item ? $item->description : ''))); ?></textarea>
                         </div>
                     </div>
+                    <div class="col-sm-12 mb-2">
+                        <div class="form-group">
+                            <label><?php echo lang('resolution'); ?></label>
+                            <textarea tabindex="9" class="form-control" rows="3" name="resolution" placeholder="<?php echo lang('resolution'); ?>"><?php echo escape_output(set_value('resolution', ($item ? $item->resolution : ''))); ?></textarea>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="box-footer">
